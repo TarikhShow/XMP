@@ -54,7 +54,7 @@ app.whenReady().then(async()=>{
  autoUpdater.on('error',e=>{update={phase:'error',message:e.message};});
  handle('updates',async()=>{if(!app.isPackaged)throw Error('آپدیت فقط در نسخه نصب‌شده فعال است.');if(['checking','downloading','ready'].includes(update.phase))return update;await autoUpdater.checkForUpdates();return update;});
  handle('download',async()=>{if(update.phase!=='available')throw Error('آپدیتی برای دانلود انتخاب نشده.');await autoUpdater.downloadUpdate();return update;});
- handle('install',async()=>{if(update.phase!=='ready')throw Error('دانلود هنوز آماده نیست.');autoUpdater.quitAndInstall();});
+ handle('install',async()=>{if(update.phase!=='ready')throw Error('دانلود هنوز آماده نیست.');const answer=await dialog.showMessageBox(win,{type:'question',buttons:['انصراف','بستن و نصب'],defaultId:0,cancelId:0,title:'نصب آپدیت XMP',message:'قبل از ادامه بازی را کاملاً ببند. لانچر برای نصب آپدیت بسته می‌شود.'});if(answer.response===1)autoUpdater.quitAndInstall();});
  handle('licenses',async()=>{await dialog.showMessageBox(win,{title:'مجوزهای XMP',message:'XMP is a modified build of Multi Theft Auto: San Andreas, licensed under GPLv3. Not affiliated with the MTA team or Rockstar Games. Engine source: github.com/multitheftauto/mtasa-blue; modifications and corresponding build source: github.com/TarikhShow/XMP. See LICENSE-engine.txt in the installed resources. Electron and other dependencies retain their bundled licenses.'});});
  await win.loadFile(path.join(__dirname,'ui/index.html'));
 });

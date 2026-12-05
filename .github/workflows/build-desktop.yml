@@ -47,6 +47,9 @@ jobs:
       - name: Apply XMP branding (UI only)
         run: python scripts/apply-branding.py upstream
 
+      - name: Route bundled-engine updates to XMP Desktop
+        run: python scripts/desktop-engine.py upstream
+
       - name: Cache DirectX SDK files
         id: cache-dxfiles
         uses: actions/cache@v4

@@ -30,3 +30,5 @@ No UDP scanning/probing or unsolicited connections to listed hosts.
 - Later: first-party server directory, engine menu overhaul, opt-in richer server metadata.
 
 Development dependencies currently have npm audit advisories; production npm dependencies audit clean. Review build-tool advisories before production signing/distribution.
+
+Desktop engine patch: upstream executable installers/sidegrades are blocked in favor of full GitHub package updates. Discovery metadata remains enabled. Servers requiring other engine versions remain incompatible until XMP updates; no compatibility bypass is attempted. Upstream news/diagnostics behavior has not been removed. Close the game before installing desktop updates.
