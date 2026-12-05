@@ -1,0 +1,8 @@
+# local checkouts / build outputs (never commit)
+upstream/
+dist/
+InstallFiles/
+Bin/
+.preview/
+__pycache__/
+*.pyc

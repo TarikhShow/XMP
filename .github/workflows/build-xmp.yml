@@ -1,0 +1,184 @@
+name: Build XMP
+
+# Builds a branded XMP client from a pinned upstream mtasa-blue commit:
+#   upstream sources -> apply-branding.py (UI only) -> MSVC build (win32)
+#   -> compose_files -> NSIS XMP-Setup.exe (+ portable zip)
+#
+# Triggers:
+#   * push to main / version tags (v*)     -> build (+ release on tags)
+#   * manual dispatch with release=true   -> build + GitHub Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish a GitHub Release with the setup file"
+        type: boolean
+        default: false
+      version:
+        description: "XMP version (used in file names / release tag)"
+        type: string
+        default: "1.7.0"
+
+permissions:
+  contents: write
+
+env:
+  UPSTREAM_REPO: multitheftauto/mtasa-blue
+  # Pinned upstream commit (bump deliberately, after testing apply-branding):
+  UPSTREAM_SHA: 1872235d9331ad74ba7f57de49e8346a55580be6
+
+jobs:
+  build-windows:
+    name: windows-win32 (XMP Setup)
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 180
+    steps:
+      - name: Checkout XMP (this repo)
+        uses: actions/checkout@v4
+
+      - name: Checkout upstream mtasa-blue (pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_SHA }}
+          path: upstream
+
+      - name: Set up Python + Pillow
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+
+      - name: Apply XMP branding (UI only)
+        run: python scripts/apply-branding.py upstream
+
+      - name: Cache DirectX SDK files
+        id: cache-dxfiles
+        uses: actions/cache@v4
+        with:
+          path: upstream/utils/DXFiles
+          key: dxfiles-0001
+
+      - name: Download DirectX SDK
+        if: steps.cache-dxfiles.outputs.cache-hit != 'true'
+        run: |
+          Invoke-WebRequest https://mirror-cdn.multitheftauto.com/bdata/DXFiles.zip -OutFile upstream/utils/DXFiles.zip
+          Expand-Archive -Path upstream/utils/DXFiles.zip -DestinationPath upstream/utils/DXFiles
+        shell: powershell
+
+      - name: Install CEF
+        working-directory: upstream
+        run: utils\premake5 install_cef
+        shell: cmd
+
+      - name: Install data files
+        working-directory: upstream
+        run: utils\premake5 install_data
+        shell: cmd
+
+      - name: Build (Release, win32)
+        working-directory: upstream
+        run: win-build.bat release win32
+        shell: cmd
+        env:
+          DXSDK_DIR: "./utils/DXFiles/"
+          CI: "true"
+
+      - name: Compose installer files
+        working-directory: upstream
+        run: utils\premake5 compose_files
+        shell: cmd
+
+      - name: Verify XMP branding landed in InstallFiles
+        shell: powershell
+        run: |
+          $checks = @(
+            "upstream\InstallFiles\mta\cgui\images\background_logo.png",
+            "upstream\InstallFiles\mta\cgui\images\background.png",
+            "upstream\InstallFiles\skins\XMP Premium\CGUI.png",
+            "upstream\InstallFiles\skins\XMP Premium\CGUI.xml",
+            "upstream\InstallFiles\Multi Theft Auto.exe"
+          )
+          foreach ($c in $checks) {
+            if (-not (Test-Path $c)) { throw "Missing expected file: $c" }
+            Write-Host "OK  $c"
+          }
+          Get-ChildItem upstream\InstallFiles | Select-Object Name
+
+      - name: Determine version + release tag
+        id: ver
+        shell: bash
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            VERSION="${{ github.ref_name }}"
+            VERSION="${VERSION#v}"
+            TAG="${{ github.ref_name }}"
+          else
+            VERSION="${{ inputs.version }}"
+            TAG="v${VERSION}-xmp.${{ github.run_number }}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Version=$VERSION Tag=$TAG"
+
+      - name: Install NSIS
+        shell: powershell
+        run: |
+          if (Get-Command makensis -ErrorAction SilentlyContinue) {
+            Write-Host "makensis already available"
+          } elseif (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe") {
+            Write-Host "makensis found in Program Files (x86)\NSIS"
+          } else {
+            choco install nsis -y --no-progress
+          }
+
+      - name: Build XMP Setup (NSIS)
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $makensis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
+          if (-not $makensis) { $makensis = "C:\Program Files (x86)\NSIS\makensis.exe" }
+          $installFiles = (Resolve-Path upstream\InstallFiles).Path
+          $outfile = (Join-Path (Resolve-Path dist).Path "XMP-Setup-${{ steps.ver.outputs.version }}.exe")
+          Push-Location installer
+          & $makensis "/DINSTALLFILES_DIR=$installFiles" "/DVERSION=${{ steps.ver.outputs.version }}" "/DOUTFILE=$outfile" xmp-installer.nsi
+          if ($LASTEXITCODE -ne 0) { throw "makensis failed with exit code $LASTEXITCODE" }
+          Pop-Location
+          Get-Item $outfile | Select-Object FullName, Length
+
+      - name: Portable zip (fallback download)
+        shell: powershell
+        run: |
+          Compress-Archive -Path upstream\InstallFiles\* -DestinationPath "dist\XMP-${{ steps.ver.outputs.version }}-win32-portable.zip" -CompressionLevel Optimal
+          Get-Item dist\* | Select-Object Name, Length
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: XMP-${{ steps.ver.outputs.version }}-win32
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.release)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.ver.outputs.tag }}"
+          gh release create "$TAG" \
+            dist/XMP-Setup-*.exe \
+            dist/XMP-*-win32-portable.zip \
+            --title "XMP ${{ steps.ver.outputs.version }} (win32)" \
+            --notes "XMP San Andreas ${{ steps.ver.outputs.version }} - premium UI rebrand of Multi Theft Auto: San Andreas (upstream ${UPSTREAM_SHA}).
+
+          **Download:** \`XMP-Setup-${{ steps.ver.outputs.version }}.exe\` - run it, point it at your GTA San Andreas folder on first launch.
+
+          Changes in this build: XMP logo/icon, premium dark+gold main-menu artwork and menu text, new \"XMP Premium\" GUI skin (default), branded installer (XMP shortcuts / uninstall entry). Internal file names and the mtasa:// protocol are unchanged in v1 so updates keep working (see README).
+
+          XMP is a modified GPLv3 build of Multi Theft Auto: San Andreas. GTA: San Andreas itself is not included. Not affiliated with the MTA team or Rockstar Games."
