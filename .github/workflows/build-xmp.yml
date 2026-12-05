@@ -166,15 +166,16 @@ jobs:
           $installFiles = (Resolve-Path upstream\InstallFiles).Path
           $outfile = (Join-Path (Resolve-Path dist).Path "XMP-Setup-${{ steps.ver.outputs.version }}.exe")
           Push-Location installer
-          & $makensis "/DINSTALLFILES_DIR=$installFiles" "/DVERSION=${{ steps.ver.outputs.version }}" "/DOUTFILE=$outfile" xmp-installer.nsi 2>&1 | Tee-Object -FilePath makensis.log
+          & $makensis "/DINSTALLFILES_DIR=$installFiles" "/DVERSION=${{ steps.ver.outputs.version }}" "/DOUTFILE=$outfile" xmp-installer.nsi > makensis.log 2>&1
           $code = $LASTEXITCODE
           Pop-Location
-          Write-Host "--- makensis log (tail) ---"
-          Get-Content installer\makensis.log -Tail 80
-          if ($code -ne 0) {
-            Get-Content installer\makensis.log -Tail 30 | ForEach-Object { Write-Host "::error::$_" }
-            throw "makensis failed with exit code $code"
+          Write-Host "::notice::makensis exit code: $code"
+          Get-Content installer\makensis.log -Tail 60 | ForEach-Object {
+            $line = $_ -replace '%', '%25'
+            Write-Host "::error::$line"
           }
+          if ($code -ne 0) { throw "makensis failed with exit code $code" }
+          if (-not (Test-Path $outfile)) { throw "installer exe was not produced: $outfile" }
           Get-Item $outfile | Select-Object FullName, Length
 
       - name: Upload makensis log (on failure)
