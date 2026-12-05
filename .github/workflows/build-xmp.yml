@@ -128,13 +128,13 @@ jobs:
       - name: Install NSIS
         shell: powershell
         run: |
-          $found = @(
+          $found = @(@(
             (Get-Command makensis -ErrorAction SilentlyContinue).Source
             "C:\Program Files (x86)\NSIS\makensis.exe"
             "C:\Program Files\NSIS\makensis.exe"
-          ) | Where-Object { $_ -and (Test-Path $_) }
-          if ($found) {
-            Write-Host "makensis found: $($found[0])"
+          ) | Where-Object { $_ -and (Test-Path $_) })
+          if ($found.Count -gt 0) {
+            Write-Host "makensis found: $([string]$found[0])"
           } else {
             Write-Host "Installing NSIS via Chocolatey..."
             choco install nsis -y --no-progress
@@ -150,17 +150,18 @@ jobs:
         shell: powershell
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          $candidates = @(
+          $candidates = @(@(
             (Get-Command makensis -ErrorAction SilentlyContinue).Source
             "C:\Program Files (x86)\NSIS\makensis.exe"
             "C:\Program Files\NSIS\makensis.exe"
-          ) | Where-Object { $_ -and (Test-Path $_) }
-          if (-not $candidates) {
+          ) | Where-Object { $_ -and (Test-Path $_) })
+          if ($candidates.Count -eq 0) {
             $hit = Get-ChildItem $env:ProgramFiles, "${env:ProgramFiles(x86)}" -Filter makensis.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-            if ($hit) { $candidates = @($hit.FullName) }
+            if ($hit) { $candidates = @([string]$hit.FullName) }
           }
-          if (-not $candidates) { throw "makensis.exe not found anywhere" }
-          $makensis = $candidates[0]
+          if ($candidates.Count -eq 0) { throw "makensis.exe not found anywhere" }
+          $makensis = [string]$candidates[0]
+          Write-Host "::notice::Using makensis: $makensis"
           Write-Host "Using makensis: $makensis"
           $installFiles = (Resolve-Path upstream\InstallFiles).Path
           $outfile = (Join-Path (Resolve-Path dist).Path "XMP-Setup-${{ steps.ver.outputs.version }}.exe")
