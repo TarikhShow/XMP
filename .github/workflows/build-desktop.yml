@@ -1,0 +1,148 @@
+name: Build XMP Desktop
+
+# Builds a branded XMP client from a pinned upstream mtasa-blue commit:
+#   upstream sources -> apply-branding.py (UI only) -> MSVC build (win32)
+#   -> compose_files -> NSIS XMP-Setup.exe (+ portable zip)
+#
+# Triggers:
+#   * push to main / version tags (v*)     -> build (+ release on tags)
+#   * manual dispatch with release=true   -> build + GitHub Release
+
+on:
+  push:
+    branches: [main, "arena/9b9dce2f-xmp"]
+    paths: ["launcher/**", "scripts/**", "branding/**", ".github/workflows/build-desktop.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  UPSTREAM_REPO: multitheftauto/mtasa-blue
+  # Pinned upstream commit (bump deliberately, after testing apply-branding):
+  UPSTREAM_SHA: 1872235d9331ad74ba7f57de49e8346a55580be6
+
+jobs:
+  build-windows:
+    name: XMP Desktop + bundled engine
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 180
+    steps:
+      - name: Checkout XMP (this repo)
+        uses: actions/checkout@v4
+
+      - name: Checkout upstream mtasa-blue (pinned)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          ref: ${{ env.UPSTREAM_SHA }}
+          path: upstream
+
+      - name: Set up Python + Pillow
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+
+      - name: Apply XMP branding (UI only)
+        run: python scripts/apply-branding.py upstream
+
+      - name: Cache DirectX SDK files
+        id: cache-dxfiles
+        uses: actions/cache@v4
+        with:
+          path: upstream/utils/DXFiles
+          key: dxfiles-0001
+
+      - name: Download DirectX SDK
+        if: steps.cache-dxfiles.outputs.cache-hit != 'true'
+        run: |
+          Invoke-WebRequest https://mirror-cdn.multitheftauto.com/bdata/DXFiles.zip -OutFile upstream/utils/DXFiles.zip
+          Expand-Archive -Path upstream/utils/DXFiles.zip -DestinationPath upstream/utils/DXFiles
+        shell: pwsh
+
+      - name: Install CEF
+        working-directory: upstream
+        run: utils\premake5 install_cef
+        shell: cmd
+
+      - name: Install data files
+        working-directory: upstream
+        run: utils\premake5 install_data
+        shell: cmd
+
+      - name: Build (Release, win32)
+        working-directory: upstream
+        run: win-build.bat release win32
+        shell: cmd
+        env:
+          DXSDK_DIR: "./utils/DXFiles/"
+          CI: "true"
+
+      - name: Compose installer files
+        working-directory: upstream
+        run: utils\premake5 compose_files
+        shell: cmd
+
+      - name: Verify XMP branding landed in InstallFiles
+        shell: pwsh
+        run: |
+          $checks = @(
+            "upstream\InstallFiles\mta\cgui\images\background_logo.png",
+            "upstream\InstallFiles\mta\cgui\images\background.png",
+            "upstream\InstallFiles\skins\XMP Premium\CGUI.png",
+            "upstream\InstallFiles\skins\XMP Premium\CGUI.xml",
+            "upstream\InstallFiles\Multi Theft Auto.exe"
+          )
+          foreach ($c in $checks) {
+            if (-not (Test-Path $c)) { throw "Missing expected file: $c" }
+            Write-Host "OK  $c"
+          }
+          Get-ChildItem upstream\InstallFiles | Select-Object Name
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: launcher/package-lock.json
+
+      - name: Install desktop dependencies
+        working-directory: launcher
+        run: npm ci
+
+      - name: Test desktop services
+        working-directory: launcher
+        run: npm test
+
+      - name: Package independent desktop launcher
+        working-directory: launcher
+        run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XMP-Desktop
+          path: |
+            dist/launcher/*.exe
+            dist/launcher/*.blockmap
+            dist/launcher/latest.yml
+          if-no-files-found: error
+
+      - name: Publish desktop release and update feed
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./launcher/package.json').version")
+          TAG="v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; bump launcher/package.json for a new update."
+            exit 0
+          fi
+          gh release create "$TAG" \
+            dist/launcher/*.exe dist/launcher/*.blockmap dist/launcher/latest.yml \
+            --target "${{ github.sha }}" \
+            --title "XMP Desktop $VERSION — Preview" \
+            --notes "Independent XMP desktop launcher with bundled GPL engine. Public server directory, direct connect, favorites and GitHub update support. Engine in-game menus remain unchanged. Windows runtime and two-version update testing pending. Unsigned installer; GTA San Andreas not included. Corresponding modifications and pinned upstream source are in this release's source commit; see docs/XMP-V2-BRIEF.md."
