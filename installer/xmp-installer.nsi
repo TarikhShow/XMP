@@ -80,6 +80,15 @@ InstallDirRegKey HKLM "${UNINST_KEY}" "InstallLocation"
 ShowInstDetails show
 ShowUnInstDetails show
 
+; Finish-page helper functions must be defined BEFORE the page macros
+Function LaunchXMP
+  ExecShell "open" "$INSTDIR\Multi Theft Auto.exe" "" "$INSTDIR" SW_SHOWNORMAL
+FunctionEnd
+
+Function OpenReadme
+  ExecShell "open" "$INSTDIR\XMP-README.txt" "" "$INSTDIR" SW_SHOWNORMAL
+FunctionEnd
+
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "..\LICENSE"
 !insertmacro MUI_PAGE_DIRECTORY
@@ -91,13 +100,14 @@ ShowUnInstDetails show
 
 !insertmacro MUI_LANGUAGE "English"
 
-Function LaunchXMP
-  ExecShell "open" "$INSTDIR\Multi Theft Auto.exe" "" "$INSTDIR" SW_SHOWNORMAL
-FunctionEnd
-
-Function OpenReadme
-  ExecShell "open" "$INSTDIR\XMP-README.txt" "" "$INSTDIR" SW_SHOWNORMAL
-FunctionEnd
+; Version info (after MUI_LANGUAGE so ${LANG_ENGLISH} is defined)
+VIProductVersion "1.7.0.0"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductName" "${PRODUCT_FULLNAME}"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "CompanyName" "XMP"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "LegalCopyright" "(C) 2003-2025 Multi Theft Auto contributors; XMP branding (GPLv3)"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "FileDescription" "XMP Setup"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "FileVersion" "${PRODUCT_VERSION}"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductVersion" "${PRODUCT_VERSION}"
 
 Function .onInit
   ; If a previous XMP install exists, offer its folder as the default.
@@ -109,7 +119,7 @@ FunctionEnd
 
 ; ============================================================================
 Section "XMP San Andreas (required)" SEC_MAIN
-  SectionIn RO
+  SectionIn 1 RO
   SetOutPath "$INSTDIR"
 
   DetailPrint "Installing XMP San Andreas ${PRODUCT_VERSION}..."

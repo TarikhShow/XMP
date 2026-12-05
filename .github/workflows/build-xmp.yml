@@ -128,27 +128,61 @@ jobs:
       - name: Install NSIS
         shell: powershell
         run: |
-          if (Get-Command makensis -ErrorAction SilentlyContinue) {
-            Write-Host "makensis already available"
-          } elseif (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe") {
-            Write-Host "makensis found in Program Files (x86)\NSIS"
+          $found = @(
+            (Get-Command makensis -ErrorAction SilentlyContinue).Source
+            "C:\Program Files (x86)\NSIS\makensis.exe"
+            "C:\Program Files\NSIS\makensis.exe"
+          ) | Where-Object { $_ -and (Test-Path $_) }
+          if ($found) {
+            Write-Host "makensis found: $($found[0])"
           } else {
+            Write-Host "Installing NSIS via Chocolatey..."
             choco install nsis -y --no-progress
+            $found = Get-ChildItem "C:\Program Files (x86)\NSIS\makensis.exe", "C:\Program Files\NSIS\makensis.exe" -ErrorAction SilentlyContinue
+            if (-not $found) {
+              $found = Get-ChildItem $env:ProgramFiles, "${env:ProgramFiles(x86)}" -Filter makensis.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            }
+            if (-not $found) { throw "makensis.exe not found after NSIS install" }
+            Write-Host "makensis found after install: $($found[0].FullName)"
           }
 
       - name: Build XMP Setup (NSIS)
         shell: powershell
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          $makensis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
-          if (-not $makensis) { $makensis = "C:\Program Files (x86)\NSIS\makensis.exe" }
+          $candidates = @(
+            (Get-Command makensis -ErrorAction SilentlyContinue).Source
+            "C:\Program Files (x86)\NSIS\makensis.exe"
+            "C:\Program Files\NSIS\makensis.exe"
+          ) | Where-Object { $_ -and (Test-Path $_) }
+          if (-not $candidates) {
+            $hit = Get-ChildItem $env:ProgramFiles, "${env:ProgramFiles(x86)}" -Filter makensis.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($hit) { $candidates = @($hit.FullName) }
+          }
+          if (-not $candidates) { throw "makensis.exe not found anywhere" }
+          $makensis = $candidates[0]
+          Write-Host "Using makensis: $makensis"
           $installFiles = (Resolve-Path upstream\InstallFiles).Path
           $outfile = (Join-Path (Resolve-Path dist).Path "XMP-Setup-${{ steps.ver.outputs.version }}.exe")
           Push-Location installer
-          & $makensis "/DINSTALLFILES_DIR=$installFiles" "/DVERSION=${{ steps.ver.outputs.version }}" "/DOUTFILE=$outfile" xmp-installer.nsi
-          if ($LASTEXITCODE -ne 0) { throw "makensis failed with exit code $LASTEXITCODE" }
+          & $makensis "/DINSTALLFILES_DIR=$installFiles" "/DVERSION=${{ steps.ver.outputs.version }}" "/DOUTFILE=$outfile" xmp-installer.nsi 2>&1 | Tee-Object -FilePath makensis.log
+          $code = $LASTEXITCODE
           Pop-Location
+          Write-Host "--- makensis log (tail) ---"
+          Get-Content installer\makensis.log -Tail 80
+          if ($code -ne 0) {
+            Get-Content installer\makensis.log -Tail 30 | ForEach-Object { Write-Host "::error::$_" }
+            throw "makensis failed with exit code $code"
+          }
           Get-Item $outfile | Select-Object FullName, Length
+
+      - name: Upload makensis log (on failure)
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: makensis-log
+          path: installer/makensis.log
+          if-no-files-found: ignore
 
       - name: Portable zip (fallback download)
         shell: powershell
