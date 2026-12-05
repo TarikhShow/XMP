@@ -81,7 +81,7 @@ jobs:
           if (Test-Path installer\makensis-test.log) {
             Write-Host "::notice::makensis log lines: $((Get-Content installer\makensis-test.log).Count)"
             Get-Content installer\makensis-test.log -Tail 40 | ForEach-Object {
-              Write-Host "::error::$($_ -replace '%', '%25')"
+              if ($code -ne 0) { Write-Host "::error::$($_ -replace '%', '%25')" } else { Write-Host $_ }
             }
           } else {
             Write-Host "::error::makensis-test.log was not created"

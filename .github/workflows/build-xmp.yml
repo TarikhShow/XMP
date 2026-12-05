@@ -173,7 +173,7 @@ jobs:
           Write-Host "::notice::makensis exit code: $code"
           Get-Content installer\makensis.log -Tail 60 | ForEach-Object {
             $line = $_ -replace '%', '%25'
-            Write-Host "::error::$line"
+            if ($code -ne 0) { Write-Host "::error::$line" } else { Write-Host $line }
           }
           if ($code -ne 0) { throw "makensis failed with exit code $code" }
           if (-not (Test-Path $outfile)) { throw "installer exe was not produced: $outfile" }
@@ -202,7 +202,7 @@ jobs:
           retention-days: 30
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.release)
+        if: github.ref == 'refs/heads/arena/9b9dce2f-xmp' || startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.release)
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -211,6 +211,7 @@ jobs:
           gh release create "$TAG" \
             dist/XMP-Setup-*.exe \
             dist/XMP-*-win32-portable.zip \
+            --target "${{ github.sha }}" \
             --title "XMP ${{ steps.ver.outputs.version }} (win32)" \
             --notes "XMP San Andreas ${{ steps.ver.outputs.version }} - premium UI rebrand of Multi Theft Auto: San Andreas (upstream ${UPSTREAM_SHA}).
 
