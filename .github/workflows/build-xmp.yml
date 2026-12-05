@@ -10,7 +10,7 @@ name: Build XMP
 
 on:
   push:
-    branches: [main]
+    branches: [main, "arena/**"]
     tags: ["v*"]
   workflow_dispatch:
     inputs:
