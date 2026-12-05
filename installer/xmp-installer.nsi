@@ -82,11 +82,12 @@ ShowUnInstDetails show
 
 ; Finish-page helper functions must be defined BEFORE the page macros
 Function LaunchXMP
-  ExecShell "open" "$INSTDIR\Multi Theft Auto.exe" "" "$INSTDIR" SW_SHOWNORMAL
+  SetOutPath "$INSTDIR"
+  ExecShell "open" "$INSTDIR\Multi Theft Auto.exe" "" SW_SHOWNORMAL
 FunctionEnd
 
 Function OpenReadme
-  ExecShell "open" "$INSTDIR\XMP-README.txt" "" "$INSTDIR" SW_SHOWNORMAL
+  ExecShell "open" "$INSTDIR\XMP-README.txt" "" SW_SHOWNORMAL
 FunctionEnd
 
 !insertmacro MUI_PAGE_WELCOME
@@ -126,8 +127,8 @@ Section "XMP San Andreas (required)" SEC_MAIN
   File /r "${INSTALLFILES_DIR}\*.*"
 
   ; Branded icon + readme inside the install folder (shortcut icon source)
-  File "/oname=$INSTDIR\XMP.ico" "..\branding\assets\xmp.ico"
-  File "/oname=$INSTDIR\XMP-README.txt" "..\installer\XMP-README.txt"
+  File "/oname=XMP.ico" "..\branding\assets\xmp.ico"
+  File "/oname=XMP-README.txt" "..\installer\XMP-README.txt"
 
   ; Shortcuts - user-visible name is XMP, target keeps upstream exe name in v1
   CreateDirectory "$SMPROGRAMS\XMP"

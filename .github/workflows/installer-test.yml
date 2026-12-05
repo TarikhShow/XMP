@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install NSIS
-        shell: powershell
+        shell: pwsh
         run: |
           $found = @(@(
             (Get-Command makensis -ErrorAction SilentlyContinue).Source
@@ -42,7 +42,7 @@ jobs:
           echo "MAKENSIS=$([string]$found[0])" >> $env:GITHUB_ENV
 
       - name: Create dummy InstallFiles tree
-        shell: powershell
+        shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dummy\InstallFiles\mta\cgui\images, dummy\InstallFiles\skins | Out-Null
           Set-Content dummy\InstallFiles\"Multi Theft Auto.exe" "dummy exe"
@@ -50,19 +50,41 @@ jobs:
           Set-Content dummy\InstallFiles\mta\cgui\images\background.png "dummy png"
 
       - name: Compile installer against dummy tree
-        shell: powershell
+        shell: pwsh
         run: |
+          # Resolve makensis inside this step (do not rely on GITHUB_ENV)
+          $makensis = @(@(
+            $env:MAKENSIS
+            (Get-Command makensis -ErrorAction SilentlyContinue).Source
+            "C:\Program Files (x86)\NSIS\makensis.exe"
+            "C:\Program Files\NSIS\makensis.exe"
+          ) | Where-Object { $_ -and (Test-Path $_) })
+          if ($makensis.Count -eq 0) { throw "makensis.exe not found" }
+          $makensis = [string]$makensis[0]
+          Write-Host "::notice::Using makensis: $makensis"
+
           $installFiles = (Resolve-Path dummy\InstallFiles).Path
           $outfile = Join-Path $PWD.Path "dist-test\XMP-Setup-test.exe"
           New-Item -ItemType Directory -Force -Path dist-test | Out-Null
-          Push-Location installer
-          & $env:MAKENSIS "/DINSTALLFILES_DIR=$installFiles" "/DVERSION=1.7.0" "/DOUTFILE=$outfile" xmp-installer.nsi > makensis-test.log 2>&1
-          $code = $LASTEXITCODE
-          Pop-Location
+
+          $code = 1
+          try {
+            Push-Location installer
+            & $makensis "/DINSTALLFILES_DIR=$installFiles" "/DVERSION=1.7.0" "/DOUTFILE=$outfile" xmp-installer.nsi > makensis-test.log 2>&1
+            $code = $LASTEXITCODE
+          } catch {
+            Write-Host "::error::makensis invocation threw: $($_.Exception.Message)"
+          } finally {
+            Pop-Location -ErrorAction SilentlyContinue
+          }
           Write-Host "::notice::makensis exit code: $code"
-          Get-Content installer\makensis-test.log -Tail 60 | ForEach-Object {
-            $line = $_ -replace '%', '%25'
-            Write-Host "::error::$line"
+          if (Test-Path installer\makensis-test.log) {
+            Write-Host "::notice::makensis log lines: $((Get-Content installer\makensis-test.log).Count)"
+            Get-Content installer\makensis-test.log -Tail 40 | ForEach-Object {
+              Write-Host "::error::$($_ -replace '%', '%25')"
+            }
+          } else {
+            Write-Host "::error::makensis-test.log was not created"
           }
           if ($code -ne 0) { throw "makensis failed with exit code $code" }
           if (-not (Test-Path $outfile)) { throw "installer exe was not produced: $outfile" }

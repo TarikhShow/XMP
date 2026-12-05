@@ -68,7 +68,7 @@ jobs:
         run: |
           Invoke-WebRequest https://mirror-cdn.multitheftauto.com/bdata/DXFiles.zip -OutFile upstream/utils/DXFiles.zip
           Expand-Archive -Path upstream/utils/DXFiles.zip -DestinationPath upstream/utils/DXFiles
-        shell: powershell
+        shell: pwsh
 
       - name: Install CEF
         working-directory: upstream
@@ -94,7 +94,7 @@ jobs:
         shell: cmd
 
       - name: Verify XMP branding landed in InstallFiles
-        shell: powershell
+        shell: pwsh
         run: |
           $checks = @(
             "upstream\InstallFiles\mta\cgui\images\background_logo.png",
@@ -119,6 +119,7 @@ jobs:
             TAG="${{ github.ref_name }}"
           else
             VERSION="${{ inputs.version }}"
+            VERSION="${VERSION:-1.7.0}"
             TAG="v${VERSION}-xmp.${{ github.run_number }}"
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -126,7 +127,7 @@ jobs:
           echo "Version=$VERSION Tag=$TAG"
 
       - name: Install NSIS
-        shell: powershell
+        shell: pwsh
         run: |
           $found = @(@(
             (Get-Command makensis -ErrorAction SilentlyContinue).Source
@@ -147,7 +148,7 @@ jobs:
           }
 
       - name: Build XMP Setup (NSIS)
-        shell: powershell
+        shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           $candidates = @(@(
@@ -187,7 +188,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Portable zip (fallback download)
-        shell: powershell
+        shell: pwsh
         run: |
           Compress-Archive -Path upstream\InstallFiles\* -DestinationPath "dist\XMP-${{ steps.ver.outputs.version }}-win32-portable.zip" -CompressionLevel Optimal
           Get-Item dist\* | Select-Object Name, Length
