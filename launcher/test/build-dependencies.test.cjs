@@ -10,3 +10,4 @@ test('security overrides retain builder archive extraction, file matching and as
  const asar=require('@electron/asar'),asarPath=path.join(dir,'app.asar');await asar.createPackage(src,asarPath);assert.equal(asar.extractFile(asarPath,'payload.txt').toString(),'XMP build dependency regression');
  require('app-builder-lib/out/util/electronGet');require('app-builder-lib/out/targets/archive');
 });
+test('real builder hook resolver accepts afterPack inside the launcher workspace',()=>{const {execFileSync}=require('node:child_process');execFileSync(process.execPath,['-e',`const {resolveFunction}=require('app-builder-lib/out/util/resolve');const config=require('./package.json').build;resolveFunction('commonjs',config.afterPack,'afterPack',process.cwd()).then(fn=>{if(typeof fn!=='function')process.exitCode=1;}).catch(e=>{console.error(e.message);process.exitCode=1;});`],{cwd:path.resolve(__dirname,'..'),stdio:'pipe'});});

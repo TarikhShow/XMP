@@ -68,7 +68,7 @@
         "releaseType": "prerelease"
       }
     ],
-    "afterPack": "../scripts/managed-uninstall.cjs"
+    "afterPack": "./build-support/managed-uninstall.cjs"
   },
   "engines": {
     "node": ">=22.12.0"
