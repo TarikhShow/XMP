@@ -4,6 +4,10 @@ name: Build XMP Desktop
 on:
   workflow_dispatch:
     inputs:
+      evidence_run:
+        description: "Collect and verify existing native validation artifacts by run ID only (no build or release)"
+        type: string
+        default: ""
       native_validation:
         description: "Run isolated baseline/patched MSVC and Windows IPC validation only (no release)"
         type: boolean
@@ -22,11 +26,28 @@ env:
   UPSTREAM_SHA: 1872235d9331ad74ba7f57de49e8346a55580be6
 
 jobs:
+  collect-native-evidence:
+    if: ${{ inputs.evidence_run != '' }}
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Inspect existing artifacts on Windows and mirror exact selected logs
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVIDENCE_RUN: ${{ inputs.evidence_run }}
+        run: ./scripts/collect-windows-evidence.ps1 -RunId $env:EVIDENCE_RUN
   native-validation:
-    if: ${{ inputs.native_validation }}
+    if: ${{ inputs.native_validation && !inputs.evidence_run }}
     uses: ./.github/workflows/validate-native-windows.yml
   build-windows:
-    if: ${{ !inputs.publish_existing_beta && !inputs.native_validation }}
+    if: ${{ !inputs.publish_existing_beta && !inputs.native_validation && !inputs.evidence_run }}
     name: XMP Desktop + bundled engine
     runs-on: windows-2025-vs2026
     timeout-minutes: 180
@@ -291,7 +312,7 @@ jobs:
           retention-days: 7
 
   publish-verified-beta:
-    if: ${{ inputs.publish_existing_beta && !inputs.native_validation }}
+    if: ${{ inputs.publish_existing_beta && !inputs.native_validation && !inputs.evidence_run }}
     runs-on: windows-2025-vs2026
     timeout-minutes: 15
     permissions:
