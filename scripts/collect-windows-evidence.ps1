@@ -9,27 +9,38 @@ if($run.headBranch -ne 'arena/9b9dce2f-xmp' -or $run.status -ne 'completed' -or 
 $out=Join-Path (Get-Location) 'dist/collected-evidence'
 & gh run download $RunId --repo $env:GITHUB_REPOSITORY --dir $out
 if($LASTEXITCODE -ne 0){throw 'Artifact download failed'}
-function Notice([string]$Title,[string]$Text){
-    if($Text.Length -gt 48000){$Text=$Text.Substring(0,48000)+"`n[annotation truncated; full original artifact retained]"}
-    Write-Host "::notice title=$Title::$($Text.Replace('%','%25').Replace("`r",'%0D').Replace("`n",'%0A'))"
-}
-Notice 'source-run' $raw
-$hashes=@(Get-ChildItem $out -Recurse -File | Where-Object {$_.Extension -in @('.exe','.dll')} | ForEach-Object {@{file=[IO.Path]::GetRelativePath($out,$_.FullName);sha256=(Get-FileHash $_.FullName).Hash}})
-Notice 'downloaded-binary-hashes' ($hashes | ConvertTo-Json -Depth 4)
-# GitHub caps notices per step: group selected files instead of dropping later evidence.
-$groups=@{}
+# GitHub limits both notice count and individual annotation message length.
+# Emit a compact, chunked record rather than silently losing important later files.
+$record=[ordered]@{sourceRun=$run;binaries=@();logs=@()}
 foreach($file in Get-ChildItem $out -Recurse -File){
     $relative=[IO.Path]::GetRelativePath($out,$file.FullName)
-    $group=($relative -split '[\\/]')[0]
-    $text=$null
-    if($file.Name -in @('core-exports.log','control-compile.log','pipe-compile.log','core-headers.log','core-imports.log')){
-        $text=Get-Content $file.FullName -Raw
-    }elseif($file.Name -eq 'native-core.vcxproj'){
-        $lines=Get-Content $file.FullName | Select-String 'Runtime.cpp|Menu.cpp|PrecompiledHeader>|WindowsTargetPlatformVersion|PlatformToolset'
-        $text=($lines | ForEach-Object {$_.Line}) -join "`n"
-    }elseif($file.Name -eq 'engine-build.log'){
-        $text=(Get-Content $file.FullName -Tail 18) -join "`n"
+    $scope=if($relative -match 'native-baseline-'){'baseline'}elseif($relative -match 'native-patched-'){'patched'}else{'independent-ipc'}
+    if($file.Extension -in @('.exe','.dll')){
+        $b=[IO.File]::ReadAllBytes($file.FullName);$pe=[BitConverter]::ToUInt32($b,60)
+        $record.binaries+=@{scope=$scope;file=$file.Name;sha256=(Get-FileHash $file.FullName).Hash;machine=[BitConverter]::ToUInt16($b,$pe+4);optionalMagic=[BitConverter]::ToUInt16($b,$pe+24)}
     }
-    if($null -ne $text){$groups[$group]+="`n===== $relative =====`n$text`n"}
+    $text=$null
+    if($file.Name -eq 'core-exports.log'){
+        $text=(Get-Content $file.FullName | Select-String 'XmpNativeObserve|InitializeCore|number of names|number of functions' | ForEach-Object {$_.Line}) -join "`n"
+    }elseif($file.Name -in @('control-compile.log','pipe-compile.log')){
+        $text=(Get-Content $file.FullName | Select-String 'cl.exe:|link.exe:|WindowsSDKVersion=|VCToolsVersion=' | ForEach-Object {$_.Line}) -join "`n"
+    }elseif($file.Name -eq 'core-headers.log'){
+        $text=(Get-Content $file.FullName | Select-String 'machine \(x86\)|magic #|linker version' | ForEach-Object {$_.Line}) -join "`n"
+    }elseif($file.Name -eq 'core-imports.log'){
+        $text=(Get-Content $file.FullName | Select-String '^    .*\.dll$' | ForEach-Object {$_.Line}) -join "`n"
+    }elseif($file.Name -eq 'native-core.vcxproj'){
+        $all=Get-Content $file.FullName
+        $text=(@($all | Select-String 'Runtime.cpp|Menu.cpp' | ForEach-Object {$_.Line}) + @($all | Select-String 'PrecompiledHeader>|WindowsTargetPlatformVersion|PlatformToolset' | Select-Object -First 5 | ForEach-Object {$_.Line})) -join "`n"
+    }elseif($file.Name -eq 'engine-build.log'){
+        $text=(Get-Content $file.FullName -Tail 5) -join "`n"
+    }
+    if($null -ne $text){$record.logs+=@{scope=$scope;file=$file.Name;text=$text}}
 }
-foreach($key in $groups.Keys){Notice $key $groups[$key]}
+$json=$record | ConvertTo-Json -Depth 8 -Compress
+if($json.Length -gt 31500){throw 'Evidence exceeds bounded annotation budget; do not silently truncate'}
+$count=[int][Math]::Ceiling($json.Length/3500.0)
+for($i=0;$i -lt $count;$i++){
+    $part=$json.Substring($i*3500,[Math]::Min(3500,$json.Length-$i*3500))
+    $safe=$part.Replace('%','%25').Replace("`r",'%0D').Replace("`n",'%0A')
+    Write-Host "::notice title=artifact-evidence-$($i+1)-of-$count::$safe"
+}
