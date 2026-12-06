@@ -1,3 +1,5 @@
+> **تحویل جدید Windows Beta:** Installer واقعی از commit `5e631b1` ساخته شد و [اجرای 47631010766](https://github.com/TarikhShow/XMP/actions/runs/47631010766) موفق است. کامپایل native، نصب، اجرای Shell/IPC و uninstall smoke PASS شدند؛ gameplay و upgrade/rollback هنوز تأیید نشده‌اند. **[دانلود و راهنمای نصب](WINDOWS-TEST-HANDOFF.md)**. گزارش قدیمی زیر برای سابقه حفظ شده و موارد BLOCKED آن را نباید وضعیت فعلی ساخت تلقی کرد.
+
 > **Current blocker-closure run:** 31/31 PASS, three final reruns recorded in evidence/closure. Full audit: 10 Moderate, zero High/Low/Critical; production-only: zero. Native build/game/installer execution remain BLOCKED. Current details: [WINDOWS-VALIDATION](WINDOWS-VALIDATION.md). Earlier 28-test/12-finding snapshot below is historical.
 
 # Test Results — local snapshot 2.1.0-beta.1

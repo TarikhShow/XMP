@@ -1,0 +1,220 @@
+{
+  "conclusion": "failure",
+  "createdAt": "2026-12-06T08:17:56Z",
+  "databaseId": 47627145872,
+  "headSha": "ec2434b93babd7cf4202ece28ee15b5edf7836cb",
+  "jobs": [
+    {
+      "completedAt": "2026-12-06T08:29:33Z",
+      "conclusion": "failure",
+      "databaseId": 146011088647,
+      "name": "XMP Desktop + bundled engine",
+      "startedAt": "2026-12-06T08:17:59Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Checkout XMP (this repo)",
+          "number": 2,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Checkout upstream mtasa-blue (pinned)",
+          "number": 3,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Verify Windows native toolchain",
+          "number": 4,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Set up Python + Pillow",
+          "number": 5,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run pip install pillow==12.0.0",
+          "number": 6,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Apply XMP branding (UI only)",
+          "number": 7,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Route bundled-engine updates to XMP Desktop",
+          "number": 8,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Apply versioned engine telemetry bridge",
+          "number": 9,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "number": 10,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Install desktop dependencies",
+          "number": 11,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Test desktop services",
+          "number": 12,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Audit locked dependencies (including development tools)",
+          "number": 13,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Cache DirectX SDK files",
+          "number": 14,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Download DirectX SDK",
+          "number": 15,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Install CEF",
+          "number": 16,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Install data files",
+          "number": 17,
+          "status": "completed"
+        },
+        {
+          "conclusion": "failure",
+          "name": "Generate VS2026 solution and build GTA-compatible x86 engine",
+          "number": 18,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Compose installer files",
+          "number": 19,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Verify XMP branding landed in InstallFiles",
+          "number": 20,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Generate engine integrity manifest",
+          "number": 21,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Compile and exercise native bridge emitter (not the engine)",
+          "number": 22,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Package independent desktop launcher",
+          "number": 23,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Disposable-runner install and safe uninstall smoke",
+          "number": 24,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Record checksums, stage outcomes and artifact completeness",
+          "number": 25,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Upload build diagnostics even on failure",
+          "number": 26,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "number": 27,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Post Cache DirectX SDK files",
+          "number": 50,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "number": 51,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Post Set up Python + Pillow",
+          "number": 52,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Checkout upstream mtasa-blue (pinned)",
+          "number": 53,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Checkout XMP (this repo)",
+          "number": 54,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 55,
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/TarikhShow/XMP/actions/runs/47627145872/job/146011088647"
+    }
+  ],
+  "status": "completed",
+  "updatedAt": "2026-12-06T08:29:34Z",
+  "url": "https://github.com/TarikhShow/XMP/actions/runs/47627145872"
+}

@@ -1,0 +1,7 @@
+{
+  "runId": "47631010766",
+  "artifact": "XMP-2.1.0-beta.1-Windows-x64-47631010766-1-unvalidated",
+  "status": "BLOCKED",
+  "reason": "GitHub Actions artifact storage redirect could not be reached from this sandbox (EOF); signed URL deliberately omitted",
+  "exitCode": 1
+}

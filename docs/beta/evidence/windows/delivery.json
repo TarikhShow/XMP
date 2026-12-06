@@ -1,0 +1,58 @@
+{
+  "version": "2.1.0-beta.1",
+  "classification": "PARTIALLY READY — installable Windows Beta for user testing, not gameplay-certified",
+  "installer": {
+    "filename": "XMP-Launcher-2.1.0-beta.1-Setup.exe",
+    "pathInArtifact": "launcher/XMP-Launcher-2.1.0-beta.1-Setup.exe",
+    "bytes": 300810477,
+    "sha256": "3a59ce2dd80d6146b3417674205f256ff1d381f535b5033ede0be02085913066",
+    "verificationSource": "Actual Windows runner SHA256 (notice and artifact report); independent local binary download BLOCKED"
+  },
+  "run": {
+    "databaseId": 47631010766,
+    "url": "https://github.com/TarikhShow/XMP/actions/runs/47631010766",
+    "headSha": "5e631b1664652d0b912f2817e7aa107d3e37013f",
+    "conclusion": "success"
+  },
+  "artifact": {
+    "id": 15980750051,
+    "name": "XMP-2.1.0-beta.1-Windows-x64-47631010766-1-unvalidated",
+    "url": "https://github.com/TarikhShow/XMP/actions/runs/47631010766/artifacts/15980750051",
+    "zipBytes": 301358666,
+    "zipDigest": "sha256:7e16ad0bf6eb9fdd3a63dd29ba131399ace63fde9c866b751e75a6a20d223aa6",
+    "expiresAt": "2026-12-13T09:20:46Z"
+  },
+  "build": {
+    "shell": "x64",
+    "engine": "x86",
+    "bridgeEmitter": "x86",
+    "MSVC": "14.52.37025",
+    "SDK": "10.0.26100.0",
+    "configuration": "Release / Win32 engine; Electron --win nsis --x64 --publish never"
+  },
+  "validation": {
+    "engineCompile": "PASS",
+    "nativeBridgeCompileAndNamedPipe": "PASS",
+    "installerGeneration": "PASS",
+    "installUninstallSmoke": "PASS",
+    "installedShellRealIPCAndPE": "PASS",
+    "spaceAndPersianInstallPath": "PASS",
+    "unknownFilePreservation": "PASS",
+    "artifactCompleteness": "PASS",
+    "realGame": "BLOCKED_NO_GTA",
+    "publicServerConnection": "BLOCKED_NO_GTA",
+    "WindowsRepairUpgradeRollback": "NOT_TESTED"
+  },
+  "supplementarySource": {
+    "url": "https://codeload.github.com/TarikhShow/XMP/zip/5e631b1664652d0b912f2817e7aa107d3e37013f",
+    "file": "artifacts/XMP-2.1.0-beta.1-source-5e631b1.zip",
+    "bytes": 3405187,
+    "sha256": "cd3091b13300677f69751b5678b10043ee85874188dbdf318e867bbdabe02e62"
+  },
+  "publication": {
+    "branch": "arena/9b9dce2f-xmp",
+    "releaseCreated": false,
+    "tagCreated": false,
+    "mainPushed": false
+  }
+}

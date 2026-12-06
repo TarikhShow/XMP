@@ -1,3 +1,5 @@
+> **تحویل جدید Windows Beta:** Installer واقعی از commit `5e631b1` ساخته شد و [اجرای 47631010766](https://github.com/TarikhShow/XMP/actions/runs/47631010766) موفق است. کامپایل native، نصب، اجرای Shell/IPC و uninstall smoke PASS شدند؛ gameplay و upgrade/rollback هنوز تأیید نشده‌اند. **[دانلود و راهنمای نصب](WINDOWS-TEST-HANDOFF.md)**. گزارش قدیمی زیر برای سابقه حفظ شده و موارد BLOCKED آن را نباید وضعیت فعلی ساخت تلقی کرد.
+
 # Windows artifact build — pre-push authorization review
 
 Date: 2026-12-05. Product status **PARTIALLY READY**. Workflow policy review: **PASS (local/static scope)**. No push, dispatch, Release, tag publication or account-setting change performed.

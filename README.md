@@ -1,3 +1,7 @@
+> **Windows Beta قابل نصب ساخته شد — 2.1.0-beta.1**
+> [دانلود Installer و راهنمای تست](docs/beta/WINDOWS-TEST-HANDOFF.md) · [اجرای موفق Windows](https://github.com/TarikhShow/XMP/actions/runs/47631010766)
+> نصب/اجرای Shell و uninstall روی runner پاس شدند؛ بازی واقعی و ارتقا هنوز تأیید نشده‌اند. گزارش‌های قدیمی پایین snapshot تاریخی هستند، نه وضعیت فعلی ساخت.
+
 > **Blocker Closure:** ممیزی فعلی ۰ High و ۱۰ Moderate؛ ۳۱ تست محلی PASS. ساخت و نصب ویندوز هنوز BLOCKED است. [گزارش جاری](docs/beta/WINDOWS-VALIDATION.md) — ستاپ جدید تولید نشده است.
 
 > **وضعیت توسعه فعلی: 2.1.0-beta.1 — PARTIALLY READY**

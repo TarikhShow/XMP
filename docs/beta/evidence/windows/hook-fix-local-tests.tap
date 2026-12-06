@@ -1,0 +1,242 @@
+
+> xmp-launcher@2.1.0-beta.1 test
+> node --test test/*.test.cjs
+
+TAP version 13
+# Subtest: artifact report preserves failed/skipped outcomes and fails closed on missing output
+ok 1 - artifact report preserves failed/skipped outcomes and fails closed on missing output
+  ---
+  duration_ms: 13.651288
+  type: 'test'
+  ...
+# Subtest: artifact completeness never certifies game validation or public release
+ok 2 - artifact completeness never certifies game validation or public release
+  ---
+  duration_ms: 15.857225
+  type: 'test'
+  ...
+# Subtest: security overrides retain builder archive extraction, file matching and asar roundtrip APIs
+ok 3 - security overrides retain builder archive extraction, file matching and asar roundtrip APIs
+  ---
+  duration_ms: 222.360218
+  type: 'test'
+  ...
+# Subtest: real builder hook resolver accepts afterPack inside the launcher workspace
+ok 4 - real builder hook resolver accepts afterPack inside the launcher workspace
+  ---
+  duration_ms: 107.417929
+  type: 'test'
+  ...
+# Subtest: composition: strict IPC sender, persistence, double-launch guard and fail-closed missing engine
+ok 5 - composition: strict IPC sender, persistence, double-launch guard and fail-closed missing engine
+  ---
+  duration_ms: 40.821294
+  type: 'test'
+  ...
+# Subtest: UI translation keys match and every static label has both languages
+ok 6 - UI translation keys match and every static label has both languages
+  ---
+  duration_ms: 3.222339
+  type: 'test'
+  ...
+# Subtest: candidate build includes service modules and integrity manifest, no published stable version
+ok 7 - candidate build includes service modules and integrity manifest, no published stable version
+  ---
+  duration_ms: 3.342316
+  type: 'test'
+  ...
+# Subtest: Windows candidate gates fail closed and every build workflow is artifact-only
+ok 8 - Windows candidate gates fail closed and every build workflow is artifact-only
+  ---
+  duration_ms: 0.386214
+  type: 'test'
+  ...
+# Subtest: native bridge avoids poisoned upstream timing/stdio macros and fixture reproduces them
+ok 9 - native bridge avoids poisoned upstream timing/stdio macros and fixture reproduces them
+  ---
+  duration_ms: 0.30524
+  type: 'test'
+  ...
+# Subtest: normalizes direct connections
+ok 10 - normalizes direct connections
+  ---
+  duration_ms: 5.767727
+  type: 'test'
+  ...
+# Subtest: rejects shell args, schemes, out of range and invalid hosts
+ok 11 - rejects shell args, schemes, out of range and invalid hosts
+  ---
+  duration_ms: 1.668961
+  type: 'test'
+  ...
+# Subtest: reads v0 query ports as game ports
+ok 12 - reads v0 query ports as game ports
+  ---
+  duration_ms: 1.014219
+  type: 'test'
+  ...
+# Subtest: reads bounded v2 records
+ok 13 - reads bounded v2 records
+  ---
+  duration_ms: 0.213144
+  type: 'test'
+  ...
+# Subtest: rejects malformed lists
+ok 14 - rejects malformed lists
+  ---
+  duration_ms: 0.295911
+  type: 'test'
+  ...
+# Subtest: decodes network-order metadata and byte-length strings
+ok 15 - decodes network-order metadata and byte-length strings
+  ---
+  duration_ms: 0.389613
+  type: 'test'
+  ...
+# Subtest: empty directory is empty, not a fabricated server or parse failure
+ok 16 - empty directory is empty, not a fabricated server or parse failure
+  ---
+  duration_ms: 0.124321
+  type: 'test'
+  ...
+# Subtest: invalid dotted numeric host cannot masquerade as a DNS hostname
+ok 17 - invalid dotted numeric host cannot masquerade as a DNS hostname
+  ---
+  duration_ms: 0.114725
+  type: 'test'
+  ...
+# Subtest: spawn is not engine ready; authenticated lifecycle is separate from bootstrap exit
+ok 18 - spawn is not engine ready; authenticated lifecycle is separate from bootstrap exit
+  ---
+  duration_ms: 7.875083
+  type: 'test'
+  ...
+# Subtest: silence remains unknown and locked; unannounced process death is not claimed as proven crash
+ok 19 - silence remains unknown and locked; unannounced process death is not claimed as proven crash
+  ---
+  duration_ms: 0.533569
+  type: 'test'
+  ...
+# Subtest: preflight failure never spawns
+ok 20 - preflight failure never spawns
+  ---
+  duration_ms: 0.253164
+  type: 'test'
+  ...
+# Subtest: local socket integration: forged credentials and replay cannot advance state
+ok 21 - local socket integration: forged credentials and replay cannot advance state
+  ---
+  duration_ms: 10.717263
+  type: 'test'
+  ...
+# Subtest: real child-process and local socket integration with an explicitly simulated engine
+ok 22 - real child-process and local socket integration with an explicitly simulated engine
+  ---
+  duration_ms: 218.23855
+  type: 'test'
+  ...
+# Subtest: protocol schema rejects wrong versions, invalid sequence and Unicode credential length tricks
+ok 23 - protocol schema rejects wrong versions, invalid sequence and Unicode credential length tricks
+  ---
+  duration_ms: 0.457382
+  type: 'test'
+  ...
+# Subtest: oversized unauthenticated frame is closed without dispatch
+ok 24 - oversized unauthenticated frame is closed without dispatch
+  ---
+  duration_ms: 2.343378
+  type: 'test'
+  ...
+# Subtest: PE architecture reader distinguishes x86/x64 and rejects invalid headers (synthetic non-executables)
+ok 25 - PE architecture reader distinguishes x86/x64 and rejects invalid headers (synthetic non-executables)
+  ---
+  duration_ms: 9.326106
+  type: 'test'
+  ...
+# Subtest: atomic serialized storage survives restart and recovers corrupt config without deleting it
+ok 26 - atomic serialized storage survives restart and recovers corrupt config without deleting it
+  ---
+  duration_ms: 20.634191
+  type: 'test'
+  ...
+# Subtest: failed transaction does not poison queue; settings are constrained and profiles actually differ
+ok 27 - failed transaction does not poison queue; settings are constrained and profiles actually differ
+  ---
+  duration_ms: 5.665922
+  type: 'test'
+  ...
+# Subtest: provider single flight and stale data on failure
+ok 28 - provider single flight and stale data on failure
+  ---
+  duration_ms: 0.728019
+  type: 'test'
+  ...
+# Subtest: manifest rejects traversal, ADS, symlinks, duplicates and invalid hashes
+ok 29 - manifest rejects traversal, ADS, symlinks, duplicates and invalid hashes
+  ---
+  duration_ms: 0.593042
+  type: 'test'
+  ...
+# Subtest: real filesystem validation and verified repair preserve unknown files and reject corrupt sources
+ok 30 - real filesystem validation and verified repair preserve unknown files and reject corrupt sources
+  ---
+  duration_ms: 13.643637
+  type: 'test'
+  ...
+# Subtest: managed symlink is never repaired through
+ok 31 - managed symlink is never repaired through
+  ---
+  duration_ms: 4.160016
+  type: 'test'
+  ...
+# Subtest: cancelled provider preserves prior data and exposes cancellation
+ok 32 - cancelled provider preserves prior data and exposes cancellation
+  ---
+  duration_ms: 0.483622
+  type: 'test'
+  ...
+# Subtest: case-colliding manifest entries are rejected on all platforms
+ok 33 - case-colliding manifest entries are rejected on all platforms
+  ---
+  duration_ms: 0.329792
+  type: 'test'
+  ...
+# Subtest: corrupt managed file is backed up before verified replacement
+ok 34 - corrupt managed file is backed up before verified replacement
+  ---
+  duration_ms: 7.41944
+  type: 'test'
+  ...
+# Subtest: future config schema is preserved rather than silently overwritten
+ok 35 - future config schema is preserved rather than silently overwritten
+  ---
+  duration_ms: 3.687792
+  type: 'test'
+  ...
+# Subtest: uninstall ownership macro enumerates only packaged files and never recursively deletes installation
+ok 36 - uninstall ownership macro enumerates only packaged files and never recursively deletes installation
+  ---
+  duration_ms: 14.638278
+  type: 'test'
+  ...
+# Subtest: parsed Desktop workflow has only manual/read-only/pinned actions and no persistent checkout credentials
+ok 37 - parsed Desktop workflow has only manual/read-only/pinned actions and no persistent checkout credentials
+  ---
+  duration_ms: 7.197198
+  type: 'test'
+  ...
+# Subtest: pushing this tree cannot auto-trigger any other checked-in workflow
+ok 38 - pushing this tree cannot auto-trigger any other checked-in workflow
+  ---
+  duration_ms: 3.519914
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1226.164786

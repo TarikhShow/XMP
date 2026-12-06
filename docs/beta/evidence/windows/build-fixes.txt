@@ -1,0 +1,5 @@
+5e631b1664652d0b912f2817e7aa107d3e37013f fix: generate explicit beta update metadata and actionable completeness errors
+911052bebe2e75a8d175454c6e54bac334c2a88e fix: place NSIS ownership hook within builder workspace boundary
+8d39416fe6e9d731396547e301208a715169390d ci: retain and annotate redacted packaging failures
+54c29b50cfb888b35c9e1aadd4b36972d511eafa fix: compile bridge under upstream aliases and test installed Windows shell
+ec2434b93babd7cf4202ece28ee15b5edf7836cb ci: expose compiler errors as annotations without masking build failure
