@@ -160,7 +160,17 @@ jobs:
       - name: Package independent desktop launcher
         id: shell_package
         working-directory: launcher
-        run: npm run dist
+        shell: pwsh
+        run: |
+          & npm.cmd run dist 2>&1 | ForEach-Object { $_.ToString() -replace '(https?://[^\s?]+)\?[^\s]+', '$1?<redacted>' } | Tee-Object -FilePath ../dist/desktop-package.log
+          $packageExit = $LASTEXITCODE
+          if ($packageExit -ne 0) {
+            Get-Content ../dist/desktop-package.log -Tail 35 | ForEach-Object {
+              $safe = $_.Replace('%','%25').Replace("`r",'%0D').Replace("`n",'%0A')
+              Write-Host "::error::$safe"
+            }
+            throw "Desktop packaging failed: $packageExit"
+          }
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
 
@@ -189,6 +199,7 @@ jobs:
             dist/artifact-report.json
             dist/SHA256SUMS.txt
             dist/engine-build.log
+            dist/desktop-package.log
             dist/windows-bridge-smoke.json
             dist/windows-installer-smoke.json
             dist/windows-shell-smoke.json
