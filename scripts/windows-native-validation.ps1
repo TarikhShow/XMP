@@ -90,7 +90,9 @@ try {
         $core = Join-Path $source 'InstallFiles/mta/core.dll'
         Msvc 'core-exports' "dumpbin /exports `"$core`""
         $exports = Get-Content (Join-Path $out 'core-exports.log') -Raw
-        if (($Mode -eq 'patched') -ne ($exports -match '\bXmpNativeObserve\b')) { throw 'Undecorated XmpNativeObserve export does not match build mode' }
+        $exportEntries = @($exports -split '\r?\n' | Where-Object { $_ -match '^\s+\d+\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]+\s+XmpNativeObserve(?:\s|$)' })
+        $expectedExports = if ($Mode -eq 'patched') { 1 } else { 0 }
+        if ($exportEntries.Count -ne $expectedExports) { throw "Expected $expectedExports undecorated XmpNativeObserve export entries; found $($exportEntries.Count)" }
         $summary.build = 'PASS'
         if ($Mode -eq 'patched') {
             $summary.nativeTests = 'FAIL'

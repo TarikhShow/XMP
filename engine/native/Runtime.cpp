@@ -60,7 +60,13 @@ void Pulse() {
 void Stop(){control.stop();Observe(Event::ShutdownRequested);DestroyMenu();}
 }
 // Stable same-process event ABI. Does not expose a console or arbitrary memory payload.
-extern "C" __declspec(dllexport) void __cdecl XmpNativeObserve(unsigned version,unsigned event) {
+// On MSVC x86 the explicit linker alias below owns this export. Combining it
+// with dllexport produced duplicate name-table entries in the real PE output.
+extern "C"
+#if !defined(_MSC_VER) || !defined(_M_IX86)
+__declspec(dllexport)
+#endif
+void __cdecl XmpNativeObserve(unsigned version,unsigned event) {
     if(version!=XmpNative::Version)return;
     using E=XmpNative::Event;
     // Exception callback may be off-thread: never touch GUI/coordinator or wait here.
