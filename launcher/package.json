@@ -65,7 +65,8 @@
         "provider": "github",
         "owner": "TarikhShow",
         "repo": "XMP",
-        "releaseType": "prerelease"
+        "releaseType": "prerelease",
+        "channel": "beta"
       }
     ],
     "afterPack": "./build-support/managed-uninstall.cjs"
