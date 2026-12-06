@@ -17,3 +17,22 @@ test('real child-process and local socket integration with an explicitly simulat
 });
 test('protocol schema rejects wrong versions, invalid sequence and Unicode credential length tricks',()=>{const {validate}=require('../services/bridge.cjs');const m={v:1,epoch:1,session:'s',token:'a'.repeat(64),source:'core',seq:1,pid:1,event:'heartbeat'};assert.equal(validate(m,'s',m.token),true);for(const change of [{v:2},{seq:0},{event:'executeShell'},{epoch:-1},{source:'server-resource'},{token:'é'.repeat(64)}])assert.equal(validate({...m,...change},'s',m.token),false);});
 test('oversized unauthenticated frame is closed without dispatch',async()=>{const bridge=new Bridge('large-test');await bridge.listen();let count=0;bridge.on('message',()=>count++);await new Promise(resolve=>{const s=net.connect(bridge.endpoint,()=>s.end('x'.repeat(5000)+'\n'));s.on('error',()=>{});s.on('close',resolve);});assert.equal(count,0);await bridge.close();});
+test('SIMULATED: native initialization/resource observations never assert gameplay or resource completion',async t=>{
+ const s=setup();t.after(()=>s.client.close());await s.client.start('example.org:22003');
+ const emit=(event,source='game')=>s.bridge.emit('message',{session:s.client.state.session,pid:4242,event,source});
+ emit('gameInitialized','core');assert.equal(s.client.state.gameInitializedAt,undefined);
+ emit('gameInitialized');assert.equal(s.client.state.gameInitializedAt,100);assert.equal(s.client.state.phase,'Launching');
+ emit('resourceLoading');assert.equal(s.client.state.resourceQueueObservedAt,100);assert.equal(s.client.state.phase,'Launching');
+ emit('connecting','core');emit('connected');assert.equal(s.client.state.phase,'Connected');
+ s.advance();emit('resourceLoading');assert.equal(s.client.state.phase,'Connected');assert.equal(s.client.state.resourceQueueObservedAt,40100);
+ await s.client.finish('Exited');await s.client.start();assert.equal(s.client.state.gameInitializedAt,undefined);assert.equal(s.client.state.resourceQueueObservedAt,undefined);
+});
+test('SIMULATED: additive v1 game observations require authenticated game source',()=>{
+ const {validate}=require('../services/bridge.cjs');const token='a'.repeat(64);
+ const base={v:1,epoch:1,session:'s',token,source:'game',seq:1,pid:1};
+ for(const event of ['gameInitialized','resourceLoading']){
+  assert.equal(validate({...base,event},'s',token),true);
+  assert.equal(validate({...base,event,source:'core'},'s',token),false);
+  assert.equal(validate({...base,event,token:'b'.repeat(64)},'s',token),false);
+ }
+});

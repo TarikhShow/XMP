@@ -22,6 +22,13 @@ with tempfile.TemporaryDirectory() as tmp:
     before = {n: hashlib.sha256((target / n).read_bytes()).hexdigest() for n in module.PATCHES}
     module.apply(target)
     assert all('XmpBridge::' in (target / n).read_text() for n in module.PATCHES)
+    game = (target / 'Client/mods/deathmatch/logic/CClientGame.cpp').read_text()
+    assert game.count('XmpBridge::Emit("gameInitialized")') == 1
+    assert 'g_pCore->GetGame()->Initialize();\n            XmpBridge::Emit("gameInitialized");' in game
+    resources = (target / 'Client/mods/deathmatch/logic/CResourceFileDownloadManager.cpp').read_text()
+    assert '#define XMP_BRIDGE_SOURCE "game"' in resources
+    assert resources.count('XmpBridge::Emit("resourceLoading")') == 1
+    assert 'if (m_PendingFileDownloadList.empty() && m_ActiveFileDownloadList.empty()) XmpBridge::Emit("resourceLoading");\n    m_PendingFileDownloadList.push_back(pResourceFile);' in resources
     after = {n: hashlib.sha256((target / n).read_bytes()).hexdigest() for n in module.PATCHES}
     try:
         module.apply(target)

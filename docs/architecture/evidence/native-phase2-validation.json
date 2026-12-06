@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-05",
+  "branch": "arena/9b9dce2f-xmp",
+  "startingCommit": "a0dba3f",
+  "implementationCommit": "070238e",
+  "upstream": "1872235d9331ad74ba7f57de49e8346a55580be6",
+  "phaseComplete": false,
+  "pushPerformed": false,
+  "releaseCreated": false,
+  "localEnvironment": {
+    "os": "Linux",
+    "python": "3.11.2",
+    "gpp": "12.2.0",
+    "crossCompiler": "Zig 0.13.0, x86-windows-gnu",
+    "productionDependenciesAdded": false,
+    "compilerWheelSha256": "3ce0c9f16547e5d61b32e0d226926e9a2552ef4b91fccf7ab5ea1a623a77824b"
+  },
+  "tests": [
+    {
+      "feature": "native coordinator/protocol/text",
+      "classification": "SIMULATED",
+      "result": "assertions succeeded",
+      "output": "SIMULATED: 2109 coordinator/protocol assertions succeeded; no GTA or Windows IPC execution"
+    },
+    {
+      "feature": "native menu",
+      "classification": "SIMULATED",
+      "result": "assertions succeeded",
+      "output": "SIMULATED: native menu open/close/focus exclusion/settings/chat/snapshot/recursive cleanup assertions succeeded",
+      "sanitizers": "ASan/UBSan fixture run exited 0"
+    },
+    {
+      "feature": "pinned-source patch composition",
+      "classification": "SIMULATED",
+      "result": "all 11 file patches applied, repeat and late drift rejected without source mutation"
+    },
+    {
+      "feature": "existing Node regression suite",
+      "classification": "SIMULATED for engine/lifecycle fixtures; filesystem/Node checks are local only",
+      "tests": 41,
+      "passed": 41,
+      "failed": 0
+    },
+    {
+      "feature": "actual upstream header cross-compiler syntax check",
+      "classification": "FAIL",
+      "exitCode": 1,
+      "baselineAlsoFails": true,
+      "errors": [
+        "SharedUtil.Misc.h:228/241/246/257/262/270: WithLock deduced return type used before definition",
+        "SharedUtil.SysInfo.h:17: WinVer.h not found"
+      ],
+      "scope": "Same errors occur with a source containing only #include StdInc.h; does not validate new native adapters"
+    },
+    {
+      "feature": "intended full Windows/MSVC build and Windows IPC execution",
+      "classification": "BLOCKED",
+      "reason": "No local Windows/MSVC/Wine; current commits not pushed (no push authorization), existing remote workflow cannot build these local commits"
+    },
+    {
+      "feature": "GTA rendering/input/public-server sessions",
+      "classification": "BLOCKED",
+      "reason": "No legal GTA installation or running Windows game session; sandbox network allowlist also excludes public game endpoints"
+    }
+  ],
+  "crossBuiltArtifacts": [
+    {
+      "name": "xmp-control.exe",
+      "bytes": 444416,
+      "sha256": "72ae433f62c10a8e738534fcd2eb1081145e50c67e600ee3298919f9a6c77e7d",
+      "peMachine": "0x014c (x86)",
+      "crossBuild": "succeeded",
+      "execution": "BLOCKED — no Windows runtime; no GTA"
+    },
+    {
+      "name": "native-pipe-windows.exe",
+      "bytes": 904192,
+      "sha256": "986dca80b60b9792a36ded39073497dc9e22dc74fb8b23132f61b116be8fda59",
+      "peMachine": "0x014c (x86)",
+      "crossBuild": "succeeded",
+      "execution": "BLOCKED — no Windows runtime; no GTA"
+    }
+  ],
+  "notImplemented": [
+    "Complete native bootstrap/process handoff ownership replacing desktop coordinator",
+    "Automatic per-launch control credential provisioning in native bootstrap",
+    "Continuous OS supervisor-to-native-session recovery integration",
+    "Production-ready full scoreboard with IDs, ping, score",
+    "Persian shaping/DPI/game rendering validation",
+    "Measured in-game overhead"
+  ]
+}

@@ -30,6 +30,13 @@ The native emitter uses only fixed event/code strings and sanitized hosts. It ne
 - `connectionFailed`: network error; server-full/invalid-password/version mismatch and rejected Connect paths receive codes.
 - `exiting`: Quit/destructor intent; OS PID disappearance is still required for observed exit.
 
+## Additive native observations (next development increment, not released Beta evidence)
+
+- `gameInitialized` (`game` source only): emitted immediately after `CClientGame` calls `GetGame()->Initialize()` and that call returns. This can also describe non-public-server contexts. Not a join/resource-completion assertion.
+- `resourceLoading` (`game` source only): emitted when `CResourceFileDownloadManager::AddPendingFileDownload` observes both pending and active lists empty before queuing work. Can recur during gameplay; no per-file identifiers, progress or completion promise.
+
+These optional v1 events record desktop observation timestamps only. They never advance the desktop phase to Connected/Playing. They have pinned-source/fixture tests but **no actual GTA execution evidence yet**. The published 2.1.0-beta.1 binary does not contain this increment.
+
 ## Validation and failure policy
 
 Constant-time secret comparison after byte-length check; current-session match; version/source/event/type/range checks; PID consistency; replay rejection. Maximum frame 4096 bytes, 8 simultaneous sockets, 2s incomplete-frame timeout, 32 source/epoch combinations per launch. Tokens are removed before dispatch to product services.

@@ -26,6 +26,11 @@ PATCHES = {
         ('#include "StdInc.h"', '#include "StdInc.h"\n#define XMP_BRIDGE_SOURCE "game"\n#include "XmpBridge.h"'),
         ('            Event_OnIngameAndConnected();', '            if (m_ServerType != SERVER_TYPE_EDITOR && g_pNet->IsConnected()) XmpBridge::Emit("connected");\n            Event_OnIngameAndConnected();'),
         ('CClientGame::~CClientGame()\n{', 'CClientGame::~CClientGame()\n{\n    XmpBridge::Emit("disconnected");'),
+        ('            g_pCore->GetGame()->Initialize();', '            g_pCore->GetGame()->Initialize();\n            XmpBridge::Emit("gameInitialized");'),
+    ],
+    'Client/mods/deathmatch/logic/CResourceFileDownloadManager.cpp': [
+        ('#include "StdInc.h"', '#include "StdInc.h"\n#define XMP_BRIDGE_SOURCE "game"\n#include "XmpBridge.h"'),
+        ('    m_PendingFileDownloadList.push_back(pResourceFile);', '    if (m_PendingFileDownloadList.empty() && m_ActiveFileDownloadList.empty()) XmpBridge::Emit("resourceLoading");\n    m_PendingFileDownloadList.push_back(pResourceFile);'),
     ],
 }
 

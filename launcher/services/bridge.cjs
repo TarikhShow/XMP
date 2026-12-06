@@ -4,11 +4,11 @@ const os = require('node:os');
 const path = require('node:path');
 const {randomBytes, timingSafeEqual} = require('node:crypto');
 const {EventEmitter} = require('node:events');
-const EVENTS = new Set(['heartbeat','engineReady','connecting','loading','connected','disconnected','exiting','connectionFailed']);
+const EVENTS = new Set(['heartbeat','engineReady','connecting','loading','connected','disconnected','exiting','connectionFailed','gameInitialized','resourceLoading']);
 function validate(message, session, token) {
   if (!message || message.v !== 1 || message.session !== session || typeof message.token !== 'string' || message.token.length !== token.length) return false;
   if (Buffer.byteLength(message.token) !== Buffer.byteLength(token) || !timingSafeEqual(Buffer.from(message.token), Buffer.from(token))) return false;
-  return EVENTS.has(message.event) && ['core','game'].includes(message.source) && Number.isSafeInteger(message.epoch) && message.epoch > 0 && Number.isSafeInteger(message.seq) && message.seq > 0 && Number.isSafeInteger(message.pid) && message.pid > 0 && message.pid <= 0xffffffff &&
+  return (!['gameInitialized','resourceLoading'].includes(message.event) || message.source === 'game') && EVENTS.has(message.event) && ['core','game'].includes(message.source) && Number.isSafeInteger(message.epoch) && message.epoch > 0 && Number.isSafeInteger(message.seq) && message.seq > 0 && Number.isSafeInteger(message.pid) && message.pid > 0 && message.pid <= 0xffffffff &&
     (message.code === undefined || (typeof message.code === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(message.code))) &&
     (message.address === undefined || (typeof message.address === 'string' && message.address.length <= 260));
 }

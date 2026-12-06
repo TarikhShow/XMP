@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Fail-closed XMP coordinator/control/menu adapters for the pinned engine.
+Apply after branding, apply-native-client and apply-bridge. No SDK ABI changes.
+"""
+import pathlib
+import sys
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+CORE_INCLUDE = ('#include "StdInc.h"', '#include "StdInc.h"\n#include "XmpNative/Runtime.h"')
+GAME_INCLUDE = ('#include "StdInc.h"', '#include "StdInc.h"\n#include "XmpNative/GameEvents.h"')
+PATCHES = {
+ 'Client/core/CCore.cpp': [CORE_INCLUDE,
+  ('CCore::CCore()\n{', 'CCore::CCore()\n{\n    XmpNative::Observe(XmpNative::Event::Start);'),
+  ('    // Setup our hooks.', '    XmpNative::Observe(XmpNative::Event::Initialize);\n\n    // Setup our hooks.'),
+  ('CCore::~CCore()\n{', 'CCore::~CCore()\n{\n    XmpNative::Stop();'),
+  ('        TerminateProcess(GetCurrentProcess(), 0);', '        XmpNative::Stop();\n        TerminateProcess(GetCurrentProcess(), 0);'),
+  ('    delete m_pMessageLoopHook;', '    delete m_pMessageLoopHook;\n    XmpNative::Observe(XmpNative::Event::CoreStopped);'),
+  ('    m_pLocalGUI->DoPulse();', '    m_pLocalGUI->DoPulse();\n    XmpNative::Pulse();'),
+  ('            m_isNetworkReady = true;', '            m_isNetworkReady = true;\n            XmpNative::Observe(XmpNative::Event::EngineReady);'),
+  ('void CCore::Quit(bool bInstantly)\n{', 'void CCore::Quit(bool bInstantly)\n{\n    XmpNative::Observe(XmpNative::Event::ShutdownRequested);'),
+  ('void CCore::ShowNetErrorMessageBox(const SString& strTitle, SString strMessage, SString strTroubleLink, bool bLinkRequiresErrorCode)\n{', 'void CCore::ShowNetErrorMessageBox(const SString& strTitle, SString strMessage, SString strTroubleLink, bool bLinkRequiresErrorCode)\n{\n    XmpNative::Observe(XmpNative::Event::EngineError);'),
+  ('        return (m_pLocalGUI->GetMainMenu()->IsVisible());', '        return (XmpNative::MenuVisible() || m_pLocalGUI->GetMainMenu()->IsVisible());'),
+  ('    m_pCommands->Add("ver", _("shows the version"), CCommandFuncs::Ver);', '    m_pCommands->Add("ver", _("shows the version"), CCommandFuncs::Ver);\n    m_pCommands->Add("xmpmenu", _("opens the XMP in-game menu"), [](const char*) { XmpNative::ToggleMenu(); }, false, false);'),
+ ],
+ 'Client/core/CConnectManager.cpp': [CORE_INCLUDE,
+  ('    m_bIsConnecting = true;', '    XmpNative::Observe(XmpNative::Event::ConnectRequested);\n    m_bIsConnecting = true;'),
+  ('    // Success\n    return true;\n}\n\nvoid CConnectManager::DoPulse()', '    XmpNative::Observe(XmpNative::Event::Disconnected);\n    // Success\n    return true;\n}\n\nvoid CConnectManager::DoPulse()'),
+  ('            // Show a message that the connection timed out and abort', '            XmpNative::Observe(XmpNative::Event::Timeout);\n            // Show a message that the connection timed out and abort'),
+  ('                    GetVersionUpdater()->InitiateSidegradeLaunch(', '                    XmpNative::Observe(XmpNative::Event::Rejected);\n                    GetVersionUpdater()->InitiateSidegradeLaunch('),
+  ('                    case RID_INVALID_PASSWORD:', '                    case RID_INVALID_PASSWORD:\n                        XmpNative::Observe(XmpNative::Event::Rejected);'),
+  ('                    case RID_NO_FREE_INCOMING_CONNECTIONS:', '                    case RID_NO_FREE_INCOMING_CONNECTIONS:\n                        XmpNative::Observe(XmpNative::Event::Rejected);'),
+ ],
+ 'Client/core/CModManager.cpp': [CORE_INCLUDE,
+  ('    m_library = {};', '    m_library = {};\n    XmpNative::Observe(XmpNative::Event::Disconnected);'),
+ ],
+ 'Client/core/CGUI.cpp': [CORE_INCLUDE,
+  ('    // Create our news headlines if we\'re already ingame', '    XmpNative::CreateMenu();\n\n    // Create our news headlines if we\'re already ingame'),
+  ('void CLocalGUI::DestroyWindows()\n{', 'void CLocalGUI::DestroyWindows()\n{\n    XmpNative::DestroyMenu();'),
+  ('    return (IsConsoleVisible() || IsMainMenuVisible()', '    return (XmpNative::MenuVisible() || IsConsoleVisible() || IsMainMenuVisible()'),
+ ],
+ 'Client/core/CMessageLoopHook.cpp': [CORE_INCLUDE,
+  ('        // Pass escape keyup to onClientKey', '        if (XmpNative::MenuVisible() && uMsg == WM_KEYDOWN && wParam == VK_ESCAPE)\n        {\n            XmpNative::CloseMenu();\n            ms_bIgnoreNextEscapeCharacter = true;\n            return true;\n        }\n\n        // Pass escape keyup to onClientKey'),
+ ],
+ 'Client/core/CKeyBinds.cpp': [CORE_INCLUDE,
+  ('                                                    {"F12", true, "screenshot", NULL},', '                                                    {"F12", true, "screenshot", NULL},\n                                                    {"F10", true, "xmpmenu", NULL},'),
+  ('                    if (bInputGoesToGUI)\n                        break;', '                    if (bInputGoesToGUI && !(XmpNative::MenuVisible() && static_cast<CCommandBind*>(bind.get())->command == "xmpmenu" && !static_cast<CCommandBind*>(bind.get())->wasCreatedByScript))\n                        break;'),
+ ],
+ 'Client/mods/deathmatch/CClient.cpp': [
+  ('#include <StdInc.h>', '#include <StdInc.h>\n#include "logic/XmpNative/GameSnapshot.h"\n#include "logic/XmpNative/GameEvents.h"'),
+  ('        g_pClientGame->HandleException(pExceptionInformation);', '        XmpNative::GameEvent(XmpNative::Event::Crash);\n        g_pClientGame->HandleException(pExceptionInformation);'),
+  ('    if (command == mtasa::CMD_ALWAYS_SHOW_TRANSFERBOX)', '''    if (command == XmpNative::SnapshotCommand)
+    {
+        if (!userdata || userdataSize != sizeof(XmpNative::SnapshotQuery) || !g_pClientGame) return false;
+        const auto& query = *static_cast<const XmpNative::SnapshotQuery*>(userdata);
+        if (query.version != 2 || query.size != sizeof(query) || !query.output) return false;
+        auto* player = g_pClientGame->GetLocalPlayer();
+        if (!player) return false;
+        XmpNative::GameSnapshot result{};
+        strncpy_s(result.nickname, sizeof(result.nickname), player->GetNick(), _TRUNCATE);
+        *query.output = result;
+        return true;
+    }
+
+    if (command == mtasa::CMD_ALWAYS_SHOW_TRANSFERBOX)'''),
+ ],
+ 'Client/mods/deathmatch/logic/CPacketHandler.cpp': [GAME_INCLUDE,
+  ('    g_pClientGame->m_Status = CClientGame::STATUS_JOINED;', '    g_pClientGame->m_Status = CClientGame::STATUS_JOINED;\n    XmpNative::GameEvent(XmpNative::Event::Accepted);'),
+ ],
+ 'Client/mods/deathmatch/logic/CClientGame.h': [('    bool m_bTriggeredIngameAndConnected;', '    bool m_bTriggeredIngameAndConnected;\n    bool m_xmpGameplayObserved = false;')],
+ 'Client/mods/deathmatch/logic/CClientGame.cpp': [GAME_INCLUDE,
+  ('            g_pCore->ShowNetErrorMessageBox(_("Error") + _E("CD08"),', '            XmpNative::GameEvent(XmpNative::Event::Timeout);\n            g_pCore->ShowNetErrorMessageBox(_("Error") + _E("CD08"),'),
+  ('        unsigned char ucError = g_pNet->GetConnectionError();', '        if (!m_xmpGameplayObserved && m_Status == STATUS_JOINED && m_bTriggeredIngameAndConnected && m_pManager->IsGameLoaded() && g_pNet->IsConnected() && m_ServerType != SERVER_TYPE_EDITOR && !GetResourceFileDownloadManager()->IsTransferringInitialFiles())\n        {\n            XmpNative::GameEvent(XmpNative::Event::GameplayVerified);\n            m_xmpGameplayObserved = true;\n        }\n\n        unsigned char ucError = g_pNet->GetConnectionError();'),
+ ],
+ 'Client/mods/deathmatch/logic/CResourceFileDownloadManager.cpp': [GAME_INCLUDE,
+  ('    m_PendingFileDownloadList.push_back(pResourceFile);', '    if (m_PendingFileDownloadList.empty() && m_ActiveFileDownloadList.empty()) XmpNative::GameEvent(XmpNative::Event::ResourcesStarted);\n    m_PendingFileDownloadList.push_back(pResourceFile);'),
+  ('        g_pClientGame->GetResourceManager()->OnDownloadGroupFinished();\n        UpdatePendingDownloads();', '        g_pClientGame->GetResourceManager()->OnDownloadGroupFinished();\n        UpdatePendingDownloads();\n        if (m_PendingFileDownloadList.empty() && m_ActiveFileDownloadList.empty() && !m_bIsTransferingFiles) XmpNative::GameEvent(XmpNative::Event::ResourcesCompleted);'),
+  ('        // Throw the error and disconnect', '        XmpNative::GameEvent(XmpNative::Event::EngineError);\n        // Throw the error and disconnect'),
+ ],
+}
+def apply(root):
+ root = pathlib.Path(root)
+ replacements = {}
+ for name, edits in PATCHES.items():
+  # Latin-1 is a reversible byte mapping: the pin contains CP1252 comments.
+  source = (root/name).read_bytes().decode('latin-1').replace('\r\n','\n')
+  if 'XmpNative/' in source:
+   raise RuntimeError(f'Already patched: {name}')
+  for old,new in edits:
+   if source.count(old)!=1:
+    raise RuntimeError(f'Pinned runtime anchor changed: {name}: {old[:90]!r} ({source.count(old)})')
+   source = source.replace(old,new,1)
+  replacements[name] = source
+ assets = {p.name:p.read_bytes() for p in (ROOT/'engine/native').iterdir() if p.suffix in ('.h','.cpp') and p.name != 'control-client.cpp'}
+ for name, source in replacements.items():
+  p=root/name;p.write_bytes(source.encode('latin-1'))
+ for folder in ('Client/core/XmpNative','Client/mods/deathmatch/logic/XmpNative'):
+  dest=root/folder;dest.mkdir(parents=True,exist_ok=True)
+  for name,data in assets.items():
+   if folder.endswith('logic/XmpNative') and name not in ('GameEvents.h','Protocol.h','Coordinator.h','GameSnapshot.h'):
+    continue
+   (dest/name).write_bytes(data)
+ print('Native runtime hooks applied:',len(replacements))
+if __name__=='__main__':apply(sys.argv[1])

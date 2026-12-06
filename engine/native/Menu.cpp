@@ -1,0 +1,89 @@
+// XMP's first native in-game surface; existing CEGUI/DX9 host, not Electron.
+// GPL-3.0-only. Resource HUD and chat implementations remain upstream-owned.
+#include "StdInc.h"
+#include "Runtime.h"
+#include "GameSnapshot.h"
+#include "MenuText.h"
+#include "SafeText.h"
+#include <string>
+namespace XmpNative {
+namespace {
+class Menu {
+public:
+    CGUIWindow* window=nullptr;
+    CGUILabel *status=nullptr,*server=nullptr,*nick=nullptr,*players=nullptr;
+    bool rtl=false;
+    CGUIButton* chatButton=nullptr;
+    bool close(CGUIElement*){hide();return true;}
+    bool settings(CGUIElement*){hide();OpenSettings();return true;}
+    bool chat(CGUIElement*) {
+        if(Lifecycle().state()!=State::InGame)return true;
+        hide();char command[]="chatboxsay";CCore::GetSingleton().EnableChatInput(command,0xFFFFFFFF);return true;
+    }
+    void hide(){
+        if(window&&window->IsVisible()){
+            window->SetVisible(false);
+            auto& core=CCore::GetSingleton();
+            if(!core.GetLocalGUI()->IsMainMenuVisible()&&!core.GetConsole()->IsVisible())
+                core.GetGUI()->SetCursorAlpha(core.GetGUI()->GetCurrentServerCursorAlpha());
+        }
+    }
+    CGUILabel* label(float y,float height) {
+        auto* p=CCore::GetSingleton().GetGUI()->CreateLabel(window,"");
+        p->SetPosition(CVector2D(24,y));p->SetSize(CVector2D(412,height));
+        p->SetHorizontalAlign(rtl?CGUI_ALIGN_RIGHT:CGUI_ALIGN_LEFT);p->SetTextColor(244,239,230);return p;
+    }
+    void create() {
+        auto& core=CCore::GetSingleton();auto* gui=core.GetGUI();
+        SString locale;core.GetCVars()->Get("locale",locale);rtl=locale.substr(0,2)=="fa";
+        window=gui->CreateWnd(nullptr,"XMP");window->SetSize(CVector2D(460,370));
+        window->SetMovable(false);window->SetSizingEnabled(false);window->SetAlwaysOnTop(true);
+        window->SetCloseClickHandler(GUI_CALLBACK(&Menu::close,this));
+        status=label(40,28);server=label(78,46);nick=label(130,28);players=label(168,48);
+        auto* settingsButton=gui->CreateButton(window,Text_settings(rtl));settingsButton->SetPosition(CVector2D(rtl?308:24,235));settingsButton->SetSize(CVector2D(125,36));settingsButton->SetClickHandler(GUI_CALLBACK(&Menu::settings,this));
+        chatButton=gui->CreateButton(window,Text_chat(rtl));chatButton->SetPosition(CVector2D(166,235));chatButton->SetSize(CVector2D(125,36));chatButton->SetClickHandler(GUI_CALLBACK(&Menu::chat,this));
+        auto* back=gui->CreateButton(window,Text_close(rtl));back->SetPosition(CVector2D(rtl?24:308,235));back->SetSize(CVector2D(125,36));back->SetClickHandler(GUI_CALLBACK(&Menu::close,this));
+        auto* hint=label(291,46);hint->SetText(Text_hint(rtl));hint->SetTextColor(201,169,106);
+        window->SetVisible(false);
+    }
+    void refresh() {
+        if(!window||!window->IsVisible())return;
+        auto& core=CCore::GetSingleton();
+        chatButton->SetEnabled(Lifecycle().state()==State::InGame);
+        status->SetText(SString("XMP | %s",Name(Lifecycle().state())));
+        server->SetText(SafeText(core.GetLastConnectedServerName()).c_str());
+        GameSnapshot snapshot{};SnapshotQuery query{};query.output=&snapshot;
+        auto* manager=core.GetModManager();
+        if(manager && manager->IsLoaded() && manager->TriggerCommand(SnapshotCommand,sizeof(SnapshotCommand)-1,&query,sizeof(query)))
+            nick->SetText(SafeText(snapshot.nickname).c_str());
+        else nick->SetText("-");
+        // First real player-list integration; no invented IDs, scores or ping.
+        std::vector<SString> names;auto* mod=core.GetModManager();
+        if(mod&&mod->IsLoaded()&&mod->GetClient())mod->GetClient()->GetPlayerNames(names);
+        std::string text=std::to_string(names.size())+" "+Text_players(rtl);
+        for(std::size_t i=0;i<names.size()&&i<4;++i)text+=" | "+SafeText(names[i]);
+        players->SetText(text.c_str());
+    }
+} menu;
+}
+void CreateMenu(){if(!menu.window)menu.create();}
+void DestroyMenu(){
+    if(menu.window){menu.hide();auto* window=menu.window;menu.window=nullptr;menu.status=menu.server=menu.nick=menu.players=nullptr;menu.chatButton=nullptr;CCore::GetSingleton().GetGUI()->DestroyElementRecursive(window);}
+}
+void CloseMenu(){menu.hide();}
+bool MenuVisible(){return menu.window&&menu.window->IsVisible();}
+bool OpenMenu(){
+    auto& core=CCore::GetSingleton();
+    if(MenuVisible())return true;
+    if(Lifecycle().state()!=State::InGame||!menu.window||!core.IsFocused()||core.GetConsole()->IsVisible()||core.GetGUI()->GetGUIInputEnabled()||core.GetLocalGUI()->IsMainMenuVisible()||core.IsChatInputEnabled())return false;
+    const auto screen=core.GetGUI()->GetResolution();menu.window->SetPosition(CVector2D((screen.fX-460)/2,(screen.fY-370)/2));
+    core.GetGUI()->SetCursorAlpha(1.0f);
+    menu.window->SetVisible(true);menu.window->Activate();menu.refresh();return true;
+}
+bool ToggleMenu(){if(MenuVisible()){menu.hide();return true;}return OpenMenu();}
+void RefreshMenu(){menu.refresh();}
+void OpenSettings(){
+    auto* local=CCore::GetSingleton().GetLocalGUI();
+    if(local&&local->GetMainMenu()){local->SetMainMenuVisible(true);local->GetMainMenu()->GetSettingsWindow()->SetVisible(true);}
+}
+}

@@ -44,6 +44,13 @@ class Client extends EventEmitter {
     this.enginePid = m.pid; this.lastHeartbeat = this.now();
     const event = m.event;
     if (event === 'heartbeat') return;
+    // Observations only: resource queues can also start during gameplay.
+    // Neither event asserts successful joining or completion of all resources.
+    if (event === 'gameInitialized' || event === 'resourceLoading') {
+      if (m.source !== 'game') return;
+      const key = event === 'gameInitialized' ? 'gameInitializedAt' : 'resourceQueueObservedAt';
+      this.state = {...this.state, [key]:this.now()}; this.emit('state',this.snapshot()); return;
+    }
     if (event === 'engineReady') {if (['Launching','StateUnknown'].includes(this.state.phase)) this.set('EngineReady',{code:null}); return;}
     if (event === 'connecting') {
       let target = null; try {target = address(m.address);} catch {}

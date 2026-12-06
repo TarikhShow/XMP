@@ -53,8 +53,23 @@ jobs:
       - name: Route bundled-engine updates to XMP Desktop
         run: python scripts/desktop-engine.py upstream
 
+      - name: Verify native XMP patch contracts (not gameplay)
+        run: python scripts/test-native-client.py upstream
+
+      - name: Verify native runtime patch composition (SIMULATED)
+        run: python scripts/test-native-runtime.py upstream
+
+      - name: Apply desktop-independent native XMP integration
+        run: python scripts/apply-native-client.py upstream
+
+      - name: Verify pinned bridge hook contracts (not gameplay)
+        run: python scripts/verify-engine-hooks.py upstream
+
       - name: Apply versioned engine telemetry bridge
         run: python scripts/apply-bridge.py upstream
+
+      - name: Apply native XMP coordinator, control and CEGUI adapters
+        run: python scripts/apply-native-runtime.py upstream
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -74,6 +89,44 @@ jobs:
         working-directory: launcher
         # Moderate glob-chain findings remain documented; High must fail the build.
         run: npm audit --audit-level=high
+
+      - name: Compile native status logic fixture (SIMULATED, not gameplay)
+        shell: cmd
+        run: |
+          call "%XMP_VCVARS%" x86
+          if errorlevel 1 exit /b 1
+          if not exist dist mkdir dist
+          cl /nologo /EHsc /std:c++20 engine\test\native-status.cpp /Fe:dist\native-status-test.exe /Fo:dist\native-status-test.obj
+          if errorlevel 1 exit /b 1
+          dist\native-status-test.exe
+          if errorlevel 1 exit /b 1
+
+      - name: Compile native coordinator and menu fixtures (SIMULATED)
+        shell: cmd
+        run: |
+          call "%XMP_VCVARS%" x86
+          if errorlevel 1 exit /b 1
+          if not exist dist mkdir dist
+          cl /nologo /EHsc /std:c++20 engine\test\native-coordinator.cpp /Fe:dist\native-coordinator-test.exe /Fo:dist\native-coordinator-test.obj
+          if errorlevel 1 exit /b 1
+          dist\native-coordinator-test.exe
+          if errorlevel 1 exit /b 1
+          cl /nologo /EHsc /std:c++20 /Iengine\test\fixtures engine\test\native-menu-fixture.cpp /Fe:dist\native-menu-test.exe /Fo:dist\native-menu-test.obj
+          if errorlevel 1 exit /b 1
+          dist\native-menu-test.exe
+          if errorlevel 1 exit /b 1
+
+      - name: Compile native control tool and exercise Windows IPC (SIMULATED engine)
+        shell: cmd
+        run: |
+          call "%XMP_VCVARS%" x86
+          if errorlevel 1 exit /b 1
+          cl /nologo /EHsc /std:c++20 engine\native\control-client.cpp /Fe:dist\xmp-control.exe /Fo:dist\xmp-control.obj /link advapi32.lib
+          if errorlevel 1 exit /b 1
+          cl /nologo /EHsc /std:c++20 engine\test\native-pipe-windows.cpp /Fe:dist\native-pipe-test.exe /Fo:dist\native-pipe-test.obj /link advapi32.lib bcrypt.lib
+          if errorlevel 1 exit /b 1
+          dist\native-pipe-test.exe
+          if errorlevel 1 exit /b 1
 
       - name: Compile and exercise native bridge emitter (not the engine)
         id: bridge_smoke

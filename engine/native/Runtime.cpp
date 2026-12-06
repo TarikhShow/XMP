@@ -1,0 +1,74 @@
+// Compiled as part of upstream core.dll; all engine access on engine thread.
+// GPL-3.0-only. Upstream licensing/notices remain unchanged.
+#include "StdInc.h"
+#include "Runtime.h"
+#include "PipeServer.h"
+#include <game/CSettings.h>
+#include <cstdio>
+#include <atomic>
+namespace XmpNative {
+static Coordinator coordinator;
+static std::atomic<bool> crashObserved{false};
+static PipeServer control;
+static bool started=false, shutdownPending=false;
+static unsigned long long shutdownAt=0;
+const Coordinator& Lifecycle(){return coordinator;}
+void Observe(Event event){if(event==Event::Crash){coordinator.observe(event);return;}if(coordinator.observe(event)==Outcome::Applied){if(event==Event::Disconnected||event==Event::ShutdownRequested)CloseMenu();else RefreshMenu();}}
+static Response Dispatch(const Request& request) {
+    Response response{};response.id=request.id;response.result=Result::Ok;
+    auto& core=CCore::GetSingleton();
+    switch(request.op) {
+    case Op::Status: break;
+    case Op::Settings: {
+        auto* game=core.GetGame();auto* settings=game?game->GetSettings():nullptr;
+        if(!settings){response.result=Result::Unavailable;break;}
+        SString locale;core.GetCVars()->Get("locale",locale);
+        ::_snprintf_s(response.payload,sizeof(response.payload),_TRUNCATE,"videoMode=%u;radio=%u;sfx=%u;locale=%.32s",settings->GetCurrentVideoMode(),unsigned(settings->GetRadioVolume()),unsigned(settings->GetSFXVolume()),locale.c_str());
+        response.bytes=static_cast<unsigned short>(std::strlen(response.payload));break;
+    }
+    case Op::Connect: {
+        if(coordinator.shutdownRequested() || (coordinator.state()!=State::Ready&&coordinator.state()!=State::Error)){response.result=Result::InvalidState;break;}
+        // No free-form console string. Nickname comes from the existing native settings.
+        SString nick;core.GetCVars()->Get("nick",nick);
+        const bool accepted=core.GetConnectManager()->Connect(request.payload,request.port,nick.c_str(),"");
+        if(!accepted)Observe(Event::EngineError);
+        response.result=accepted?Result::Queued:Result::InvalidState;break;
+    }
+    case Op::Disconnect:
+        if(coordinator.observe(Event::DisconnectRequested)!=Outcome::Applied){response.result=Result::InvalidState;break;}
+        if(core.GetModManager()->IsLoaded())core.GetModManager()->RequestUnload();else core.GetConnectManager()->Abort();response.result=Result::Queued;break;
+    case Op::OpenMenu: response.result=OpenMenu()?Result::Ok:Result::Unavailable;break;
+    case Op::Shutdown:
+        if(coordinator.observe(Event::ShutdownRequested)!=Outcome::Applied){response.result=Result::InvalidState;break;}
+        shutdownPending=true;shutdownAt=ClockMs();response.result=Result::Queued;break;
+    default:response.result=Result::Invalid;break;
+    }
+    response.state=coordinator.state();response.revision=coordinator.revision();
+    response.eventCount=static_cast<unsigned short>(coordinator.observationCount());
+    for(unsigned i=0;i<response.eventCount;++i){const auto& e=coordinator.observations()[i];response.events[i]={e.revision,e.event,e.state};}
+    return response;
+}
+void Pulse() {
+    if(crashObserved.exchange(false,std::memory_order_relaxed))Observe(Event::Crash);
+    if(!started){started=true;control.start();}
+    control.pulse(Dispatch);
+    // Delay only shutdown action to allow acknowledgment; never a success-state timer.
+    if(shutdownPending&&ClockMs()-shutdownAt>=100){shutdownPending=false;CCore::GetSingleton().Quit();}
+}
+void Stop(){control.stop();Observe(Event::ShutdownRequested);DestroyMenu();}
+}
+// Stable same-process event ABI. Does not expose a console or arbitrary memory payload.
+extern "C" __declspec(dllexport) void __cdecl XmpNativeObserve(unsigned version,unsigned event) {
+    if(version!=XmpNative::Version)return;
+    using E=XmpNative::Event;
+    // Exception callback may be off-thread: never touch GUI/coordinator or wait here.
+    if(static_cast<E>(event)==E::Crash){XmpNative::crashObserved.store(true,std::memory_order_relaxed);return;}
+    switch(static_cast<E>(event)) {
+    case E::Accepted: case E::ResourcesStarted: case E::ResourcesCompleted: case E::GameplayVerified: case E::Disconnected: case E::EngineError: case E::Timeout:
+        XmpNative::Observe(static_cast<E>(event));break;
+    default:break;
+    }
+}
+#if defined(_MSC_VER) && defined(_M_IX86)
+#pragma comment(linker, "/EXPORT:XmpNativeObserve=_XmpNativeObserve")
+#endif
