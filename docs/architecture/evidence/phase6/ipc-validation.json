@@ -1,0 +1,20 @@
+{
+  "control": "PASS",
+  "windowsIPC": "PASS",
+  "gta": "BLOCKED",
+  "image": "20261129.326.1",
+  "os": "Microsoft Windows NT 10.0.26100.0",
+  "scope": "Real Windows pipe APIs; simulated engine handler",
+  "binaries": [
+    {
+      "sha256": "9ABD786DAB6EC990FDB6B2889B8D7DD1486B4D0B2229A124CAA79FC9EBCDC463",
+      "name": "control",
+      "architecture": "x86 PE32"
+    },
+    {
+      "sha256": "90EE01C5A489EDCC22B419C8016E229DC8C69B8C4B79D194055CD576AE993F6D",
+      "name": "pipe",
+      "architecture": "x86 PE32"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "gameIncluded": false,
+  "architectures": [
+    {
+      "architecture": "arm64",
+      "count": 5
+    },
+    {
+      "architecture": "data",
+      "count": 886
+    },
+    {
+      "architecture": "x64",
+      "count": 5
+    },
+    {
+      "architecture": "x86",
+      "count": 56
+    }
+  ],
+  "classification": "PASS (actual complete ZIP payload integrity)",
+  "filesAbsentFromOldSixBinaryUpload": 946,
+  "archive": "XMP-Native-3e343b66f6c8-UNVALIDATED-GAMEPLAY.zip",
+  "sourceCommit": "3e343b66f6c87e5c3df571b29458e6eb482d0731",
+  "fullComposeOutput": true,
+  "archiveBytes": 225717019,
+  "gameplay": "BLOCKED",
+  "verifiedFiles": 952,
+  "sha256": "0e47b95c0a11f3c8f065b20880846085fd13107d5494c8aa74fcc3f0925728f0"
+}

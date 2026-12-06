@@ -1,0 +1,10 @@
+{
+  "scope": "Actual native Win32 owner window; NOT GTA/menu/gameplay",
+  "path": "artifacts/phase6/native-owner-WINDOWS-NOT-GTA.png",
+  "sourceBuildRun": 47672722730,
+  "captureRun": 47674777760,
+  "capturedBinarySha256": "254d136b39b8186fa6e2e0f6c6ac750927f756500660e90efe8dd82412382da6",
+  "bytes": 7671,
+  "sha256": "94c3bec46bf5128f906db096ea9b98e497406ffd7cf1b2ff2df9ff0f4b03ae7b",
+  "encoding": "Reassembled original PNG bytes from numbered actual GitHub check annotations; no image generation/editing"
+}

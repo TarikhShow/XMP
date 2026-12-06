@@ -1,0 +1,10 @@
+test_fixture_package_all_files_and_manifest (__main__.Tests.test_fixture_package_all_files_and_manifest) ... ok
+test_missing_dependency_is_failure (__main__.Tests.test_missing_dependency_is_failure) ... ok
+test_no_gta_no_mismatched_binaries (__main__.Tests.test_no_gta_no_mismatched_binaries) ... ok
+test_wrong_source_rejected (__main__.Tests.test_wrong_source_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.026s
+
+OK
+::notice title=complete-runtime-package::{"classification":"PASS (complete compose packaging/static import and integrity checks only)","sourceCommit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","files":29,"bytes":22481,"sha256":"9ab29684433b693d45d1cebfc93ddadfb1d7bab8e7182c265bae1e2280b7b783","archive":"XMP-Native-aaaaaaaaaaaa-UNVALIDATED-GAMEPLAY.zip","gameplay":"BLOCKED"}
