@@ -1,6 +1,7 @@
 name: Validate native Windows engine (not gameplay)
 on:
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -59,3 +60,21 @@ jobs:
             upstream/InstallFiles/mta/game_sa.dll
             upstream/InstallFiles/mta/multiplayer_sa.dll
             upstream/InstallFiles/Multi Theft Auto.exe
+  ipc:
+    name: Independent MSVC x86 control and Windows IPC
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Compile control and execute Windows IPC independently of engine build
+        shell: pwsh
+        run: ./scripts/windows-ipc-validation.ps1
+      - name: Preserve IPC evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: XMP-Windows-IPC-${{ github.run_id }}-NOT-GTA
+          path: dist/windows-ipc/
+          retention-days: 7

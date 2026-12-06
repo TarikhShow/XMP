@@ -4,6 +4,10 @@ name: Build XMP Desktop
 on:
   workflow_dispatch:
     inputs:
+      native_validation:
+        description: "Run isolated baseline/patched MSVC and Windows IPC validation only (no release)"
+        type: boolean
+        default: false
       publish_existing_beta:
         description: "Promote verified run 47631010766 to public Beta prerelease (explicitly authorized)"
         type: boolean
@@ -18,8 +22,11 @@ env:
   UPSTREAM_SHA: 1872235d9331ad74ba7f57de49e8346a55580be6
 
 jobs:
+  native-validation:
+    if: ${{ inputs.native_validation }}
+    uses: ./.github/workflows/validate-native-windows.yml
   build-windows:
-    if: ${{ !inputs.publish_existing_beta }}
+    if: ${{ !inputs.publish_existing_beta && !inputs.native_validation }}
     name: XMP Desktop + bundled engine
     runs-on: windows-2025-vs2026
     timeout-minutes: 180
@@ -284,7 +291,7 @@ jobs:
           retention-days: 7
 
   publish-verified-beta:
-    if: ${{ inputs.publish_existing_beta }}
+    if: ${{ inputs.publish_existing_beta && !inputs.native_validation }}
     runs-on: windows-2025-vs2026
     timeout-minutes: 15
     permissions:

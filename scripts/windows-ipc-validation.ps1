@@ -1,0 +1,31 @@
+# Independent real Windows APIs; simulated engine handler, never GTA evidence.
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
+$out = Join-Path (Get-Location) 'dist/windows-ipc'
+New-Item -ItemType Directory -Force $out | Out-Null
+$summary = [ordered]@{ control='BLOCKED'; windowsIPC='BLOCKED'; gta='BLOCKED'; image=$env:ImageVersion; os=[Environment]::OSVersion.VersionString; scope='Real Windows pipe APIs; simulated engine handler'; binaries=@() }
+try {
+    $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+    $vs = & $vswhere -latest -prerelease -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+    if (!$vs) { throw 'MSVC installation missing' }
+    $vcvars = Join-Path $vs 'VC/Auxiliary/Build/vcvarsall.bat'
+    foreach ($entry in @(@('control','engine\native\control-client.cpp'),@('pipe','engine\test\native-pipe-windows.cpp'))) {
+        $name=$entry[0]; $src=$entry[1]
+        $summary[$(if($name -eq 'control'){'control'}else{'windowsIPC'})]='FAIL'
+        $batch=Join-Path $out "$name.cmd"
+        @('@echo off',"call `"$vcvars`" x86 -vcvars_ver=14.5",'if errorlevel 1 exit /b 1','echo WindowsSDKVersion=%WindowsSDKVersion%', 'echo VCToolsVersion=%VCToolsVersion%',"cl /nologo /Bv /EHsc /std:c++20 /UNDEBUG $src /Fe:`"$out/$name.exe`" /Fo:`"$out/$name.obj`" /link advapi32.lib bcrypt.lib",'exit /b %errorlevel%') | Set-Content $batch -Encoding ascii
+        & cmd.exe /d /c $batch 2>&1 | Tee-Object "$out/$name-compile.log"
+        if($LASTEXITCODE -ne 0){throw "$name compilation failed: $LASTEXITCODE"}
+        & cmd.exe /d /c "call `"$vcvars`" x86 -vcvars_ver=14.5 && dumpbin /headers `"$out/$name.exe`" && dumpbin /dependents `"$out/$name.exe`"" 2>&1 | Tee-Object "$out/$name-pe.log"
+        if($LASTEXITCODE -ne 0){throw 'dumpbin failed'}
+        $b=[IO.File]::ReadAllBytes("$out/$name.exe");$pe=[BitConverter]::ToUInt32($b,60)
+        if([BitConverter]::ToUInt16($b,$pe+4) -ne 0x14c -or [BitConverter]::ToUInt16($b,$pe+24) -ne 0x10b){throw 'Not x86 PE32'}
+        $summary.binaries += @{name=$name; sha256=(Get-FileHash "$out/$name.exe").Hash; architecture='x86 PE32'}
+        if($name -eq 'pipe'){
+            & "$out/pipe.exe" 2>&1 | Tee-Object "$out/pipe-run.log"
+            if($LASTEXITCODE -ne 0){throw "Windows IPC failed: $LASTEXITCODE"}
+            $summary.windowsIPC='PASS'
+        }else{$summary.control='PASS'}
+    }
+} catch { $summary.failure=$_.Exception.Message; throw }
+finally { $summary | ConvertTo-Json -Depth 6 | Set-Content "$out/validation.json" }
