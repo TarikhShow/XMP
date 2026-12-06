@@ -4,6 +4,7 @@
 #include <tlhelp32.h>
 #include <bcrypt.h>
 #include <atomic>
+#include <algorithm>
 #include <mutex>
 #include <thread>
 #include <string>
@@ -23,9 +24,13 @@ void Show(const std::wstring& text){ {std::lock_guard<std::mutex> lock(statusMut
 std::wstring Root(){wchar_t path[32768]{};DWORD n=GetModuleFileNameW(nullptr,path,32768);if(!n||n>=32768)return {};std::wstring s(path);return s.substr(0,s.find_last_of(L"\\/"));}
 std::wstring Hex(const unsigned char* bytes,unsigned n){const wchar_t* h=L"0123456789abcdef";std::wstring s;for(unsigned i=0;i<n;++i){s+=h[bytes[i]>>4];s+=h[bytes[i]&15];}return s;}
 std::vector<wchar_t> Environment(const std::wstring& session,const std::wstring& token){
- std::vector<wchar_t> out;LPWCH env=GetEnvironmentStringsW();if(!env)return out;
- for(const wchar_t* p=env;*p;p+=wcslen(p)+1){if(_wcsnicmp(p,L"XMP_CONTROL_SESSION=",20)==0||_wcsnicmp(p,L"XMP_CONTROL_TOKEN=",18)==0)continue;out.insert(out.end(),p,p+wcslen(p)+1);}FreeEnvironmentStringsW(env);
- for(const auto& s:{L"XMP_CONTROL_SESSION="+session,L"XMP_CONTROL_TOKEN="+token}){out.insert(out.end(),s.begin(),s.end());out.push_back(0);}out.push_back(0);return out;
+ std::vector<wchar_t> out;std::vector<std::wstring> entries;LPWCH env=GetEnvironmentStringsW();if(!env)return out;
+ for(const wchar_t* p=env;*p;p+=wcslen(p)+1){if(_wcsnicmp(p,L"XMP_CONTROL_SESSION=",20)==0||_wcsnicmp(p,L"XMP_CONTROL_TOKEN=",18)==0)continue;entries.emplace_back(p);}FreeEnvironmentStringsW(env);
+ entries.push_back(L"XMP_CONTROL_SESSION="+session);entries.push_back(L"XMP_CONTROL_TOKEN="+token);
+ // CreateProcess custom Unicode blocks must preserve case-insensitive ordering,
+ // including when a user's environment contains names sorting after XMP_*.
+ std::sort(entries.begin(),entries.end(),[](const auto& a,const auto& b){return _wcsicmp(a.c_str(),b.c_str())<0;});
+ for(const auto& s:entries){out.insert(out.end(),s.begin(),s.end());out.push_back(0);}out.push_back(0);return out;
 }
 bool OwnCore(DWORD pid){
  HANDLE snap=CreateToolhelp32Snapshot(TH32CS_SNAPMODULE|TH32CS_SNAPMODULE32,pid);if(snap==INVALID_HANDLE_VALUE)return false;
@@ -79,7 +84,14 @@ LRESULT CALLBACK Procedure(HWND h,UINT msg,WPARAM wp,LPARAM lp){
 }
 int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int show){
  directory=Root();if(directory.empty())return 1;
- if(wcscmp(args,L"--self-test")==0){unsigned char bytes[48]{};if(BCryptGenRandom(nullptr,bytes,sizeof(bytes),BCRYPT_USE_SYSTEM_PREFERRED_RNG)!=0)return 2;auto s=Hex(bytes,16),t=Hex(bytes+16,32);auto e=Environment(s,t);return s.size()==32&&t.size()==64&&e.size()>2&&e.back()==0?0:3;}
+ if(wcscmp(args,L"--environment-child-test")==0){char s[33]{},t[65]{};unsigned char sb[16]{},tb[32]{};bool ok=GetEnvironmentVariableA("XMP_CONTROL_SESSION",s,33)==32&&GetEnvironmentVariableA("XMP_CONTROL_TOKEN",t,65)==64&&XmpNative::Hex(s,16,sb)&&XmpNative::Hex(t,32,tb);SecureZeroMemory(t,sizeof(t));SecureZeroMemory(tb,sizeof(tb));return ok?0:4;}
+ if(wcscmp(args,L"--self-test")==0){
+  unsigned char bytes[48]{};if(BCryptGenRandom(nullptr,bytes,sizeof(bytes),BCRYPT_USE_SYSTEM_PREFERRED_RNG)!=0)return 2;auto s=Hex(bytes,16),t=Hex(bytes+16,32);auto e=Environment(s,t);
+  if(s.size()!=32||t.size()!=64||e.size()<2||e.back()!=0)return 3;
+  const std::wstring path=directory+L"\\XMP.exe";std::wstring cmd=L"\""+path+L"\" --environment-child-test";STARTUPINFOW si{};si.cb=sizeof(si);PROCESS_INFORMATION pi{};
+  if(!CreateProcessW(path.c_str(),cmd.data(),nullptr,nullptr,FALSE,CREATE_UNICODE_ENVIRONMENT,e.data(),directory.c_str(),&si,&pi))return 5;
+  CloseHandle(pi.hThread);DWORD code=1;bool ok=WaitForSingleObject(pi.hProcess,5000)==WAIT_OBJECT_0&&GetExitCodeProcess(pi.hProcess,&code)&&code==0;CloseHandle(pi.hProcess);SecureZeroMemory(e.data(),e.size()*sizeof(wchar_t));return ok?0:6;
+ }
  unsigned long long hash=1469598103934665603ULL;for(wchar_t c:directory){hash^=std::towlower(c);hash*=1099511628211ULL;}
  HANDLE unique=CreateMutexW(nullptr,FALSE,(L"Local\\XMP-Native-"+std::to_wstring(hash)).c_str());if(!unique||GetLastError()==ERROR_ALREADY_EXISTS){if(unique)CloseHandle(unique);MessageBoxW(nullptr,L"XMP native owner is already running for this installation.",L"XMP",MB_OK);return 1;}
  WNDCLASSW wc{};wc.lpfnWndProc=Procedure;wc.hInstance=instance;wc.lpszClassName=L"XmpNativeOwner";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hbrBackground=GetSysColorBrush(COLOR_WINDOW);RegisterClassW(&wc);
