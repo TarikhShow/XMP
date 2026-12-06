@@ -12,8 +12,21 @@ public static class XmpOwnerUI {
  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string cls,string title);
  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h,out uint pid);
+ [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFile(string name,uint access,uint share,IntPtr sa,uint creation,uint flags,IntPtr template);
+ [DllImport("kernel32.dll",SetLastError=true)] static extern bool GetNamedPipeServerProcessId(Microsoft.Win32.SafeHandles.SafeFileHandle h,out uint pid);
+ public static bool ProbeOwnerDiscovery() {
+  string name="xmp-owner-test-"+Guid.NewGuid().ToString("N");
+  using(var server=new System.IO.Pipes.NamedPipeServerStream(name,System.IO.Pipes.PipeDirection.InOut,1,System.IO.Pipes.PipeTransmissionMode.Message,System.IO.Pipes.PipeOptions.Asynchronous)) {
+   var pending=server.WaitForConnectionAsync();
+   using(var client=CreateFile(@"\\.\pipe\"+name,0,0,IntPtr.Zero,3,0x80,IntPtr.Zero)) {
+    uint pid;return !client.IsInvalid && pending.Wait(2000) && GetNamedPipeServerProcessId(client,out pid) && pid==(uint)System.Diagnostics.Process.GetCurrentProcess().Id;
+   }
+  }
+ }
+
 }
 '@
+if(![XmpOwnerUI]::ProbeOwnerDiscovery()){throw 'Actual Windows native-owner pipe PID discovery failed'}
 $process=Start-Process -FilePath ([IO.Path]::GetFullPath($Executable)) -PassThru
 try {
  if(!$process.WaitForInputIdle(10000)){throw 'Native owner did not become input-idle'}
