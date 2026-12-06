@@ -4,9 +4,11 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const yaml=require('js-yaml');
 test('parsed Desktop workflow has only manual/read-only/pinned actions and no persistent checkout credentials',()=>{
  const text=fs.readFileSync(path.resolve(__dirname,'../../.github/workflows/build-desktop.yml'),'utf8'),doc=yaml.load(text);
- assert.deepEqual(Object.keys(doc.on),['workflow_dispatch']);assert.deepEqual(doc.permissions,{contents:'read'});assert.equal(Object.keys(doc.jobs).length,1);
- assert.ok(!/secrets\.|secrets\[|GH_TOKEN|GITHUB_TOKEN\s*:|id-token\s*:|contents:\s*write/i.test(text));
- const job=doc.jobs['build-windows'];assert.equal(job['runs-on'],'windows-2025-vs2026');assert.equal(job['continue-on-error'],undefined);assert.equal(job.environment,undefined);
+ assert.deepEqual(Object.keys(doc.on),['workflow_dispatch']);assert.deepEqual(doc.permissions,{contents:'read'});assert.equal(Object.keys(doc.jobs).length,2);
+ assert.ok(!/secrets\.|secrets\[|GITHUB_TOKEN\s*:|id-token\s*:/i.test(text));
+ assert.equal(doc.on.workflow_dispatch.inputs.publish_existing_beta.default,false);
+ const release=doc.jobs['publish-verified-beta'];assert.equal(release.if,'${{ inputs.publish_existing_beta }}');assert.deepEqual(release.permissions,{contents:'write',actions:'read'});assert.equal(release.steps[0].with['run-id'],47631010766);const publish=release.steps[1].run;for(const expected of ['3a59ce2dd80d6146b3417674205f256ff1d381f535b5033ede0be02085913066','gh release upload v2.1.0-beta.1','-not $release.isDraft',"$release.targetCommitish -ne '5e631b1664652d0b912f2817e7aa107d3e37013f'"])assert.ok(publish.includes(expected));assert.ok(!publish.includes('--clobber'));
+ const job=doc.jobs['build-windows'];assert.equal(job.if,'${{ !inputs.publish_existing_beta }}');assert.equal(job.permissions,undefined);assert.equal(job['runs-on'],'windows-2025-vs2026');assert.equal(job['continue-on-error'],undefined);assert.equal(job.environment,undefined);
  for(const step of job.steps){assert.equal(step['continue-on-error'],undefined);if(step.uses){assert.match(step.uses,/^actions\/(checkout|setup-python|setup-node|cache|upload-artifact)@[a-f0-9]{40}$/);if(step.uses.startsWith('actions/checkout@'))assert.equal(step.with['persist-credentials'],false);if(step.uses.startsWith('actions/upload-artifact@')){assert.ok(step.with.name.includes('2.1.0-beta.1'));assert.ok(step.with.name.includes('github.run_id'));assert.equal(step.with['retention-days'],7);}}
   if(step.run)assert.ok(!/git\s+(push|tag)|gh\s+(release|api)|npm\s+publish|--publish\s+(always|onTag)|printenv|Get-ChildItem\s+Env:|set\s+-x/i.test(step.run));
  }
