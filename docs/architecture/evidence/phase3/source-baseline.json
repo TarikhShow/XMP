@@ -1,0 +1,11 @@
+{
+  "restoredCommit": "165804f",
+  "files": {
+    "engine/native/Runtime.cpp": "2413dce19ef2ca5e57467e6623486fdfb77a70df9776ed9b49fc5b47b3b24024",
+    "engine/native/PipeServer.h": "d0734e7322946ea2b029e26a8b26b8d5b0fef4744454c1424db0e89dd27b345c",
+    "engine/native/ControlClient.h": "bbcaecf147eff3006a34320e7660225158947fa797ff4db5d3358500f42115af",
+    "engine/native/Protocol.h": "78bfe30035d69936a721a82e7b318bf9e18bafb77a9de38605861d49348f7bfe"
+  },
+  "windowsBuild": "BLOCKED",
+  "runtime": "BLOCKED"
+}

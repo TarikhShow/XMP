@@ -1,0 +1,9 @@
+Linux e2b.local 6.1.158+ #1 SMP PREEMPT_DYNAMIC Mon May 11 18:48:24 UTC 2026 x86_64 GNU/Linux
+Windows/MSVC probes:
+cl: absent
+msbuild: absent
+wine: absent
+pwsh: absent
+powershell: absent
+Git checkpoint 70b50b1: absent from local object database and unpushed remote branch
+Restored workspace checkpoint: 165804f551ced4114b12c10ba0b87ed96fad4e77

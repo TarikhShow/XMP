@@ -1,0 +1,3 @@
+engine/test/native-coordinator.cpp:2:2: error: #error Native validation tests require enabled assertions; compile with /UNDEBUG or -UNDEBUG
+    2 | #error Native validation tests require enabled assertions; compile with /UNDEBUG or -UNDEBUG
+      |  ^~~~~

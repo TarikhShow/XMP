@@ -1,0 +1,1 @@
+SYNTAX ONLY: tree-sitter 0.25.2 / tree-sitter-powershell 0.26.4 parsed both PowerShell scripts; PyYAML 6.0.3 parsed validation workflow. No Windows execution.

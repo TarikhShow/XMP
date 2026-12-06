@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-05",
+  "requestedStart": "70b50b1",
+  "initialActualHead": "6eb46c4a0d54fcf4b0dc783ba560d52d7d51bd8c",
+  "checkpointObjectAvailable": false,
+  "remoteCheckpointLookup": "HTTP 422: no commit found",
+  "restoredWorkspaceCommit": "165804f",
+  "implementationCommit": "e4c4097",
+  "upstreamPin": "1872235d9331ad74ba7f57de49e8346a55580be6",
+  "phaseComplete": false,
+  "pushed": false,
+  "workflowDispatched": false,
+  "releaseCreated": false,
+  "environment": {
+    "platform": "Linux x86_64",
+    "gcc": "12.2.0",
+    "python": "3.11.2",
+    "node": "22.22.3",
+    "cl": null,
+    "msbuild": null,
+    "powershell": null,
+    "wine": null
+  },
+  "results": [
+    {
+      "scope": "upstream pin and local Git inspection",
+      "classification": "PASS",
+      "limitation": "Source metadata only, not runtime"
+    },
+    {
+      "scope": "portable native coordinator/protocol and receipt validation",
+      "classification": "SIMULATED",
+      "assertions": 2114,
+      "result": "succeeded"
+    },
+    {
+      "scope": "GUI fixture with ASan/UBSan",
+      "classification": "SIMULATED",
+      "result": "exit 0, no diagnostic"
+    },
+    {
+      "scope": "patch contracts against actual pinned source",
+      "classification": "SIMULATED",
+      "result": "11 source patches applied; repeat and late drift rejected"
+    },
+    {
+      "scope": "existing Node suite",
+      "classification": "SIMULATED for engine fixtures; local filesystem/Node checks only otherwise",
+      "tests": 41,
+      "passed": 41,
+      "failed": 0
+    },
+    {
+      "scope": "NDEBUG guard",
+      "classification": "SIMULATED",
+      "result": "expected compiler rejection observed (exit 1)"
+    },
+    {
+      "scope": "PowerShell/YAML grammar",
+      "classification": "SIMULATED",
+      "result": "syntax-only parse succeeded; not Windows PowerShell execution"
+    },
+    {
+      "scope": "actual full Windows MSVC build, exports, runtime dependencies and PE binaries",
+      "classification": "BLOCKED",
+      "reason": "No Windows/MSVC environment; do not push restriction prevents making local workflow/code available to Actions"
+    },
+    {
+      "scope": "actual Windows named-pipe tests, delayed reader, separate process auth and shutdown",
+      "classification": "BLOCKED",
+      "reason": "No Windows runtime; test code is not executed evidence"
+    },
+    {
+      "scope": "GTA startup/menu/input/lifecycle/native IPC/public server",
+      "classification": "BLOCKED",
+      "reason": "No accessible Windows game environment or supplied supported legitimate GTA installation; public server endpoints also excluded by sandbox network allowlist"
+    }
+  ],
+  "windowsBinaries": [],
+  "screenshots": [],
+  "auditFix": {
+    "finding": "WriteFile completion followed by DisconnectNamedPipe does not guarantee response consumption",
+    "classification": "source-audit finding; Windows reproduction BLOCKED",
+    "change": "bounded validated receipt, no FlushFileBuffers; authenticated shutdown receipt preference with bounded fallback; delayed-reader regression test added"
+  },
+  "securityBoundary": {
+    "localUserSIDACL": true,
+    "tokenBytes": 32,
+    "requestBytes": 308,
+    "responseBytes": 1246,
+    "receiptBytes": 16,
+    "allowedOperations": [
+      "Status",
+      "Connect",
+      "Disconnect",
+      "Settings",
+      "OpenMenu",
+      "Shutdown"
+    ],
+    "sameUserTokenNegativeChildTest": "implemented, Windows execution BLOCKED",
+    "differentUserDACLTest": "BLOCKED, not executed",
+    "arbitraryCommandsOrFilesystemPayloads": "not exposed by protocol or dispatch; source audit only"
+  },
+  "inputSha256": {
+    "engine/native/ControlClient.h": "cb48ccdc41d7ddff1a24100f775c5b487f427cd01ff2b7f50a86c2acb640a904",
+    "engine/native/Coordinator.h": "5b8440040ea0c02056dd55bdc337d7ee00678e59fb11e5411123b7791d8e4abf",
+    "engine/native/GameEvents.h": "45bb7e315a2121d7bb4f8657293492d7cbfe99dede7c79a71c082b2ea9864b57",
+    "engine/native/GameSnapshot.h": "501b9d56d562b3c97a1df6270ec9d84c70018feb1416eeb05ee53f169c46b471",
+    "engine/native/Menu.cpp": "035bb5c0954f783901ed725a804fcedff5de3e1e1555b65ca90491492a079e0c",
+    "engine/native/MenuText.h": "12aea113921381708946d09bdb76703dbdd500a0ea1dff65093ee4a02a8f1f6c",
+    "engine/native/PipeServer.h": "3d604332ccd2a2c51db5856d3d4f2801798c63ff3a28bd1c3956f862567ada94",
+    "engine/native/Protocol.h": "db4bbe04ed0728fb54435dc3493ffb7c7745260e385f14c84e04cffe9a4ff50b",
+    "engine/native/Runtime.cpp": "d4d0ca14ca16fbd8c506e3f2971c9b7e8b20bbeaf23d55cf3034a239a066e79b",
+    "engine/native/Runtime.h": "3fed39fdbc33d7d87149eccc751f9a9e4819a10b3280a17c0509f1b99cc7e812",
+    "engine/native/SafeText.h": "10bc75bc295bc619ff4e9906fb80214bb69cdb165d99fa8688e912a4f1cbd7d3",
+    "engine/native/control-client.cpp": "c6bf6029683beffac4219319f62af2d932775e50a05cfc131605df0abe4a8696",
+    "scripts/windows-native-validation.ps1": "2e863c7ec03d4e94238c1489b2fb207f805b2006c5aad3472d7a68b1f25afec7",
+    "scripts/windows-preflight.ps1": "51d429c48e18a4802a4c8c2fe07e62f9effcf8b660d4dcafabc0c0e721d7dae5",
+    ".github/workflows/validate-native-windows.yml": "2273399fdca9e812cec1038c074d9ae5758ea091b11380a99f83c3f87a690cf3"
+  }
+}
