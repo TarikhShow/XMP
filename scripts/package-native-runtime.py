@@ -14,7 +14,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 PIN = '1872235d9331ad74ba7f57de49e8346a55580be6'
 PRIMARY = {'core':'mta/core.dll','client':'mods/deathmatch/client.dll','cgui':'mta/cgui.dll','game_sa':'mta/game_sa.dll','multiplayer_sa':'mta/multiplayer_sa.dll','engine-bootstrap':'Multi Theft Auto.exe'}
-REQUIRED = list(PRIMARY.values()) + ['mta/netc.dll','mta/pthread.dll','mta/cefweb.dll','mta/cef/libcef.dll','mods/deathmatch/lua5.1c.dll','mods/deathmatch/pcre2.dll','XMP.exe','tools/xmp-control.exe']
+REQUIRED = list(PRIMARY.values()) + ['mta/netc.dll','mta/pthread.dll','mta/cefweb.dll','mta/libcef.dll','mta/icudtl.dat','mta/resources.pak','mta/chrome_100_percent.pak','mta/chrome_200_percent.pak','mods/deathmatch/lua5.1c.dll','mods/deathmatch/pcre2.dll','XMP.exe','tools/xmp-control.exe']
 
 
 def digest(p):
@@ -104,7 +104,7 @@ def package(upstream, evidence, output):
             if any(Path(g['path']).name.lower()==name and g['architecture']==f['architecture'] for g in records): continue
             if name.startswith(('api-ms-','ext-ms-')): external.add(name);continue
             system=windows/('SysWOW64' if f['architecture']=='x86' else 'System32')/name
-            if not system.is_file(): raise ValueError(f"Unresolved static import: {f['path']} -> {name}")
+            if not system.is_file() and not (name in {'d3dx9_43.dll','xinput1_3.dll','d3dcompiler_43.dll'} and 'redist/dxwebsetup.exe' in paths): raise ValueError(f"Unresolved static import: {f['path']} -> {name}")
             external.add(name)
     manifest={'schema':1,'product':'XMP native runtime','sourceCommit':current,'upstreamCommit':PIN,'engineArchitecture':'x86','gameIncluded':False,'fullComposeOutput':True,'gameplay':'BLOCKED','externalWindowsDependencies':sorted(external),'files':records}
     (stage/'runtime-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
