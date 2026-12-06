@@ -45,6 +45,10 @@ jobs:
       - name: Build real source, verify PE and exports, execute native tests
         shell: pwsh
         run: ./scripts/windows-native-validation.ps1 -Mode '${{ matrix.mode }}' -Prepare -Output 'dist/native-validation/${{ matrix.mode }}'
+      - name: Mirror selected evidence into readable check annotations
+        if: always()
+        shell: pwsh
+        run: ./scripts/publish-windows-evidence.ps1 -Directory dist/native-validation
       - name: Preserve failures, toolchain logs, hashes and validation binaries
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -71,6 +75,10 @@ jobs:
       - name: Compile control and execute Windows IPC independently of engine build
         shell: pwsh
         run: ./scripts/windows-ipc-validation.ps1
+      - name: Mirror IPC output and hashes into check annotations
+        if: always()
+        shell: pwsh
+        run: ./scripts/publish-windows-evidence.ps1 -Directory dist/windows-ipc
       - name: Preserve IPC evidence even on failure
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

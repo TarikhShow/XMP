@@ -42,11 +42,15 @@ int main(int argc,char** argv){
   assert(ClientTransfer(pipe,&bad,sizeof(bad),true,2000,expired));Sleep(100);
   assert(ClientTransfer(pipe,&response,sizeof(response),false,2000,expired));assert(response.result==Result::VersionMismatch);
   Receipt receipt{};receipt.id=bad.id;assert(ClientTransfer(pipe,&receipt,sizeof(receipt),true,2000,expired));CloseHandle(pipe);
+  std::cout<<"PASS Windows: delayed reader consumes version rejection before pipe disconnect (100ms race regression)"<<std::endl;
  }
  Request r{};r.id=1;assert(exchange(r)==Result::Ok);assert(handled==1);
+ auto receiptDeadline=ClockMs()+2000;while(!server.received(r.id)&&ClockMs()<receiptDeadline)Sleep(1);assert(server.received(r.id));
+ std::cout<<"PASS Windows: authenticated request/response and matching server-observed receipt"<<std::endl;
  assert(exchange(r)==Result::Replay);assert(handled==1);
  r.id=2;r.version=99;assert(exchange(r)==Result::VersionMismatch);assert(handled==1);
  r.version=Version;r.op=static_cast<Op>(99);assert(exchange(r)==Result::Invalid);assert(handled==1);
+ std::cout<<"PASS Windows: duplicate request, invalid version and opcode rejected"<<std::endl;
  r.op=Op::Status;
  r.payload[255]='x';assert(exchange(r)==Result::Invalid);assert(handled==1);r.payload[255]=0;
  // Windows message boundaries reject both short and oversized frames without dispatch.
@@ -59,6 +63,7 @@ int main(int argc,char** argv){
   Sleep(20);server.pulse(handler);assert(handled==1);
  };
  raw(10);raw(sizeof(Request)+1);
+ std::cout<<"PASS Windows: malformed payload, short/oversized frame, client disconnect without dispatch"<<std::endl;
  // Caller process identity must match the actual native server PID.
  Response response{};assert(Exchange(GetCurrentProcessId()+1,r,response)==Result::Unauthorized);
  // Valid-length but incorrect secret must not dispatch.
@@ -72,11 +77,18 @@ int main(int argc,char** argv){
  assert(CreateProcessW(executable,childCommand.data(),nullptr,nullptr,FALSE,0,nullptr,nullptr,&startup,&child));
  assert(WaitForSingleObject(child.hProcess,6000)==WAIT_OBJECT_0);DWORD code=1;assert(GetExitCodeProcess(child.hProcess,&code));assert(code==0);
  CloseHandle(child.hThread);CloseHandle(child.hProcess);assert(handled==1);
+ std::cout<<"PASS Windows: invalid token, server PID mismatch and separate wrong-token child rejected"<<std::endl;
  SetEnvironmentVariableA("XMP_CONTROL_TOKEN",secret);
  // No engine pulse -> timeout, and expired mailbox work must not execute later.
  assert(Exchange(GetCurrentProcessId(),r,response,4000)==Result::Timeout);server.pulse(handler);assert(handled==1);
  r.id=3;assert(exchange(r)==Result::Ok);assert(handled==2);
- server.stop();r.id=4;assert(Exchange(GetCurrentProcessId(),r,response,50)==Result::PeerLost);
+ std::cout<<"PASS Windows: missing engine pulse times out; stale work not executed; next request succeeds"<<std::endl;
+ // Stop with an attached client withholding a request: worker read must cancel.
+ auto idleDeadline=ClockMs()+2000;while(!WaitNamedPipeW(endpoint.c_str(),20)&&ClockMs()<idleDeadline)Sleep(1);
+ HANDLE idle=CreateFileW(endpoint.c_str(),GENERIC_READ|GENERIC_WRITE,0,nullptr,OPEN_EXISTING,FILE_FLAG_OVERLAPPED,nullptr);assert(idle!=INVALID_HANDLE_VALUE);
+ const auto stopAt=ClockMs();server.stop();assert(ClockMs()-stopAt<2500);CloseHandle(idle);
+ std::cout<<"PASS Windows: server shutdown cancels attached idle client within bound"<<std::endl;
+ r.id=4;assert(Exchange(GetCurrentProcessId(),r,response,50)==Result::PeerLost);
  SetEnvironmentVariableA("XMP_CONTROL_TOKEN",nullptr);SetEnvironmentVariableA("XMP_CONTROL_SESSION",nullptr);SecureZeroMemory(secret,sizeof(secret));
  std::cout<<"SIMULATED engine; real Windows pipe auth/replay/version/invalid/timeout/identity/disconnected-peer assertions succeeded\n";
 }
