@@ -57,7 +57,8 @@
       "license": "../LICENSE",
       "runAfterFinish": false,
       "installerSidebar": "../branding/assets/installer-welcome.bmp",
-      "uninstallerSidebar": "../branding/assets/installer-welcome.bmp"
+      "uninstallerSidebar": "../branding/assets/installer-welcome.bmp",
+      "include": "../installer/desktop-safety.nsh"
     },
     "publish": [
       {
@@ -66,7 +67,8 @@
         "repo": "XMP",
         "releaseType": "prerelease"
       }
-    ]
+    ],
+    "afterPack": "../scripts/managed-uninstall.cjs"
   },
   "engines": {
     "node": ">=22.12.0"

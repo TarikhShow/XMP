@@ -29,11 +29,15 @@ jobs:
           ref: ${{ env.UPSTREAM_SHA }}
           path: upstream
 
+      - name: Verify Windows native toolchain
+        shell: pwsh
+        run: ./scripts/windows-preflight.ps1
+
       - name: Set up Python + Pillow
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pillow
+      - run: pip install pillow==12.0.0
 
       - name: Apply XMP branding (UI only)
         run: python scripts/apply-branding.py upstream
@@ -43,6 +47,25 @@ jobs:
 
       - name: Apply versioned engine telemetry bridge
         run: python scripts/apply-bridge.py upstream
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.3"
+          cache: npm
+          cache-dependency-path: launcher/package-lock.json
+
+      - name: Install desktop dependencies
+        working-directory: launcher
+        run: npm ci
+
+      - name: Test desktop services
+        working-directory: launcher
+        run: npm test
+
+      - name: Audit locked dependencies (including development tools)
+        working-directory: launcher
+        # Moderate glob-chain findings remain documented; High must fail the build.
+        run: npm audit --audit-level=high
 
       - name: Cache DirectX SDK files
         id: cache-dxfiles
@@ -68,13 +91,21 @@ jobs:
         run: utils\premake5 install_data
         shell: cmd
 
-      - name: Build (Release, win32)
+      # win-build.bat can lose failure exit codes; invoke each stage explicitly.
+      - name: Generate VS2026 solution and build GTA-compatible x86 engine
         working-directory: upstream
-        run: win-build.bat release win32
-        shell: cmd
+        shell: pwsh
         env:
           DXSDK_DIR: "./utils/DXFiles/"
           CI: "true"
+        run: |
+          foreach ($task in @('install_unifont','install_discord','vs2026')) {
+            & utils/premake5.exe $task
+            if ($LASTEXITCODE -ne 0) { throw "Premake $task failed: $LASTEXITCODE" }
+          }
+          New-Item -ItemType Directory -Force ../dist | Out-Null
+          & $env:XMP_MSBUILD Build/MTASA.sln /p:Configuration=Release /p:Platform=Win32 /m /fl "/flp:logfile=../dist/engine-build.log;verbosity=minimal"
+          if ($LASTEXITCODE -ne 0) { throw "MSBuild failed: $LASTEXITCODE" }
 
       - name: Compose installer files
         working-directory: upstream
@@ -103,25 +134,44 @@ jobs:
           New-Item -ItemType Directory -Force dist | Out-Null
           python scripts/engine-manifest.py upstream/InstallFiles dist/engine-manifest.json
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: launcher/package-lock.json
-
-      - name: Install desktop dependencies
-        working-directory: launcher
-        run: npm ci
-
-      - name: Test desktop services
-        working-directory: launcher
-        run: npm test
+      - name: Compile and exercise native bridge emitter (not the engine)
+        shell: cmd
+        run: |
+          call "%XMP_VCVARS%" x86
+          if errorlevel 1 exit /b 1
+          cl /nologo /EHsc /std:c++20 engine\test\bridge-emitter.cpp /Fe:dist\bridge-emitter.exe /Fo:dist\bridge-emitter.obj
+          if errorlevel 1 exit /b 1
+          node scripts/windows-bridge-smoke.cjs dist/bridge-emitter.exe
+          if errorlevel 1 exit /b 1
 
       - name: Package independent desktop launcher
         working-directory: launcher
         run: npm run dist
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Disposable-runner install and safe uninstall smoke
+        shell: pwsh
+        run: ./scripts/windows-installer-smoke.ps1
+
+      - name: Checksum packaged artifacts
+        shell: pwsh
+        run: |
+          Get-ChildItem dist/launcher -File | Where-Object Extension -In '.exe','.blockmap','.yml' | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)" | Out-File dist/launcher/SHA256SUMS.txt -Append -Encoding ascii
+          }
+
+      - name: Upload build diagnostics even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: XMP-Windows-build-diagnostics
+          path: |
+            dist/engine-build.log
+            dist/windows-bridge-smoke.json
+            dist/windows-installer-smoke.json
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
         with:
@@ -131,4 +181,5 @@ jobs:
             dist/launcher/*.blockmap
             dist/launcher/*.yml
             dist/engine-manifest.json
+            dist/launcher/SHA256SUMS.txt
           if-no-files-found: error

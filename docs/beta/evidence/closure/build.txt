@@ -1,0 +1,18 @@
+
+> xmp-launcher@2.1.0-beta.1 dist
+> npm run check:build && electron-builder --win nsis --x64 --publish never
+
+
+> xmp-launcher@2.1.0-beta.1 check:build
+> node ../scripts/check-build.cjs
+
+{
+  "status": "BLOCKED",
+  "blockers": [
+    "WINDOWS_MSVC_RUNNER_REQUIRED_FOR_ENGINE_AND_INSTALLER",
+    "MISSING:upstream/InstallFiles/Multi Theft Auto.exe",
+    "MISSING:upstream/InstallFiles/mta/core.dll",
+    "MISSING:dist/engine-manifest.json"
+  ],
+  "publication": "disabled (--publish never)"
+}

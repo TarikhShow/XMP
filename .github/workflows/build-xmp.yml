@@ -4,27 +4,19 @@ name: Build XMP
 #   upstream sources -> apply-branding.py (UI only) -> MSVC build (win32)
 #   -> compose_files -> NSIS XMP-Setup.exe (+ portable zip)
 #
-# Triggers:
-#   * push to main / version tags (v*)     -> build (+ release on tags)
-#   * manual dispatch with release=true   -> build + GitHub Release
+# Legacy engine-only build retained for reference/manual artifacts.
+# Publication and automatic triggers disabled; Desktop Beta uses build-desktop.yml.
 
 on:
-  push:
-    branches: [main]
-    tags: ["v*"]
   workflow_dispatch:
     inputs:
-      release:
-        description: "Publish a GitHub Release with the setup file"
-        type: boolean
-        default: false
       version:
-        description: "XMP version (used in file names / release tag)"
+        description: "Legacy engine-only artifact version (not Desktop Beta)"
         type: string
         default: "1.7.0"
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   UPSTREAM_REPO: multitheftauto/mtasa-blue
@@ -200,23 +192,3 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 30
-
-      - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.release)
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG="${{ steps.ver.outputs.tag }}"
-          gh release create "$TAG" \
-            dist/XMP-Setup-*.exe \
-            dist/XMP-*-win32-portable.zip \
-            --target "${{ github.sha }}" \
-            --title "XMP ${{ steps.ver.outputs.version }} (win32)" \
-            --notes "XMP San Andreas ${{ steps.ver.outputs.version }} - premium UI rebrand of Multi Theft Auto: San Andreas (upstream ${UPSTREAM_SHA}).
-
-          **Download:** \`XMP-Setup-${{ steps.ver.outputs.version }}.exe\` - run it, point it at your GTA San Andreas folder on first launch.
-
-          Changes in this build: XMP logo/icon, premium dark+gold main-menu artwork and menu text, new \"XMP Premium\" GUI skin (default), branded installer (XMP shortcuts / uninstall entry). Internal file names and the mtasa:// protocol are unchanged in v1 so updates keep working (see README).
-
-          XMP is a modified GPLv3 build of Multi Theft Auto: San Andreas. GTA: San Andreas itself is not included. Not affiliated with the MTA team or Rockstar Games."

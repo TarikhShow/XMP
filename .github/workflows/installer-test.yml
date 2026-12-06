@@ -13,6 +13,9 @@ on:
       - ".github/workflows/build-xmp.yml"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   nsis-compile-test:
     name: makensis compile test
