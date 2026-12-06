@@ -1,3 +1,5 @@
+> Current mission: see [WINDOWS-VALIDATION](WINDOWS-VALIDATION.md). Original historical baseline ancestor cannot be verified in this checkout; supplied workspace preserved in 560a23c. Current suite 31 PASS; audit 10 Moderate/0 High. Native and installer gates below remain open.
+
 # Beta Release Checklist
 
 Current decision: **PARTIALLY READY**. No public release/push/tag is authorized or performed.

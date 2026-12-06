@@ -1,3 +1,5 @@
+> **Current blocker-closure run:** 31/31 PASS, three final reruns recorded in evidence/closure. Full audit: 10 Moderate, zero High/Low/Critical; production-only: zero. Native build/game/installer execution remain BLOCKED. Current details: [WINDOWS-VALIDATION](WINDOWS-VALIDATION.md). Earlier 28-test/12-finding snapshot below is historical.
+
 # Test Results — local snapshot 2.1.0-beta.1
 
 Date: 2026-12-05. Final source status: PARTIALLY READY.

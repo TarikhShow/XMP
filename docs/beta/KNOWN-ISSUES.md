@@ -6,7 +6,7 @@
 - No Windows installer of 2.1.0-beta.1 exists. No live public-server connection of the new source has been demonstrated.
 - Update installation is deliberately disabled; full rollback is not implemented. Existing check/download integration is not a completed upgrade system.
 - Repair is offline, manifest-driven and per-file, not an atomic installation-wide transaction. Windows IO errors/junctions/interruptions need testing.
-- Installer/uninstaller ownership and interrupted migration remain unverified. Legacy uninstall risks in the Audit still apply to legacy only.
+- Desktop NSIS recursive removal was replaced by a generated owned-file macro, preserving unknown files and engine mutable config directories. Generator tests PASS; actual NSIS compile/uninstall and interrupted migration remain unverified. Legacy installer risks still apply to legacy source.
 
 ## Conservative behavior / usability limits
 
@@ -26,7 +26,7 @@
 - All managed files hash on launch: safe but potentially slow for a large payload. No unsafe timestamp-only optimization was introduced.
 - A payload with filesystem races/junction changes during repair has not been adversarially tested on Windows. Do not claim hardened anti-malware containment.
 - Low-end hardware/idle Electron CPU/GPU/RAM and gameplay impact are not measured. Source microbenchmarks and headless JS heap are not substitutes.
-- Final lockfile audit reports **12 vulnerabilities (11 moderate, 1 high, 0 critical)** in the packaging dependency tree; unresolved. See evidence/npm-audit.json. Do not ship before remediation/review and Windows build regression.
+- Current lockfile audit reports **10 Moderate, 0 High, 0 Low, 0 Critical**. Tar and minimatch findings remediated with tested overrides; glob-chain findings remain OPEN. See DEPENDENCY-REVIEW.md and evidence/closure/audit-after.json. Do not ship before remediation/review and Windows regression.
 
 ## Unblocking
 

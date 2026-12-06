@@ -1,3 +1,15 @@
+> **به‌روزرسانی مأموریت Blocker Closure — 2026-12-05**
+>
+> وضعیت همچنان **PARTIALLY READY** است. گزارش جدید: [WINDOWS-VALIDATION](WINDOWS-VALIDATION.md).
+> ممیزی فعلی: **۰ High، ۱۰ Moderate**؛ findingهای tar و minimatch رفع شدند. [بررسی هر ۱۲ مورد](DEPENDENCY-REVIEW.md).
+> تست‌های فعلی: **۳۱/۳۱ PASS**؛ Windows build، اجرای بازی، اتصال سرور و نصب/uninstall همچنان BLOCKED هستند.
+> Workflowهای محلی artifact-only شده‌اند؛ preflight ابزارها، تست emitter native و smoke نصب/uninstall آماده اما اجرا نشده‌اند.
+> حذف بازگشتی پوشه نصب با inventory فایل‌های owned جایگزین شده؛ تولید macro تست شده، runtime ویندوز هنوز نه.
+> **اصلاح provenance:** commit قدیمی f6b038b در Git این checkout موجود نبود؛ HEAD ورود 6eb46c4 بود و فایل‌ها untracked بودند. فایل‌های تحویلی بدون حذف در 560a23c حفظ شدند. checkpointهای تاریخی پایین، ancestor تأییدشده این checkout نیستند.
+> Artifact جدید سورس با checksum از checkpoint نهایی تولید می‌شود؛ ستاپ ویندوز نیست. هیچ push/tag/release انجام نشده است.
+
+## گزارش snapshot قبلی (حفظ‌شده برای سابقه؛ وضعیت جاری در لینک بالا)
+
 # XMP Beta — گزارش تحویل توسعه محلی
 
 **نسخه سورس:** `2.1.0-beta.1`

@@ -45,7 +45,7 @@ Game/unknown session and maintenance block check/download actions where unsafe; 
 
 ## Uninstall and prereqs
 
-No custom destructive uninstall hook was added. Existing generated NSIS behavior remains to be tested; ownership preservation for unknown installation files and protocol associations is NOT certified. Standard wizard progress is not a verified prerequisite/repair product flow.
+The default recursive NSIS removal was found unsafe for unknown installation files. A build-time afterPack ownership inventory now generates customRemoveFiles: Delete only packaged managed filenames, preserve engine mutable config/cache/log/resource directories, then RMDir nonrecursively. Missing inventory fails compilation. Unit generator tests passed, but NSIS compilation/runtime and protocol-association behavior remain NOT certified. See WINDOWS-VALIDATION.md. Standard wizard progress is not a verified prerequisite/repair product flow.
 
 Windows VM acceptance is mandatory: architecture/OS support, disk capacity (including staging), limited user/UAC, clean install, v1/v2 migration, locked files, cancel/interruption, repair and uninstall with user-data retention. Do not advertise these as PASS based on a build alone.
 

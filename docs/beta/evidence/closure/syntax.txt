@@ -1,0 +1,31 @@
+PASS syntax: launcher/core.cjs
+PASS syntax: launcher/main.cjs
+PASS syntax: launcher/preload.cjs
+PASS syntax: launcher/services/bridge.cjs
+PASS syntax: launcher/services/client.cjs
+PASS syntax: launcher/services/install.cjs
+PASS syntax: launcher/services/processes.cjs
+PASS syntax: launcher/services/servers.cjs
+PASS syntax: launcher/services/settings.cjs
+PASS syntax: launcher/test/build-dependencies.test.cjs
+PASS syntax: launcher/test/composition.test.cjs
+PASS syntax: launcher/test/contracts.test.cjs
+PASS syntax: launcher/test/core.test.cjs
+PASS syntax: launcher/test/fixtures/engine-simulator.cjs
+PASS syntax: launcher/test/lifecycle.test.cjs
+PASS syntax: launcher/test/services.test.cjs
+PASS syntax: launcher/test/uninstall.test.cjs
+PASS syntax: launcher/ui/app.js
+PASS syntax: launcher/ui/i18n.js
+PASS syntax: scripts/check-build.cjs
+PASS syntax: scripts/managed-uninstall.cjs
+PASS syntax: scripts/service-benchmark.cjs
+PASS syntax: scripts/ui-smoke.cjs
+PASS syntax: scripts/windows-bridge-smoke.cjs
+PASS Python AST: scripts/apply-branding.py
+PASS Python AST: scripts/apply-bridge.py
+PASS Python AST: scripts/desktop-engine.py
+PASS Python AST: scripts/engine-manifest.py
+PASS Python AST: scripts/package-source.py
+PASS Python AST: scripts/verify-engine-hooks.py
+NOT RUN: Windows PowerShell execution/NSIS/MSVC

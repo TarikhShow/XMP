@@ -80,5 +80,7 @@
     "high": 1,
     "critical": 0,
     "scope": "npm lockfile packaging dependency tree"
-  }
+  },
+  "historicalSnapshot": true,
+  "supersededBy": "closure/results.json"
 }

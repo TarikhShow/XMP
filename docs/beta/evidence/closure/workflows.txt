@@ -1,0 +1,4 @@
+PASS YAML/static publication policy: build-desktop.yml
+PASS YAML/static publication policy: build-xmp.yml
+PASS YAML/static publication policy: installer-test.yml
+NOT RUN: hosted workflow, PowerShell runtime, MSVC and NSIS

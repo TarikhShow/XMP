@@ -1,0 +1,18 @@
+{
+  "scope": "Synthetic Node server-parser microbenchmark on this Linux sandbox; not Electron idle CPU/RAM or low-end hardware acceptance",
+  "recordsPerParse": 1000,
+  "iterations": 1000,
+  "elapsedMS": 571.130556,
+  "cpuUserMS": 571.667,
+  "cpuSystemMS": 12.23,
+  "rssBefore": 45391872,
+  "rssAfter": 68833280,
+  "heapBefore": 4553320,
+  "heapAfter": 5720744,
+  "artworkBytes": {
+    "low": 5737,
+    "balanced": 19731,
+    "high": 44280
+  },
+  "liteArtworkBytes": 0
+}

@@ -39,3 +39,7 @@ Integrity manifest is bundled with the application and trusted as part of its in
 ## Product limits
 
 In-game XMP branding from baseline is retained; no server HUD/resource replacement occurs. GTA path selected in Shell is diagnostic only. Nickname/password prompts and effective GTA path remain engine-owned. Online accounts/Friends/Store are not implemented or displayed.
+
+## Blocker-closure additions
+
+Build host requires Node >=22.12.0; scoped dependency overrides are documented in DEPENDENCY-REVIEW.md. Runtime dependencies remain unchanged. Windows Shell/Installer is x64; pinned GTA Client Core is x86 by upstream design. AfterPack now generates a build-time owned-file NSIS removal macro; it is not an installed/untrusted inventory. Unknown files, engine mutable directories and Shell AppData are not enumerated for deletion. Generator tests are not Windows uninstall certification. See WINDOWS-VALIDATION.md for current provenance and pending native gates.

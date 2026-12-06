@@ -1,3 +1,5 @@
+> Current mission reran the synthetic service benchmark; latest numbers: evidence/closure/service-benchmark.json. Prior explanatory sample below is historical, not a performance comparison. Windows/Electron/game/low-end measurements remain BLOCKED.
+
 # Performance — Implemented vs Measured
 
 These are Shell/UI profiles, not GTA graphics profiles.

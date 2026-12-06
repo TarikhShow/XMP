@@ -116,18 +116,12 @@
         "app-builder-lib",
         "electron-winstaller"
       ],
-      "effects": [
-        "app-builder-lib"
-      ],
+      "effects": [],
       "range": "26.0.0-alpha.0 - 27.0.0-alpha.10",
       "nodes": [
         "node_modules/electron-builder-squirrel-windows"
       ],
-      "fixAvailable": {
-        "name": "electron-builder",
-        "version": "25.1.8",
-        "isSemVerMajor": true
-      }
+      "fixAvailable": true
     },
     "electron-winstaller": {
       "name": "electron-winstaller",
@@ -144,11 +138,7 @@
       "nodes": [
         "node_modules/electron-winstaller"
       ],
-      "fixAvailable": {
-        "name": "electron-builder",
-        "version": "25.1.8",
-        "isSemVerMajor": true
-      }
+      "fixAvailable": true
     },
     "glob": {
       "name": "glob",
@@ -201,11 +191,7 @@
       "nodes": [
         "node_modules/rimraf"
       ],
-      "fixAvailable": {
-        "name": "electron-builder",
-        "version": "25.1.8",
-        "isSemVerMajor": true
-      }
+      "fixAvailable": true
     },
     "temp": {
       "name": "temp",
@@ -221,11 +207,7 @@
       "nodes": [
         "node_modules/temp"
       ],
-      "fixAvailable": {
-        "name": "electron-builder",
-        "version": "25.1.8",
-        "isSemVerMajor": true
-      }
+      "fixAvailable": true
     }
   },
   "metadata": {

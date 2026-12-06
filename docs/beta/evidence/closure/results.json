@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "date": "2026-12-05",
+  "version": "2.1.0-beta.1",
+  "status": "PARTIALLY READY",
+  "provenance": {
+    "entryHead": "6eb46c4a0d54fcf4b0dc783ba560d52d7d51bd8c",
+    "requestedHistoricalCommit": "f6b038b",
+    "historicalObjectAvailable": false,
+    "preservationCommit": "560a23c"
+  },
+  "security": {
+    "originalFindings": 12,
+    "closedPackages": [
+      "tar",
+      "minimatch"
+    ],
+    "current": {
+      "info": 0,
+      "low": 0,
+      "moderate": 10,
+      "high": 0,
+      "critical": 0,
+      "total": 10
+    },
+    "productionOnly": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "remainingDisposition": "OPEN; no suppression or release waiver"
+  },
+  "tests": {
+    "node": {
+      "status": "PASS",
+      "total": 31,
+      "consecutiveRuns": 3
+    },
+    "renderer": {
+      "status": "PASS",
+      "scope": "Chromium renderer with synthetic IPC fixtures; NOT Electron or game validation",
+      "checks": [
+        "Persian RTL",
+        "English LTR",
+        "7 navigation pages",
+        "untrusted metadata uses textContent",
+        "favorites",
+        "server details",
+        "search",
+        "Lite removes artwork and animations",
+        "Premium restores artwork/blur",
+        "theme",
+        "push lifecycle state",
+        "800px layout"
+      ],
+      "pageErrors": [],
+      "rendererMetrics": [
+        {
+          "name": "Documents",
+          "value": 4
+        },
+        {
+          "name": "Nodes",
+          "value": 3359
+        },
+        {
+          "name": "TaskDuration",
+          "value": 1.2e-05
+        },
+        {
+          "name": "JSHeapUsedSize",
+          "value": 4392488
+        }
+      ]
+    },
+    "workflowYaml": "PASS_STATIC_ONLY",
+    "nativeHooks": "PASS_PATCH_CONTRACT_ONLY",
+    "uninstall": "PASS_GENERATOR_ONLY; BLOCKED_NSIS_RUNTIME"
+  },
+  "build": {
+    "status": "BLOCKED",
+    "exitCode": 2,
+    "installerProduced": false
+  },
+  "nativeCompile": "BLOCKED",
+  "actualGame": "BLOCKED",
+  "publicServerConnections": "BLOCKED",
+  "installedUpdate": "BLOCKED_SAFETY_GATE",
+  "fullRollback": "NOT_IMPLEMENTED",
+  "windowsInstallUninstall": "BLOCKED_PREPARED_ONLY",
+  "environment": {
+    "platform": "Linux x86_64",
+    "node": "v22.22.3",
+    "npm": "10.9.8",
+    "tools": {
+      "cl": null,
+      "MSBuild.exe": null,
+      "wine": null,
+      "pwsh": null,
+      "makensis": null,
+      "g++": "/usr/bin/g++"
+    }
+  },
+  "publication": {
+    "push": false,
+    "workflowDispatched": false,
+    "tags": false,
+    "release": false
+  }
+}

@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 # Only run on a disposable hosted runner, not a developer's Windows installation.
-if ($env:GITHUB_ACTIONS -ne 'true' -or -not $env:RUNNER_TEMP) { throw 'DISPOSABLE_GITHUB_RUNNER_REQUIRED' }
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or -not $env:RUNNER_TEMP) { throw 'DISPOSABLE_GITHUB_RUNNER_REQUIRED' }
 try {
 $setup = @(Get-ChildItem dist/launcher/*-Setup.exe)
 if ($setup.Count -ne 1) { throw 'Exactly one newly-built installer required' }

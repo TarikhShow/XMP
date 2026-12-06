@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "scope": "Chromium renderer with synthetic IPC fixtures; NOT Electron or game validation",
+  "checks": [
+    "Persian RTL",
+    "English LTR",
+    "7 navigation pages",
+    "untrusted metadata uses textContent",
+    "favorites",
+    "server details",
+    "search",
+    "Lite removes artwork and animations",
+    "Premium restores artwork/blur",
+    "theme",
+    "push lifecycle state",
+    "800px layout"
+  ],
+  "pageErrors": [],
+  "rendererMetrics": [
+    {
+      "name": "Documents",
+      "value": 4
+    },
+    {
+      "name": "Nodes",
+      "value": 3359
+    },
+    {
+      "name": "TaskDuration",
+      "value": 0.000012
+    },
+    {
+      "name": "JSHeapUsedSize",
+      "value": 4392488
+    }
+  ]
+}
