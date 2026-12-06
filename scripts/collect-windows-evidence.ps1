@@ -42,6 +42,38 @@ foreach($file in Get-ChildItem $out -Recurse -File){
     }
     if($null -ne $text){$record.logs+=@{scope=$scope;file=$file.Name;text=$text}}
 }
+# Validate every byte of a complete runtime ZIP without extracting or running games.
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+foreach($resultFile in Get-ChildItem $out -Filter 'package-result.json' -Recurse -File){
+    $package=Get-Content $resultFile.FullName -Raw | ConvertFrom-Json
+    $archive=Join-Path $resultFile.DirectoryName $package.archive
+    if((Get-FileHash $archive -Algorithm SHA256).Hash -ne $package.sha256){throw 'Complete ZIP digest mismatch'}
+    $zip=[IO.Compression.ZipFile]::OpenRead($archive)
+    try {
+        $manifestEntry=$zip.GetEntry('runtime-manifest.json')
+        if(!$manifestEntry){throw 'ZIP manifest absent'}
+        $reader=New-Object IO.StreamReader ($manifestEntry.Open())
+        try{$manifest=$reader.ReadToEnd() | ConvertFrom-Json}finally{$reader.Dispose()}
+        if($manifest.sourceCommit -ne $run.headSha -or $manifest.gameIncluded -ne $false -or !$manifest.fullComposeOutput){throw 'ZIP source/game boundary mismatch'}
+        $listed=@{};foreach($f in $manifest.files){if($listed.ContainsKey($f.path)){throw 'Duplicate ZIP manifest path'};$listed[$f.path]=$f}
+        $verified=0
+        foreach($entry in $zip.Entries){
+            if($entry.FullName -eq 'runtime-manifest.json'){continue}
+            if($entry.FullName -match '(^|/)\.\.(/|$)|:|\\' -or $entry.Name -ieq 'gta_sa.exe' -or $entry.FullName -match '^(audio|models|anim|text)/'){throw 'Prohibited ZIP path/game content'}
+            $f=$listed[$entry.FullName]
+            if(!$f -or $entry.Length -ne $f.bytes){throw 'ZIP file/size not in manifest'}
+            $stream=$entry.Open();$sha=[Security.Cryptography.SHA256]::Create()
+            try{$hash=[BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose();$stream.Dispose()}
+            if($hash -ne $f.sha256){throw 'ZIP payload hash mismatch'}
+            $verified++
+        }
+        if($verified -ne $listed.Count){throw 'ZIP missing manifested files'}
+        $prior=@('multi theft auto.exe','mta/core.dll','mta/cgui.dll','mta/game_sa.dll','mta/multiplayer_sa.dll','mods/deathmatch/client.dll')
+        $gap=@($manifest.files | Where-Object {$_.path.ToLowerInvariant() -notin $prior})
+        $report=@{classification='PASS (actual complete ZIP payload integrity)';sourceCommit=$manifest.sourceCommit;archive=$package.archive;sha256=$package.sha256;archiveBytes=$package.bytes;verifiedFiles=$verified;filesAbsentFromOldSixBinaryUpload=$gap.Count;fullComposeOutput=$manifest.fullComposeOutput;gameIncluded=$manifest.gameIncluded;gameplay='BLOCKED';architectures=@($manifest.files | Group-Object architecture | ForEach-Object {@{architecture=$_.Name;count=$_.Count}})}
+        $record.logs+=@{scope='complete-runtime';file='archive-integrity.json';text=($report | ConvertTo-Json -Depth 6 -Compress)}
+    }finally{$zip.Dispose()}
+}
 $json=$record | ConvertTo-Json -Depth 8 -Compress
 if($json.Length -gt 31500){throw 'Evidence exceeds bounded annotation budget; do not silently truncate'}
 $count=[int][Math]::Ceiling($json.Length/3500.0)
