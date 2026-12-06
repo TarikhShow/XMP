@@ -88,7 +88,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int show){
  if(wcscmp(args,L"--self-test")==0){
   unsigned char bytes[48]{};if(BCryptGenRandom(nullptr,bytes,sizeof(bytes),BCRYPT_USE_SYSTEM_PREFERRED_RNG)!=0)return 2;auto s=Hex(bytes,16),t=Hex(bytes+16,32);auto e=Environment(s,t);
   if(s.size()!=32||t.size()!=64||e.size()<2||e.back()!=0)return 3;
-  const std::wstring path=directory+L"\XMP.exe";std::wstring cmd=L"\""+path+L"\" --environment-child-test";STARTUPINFOW si{};si.cb=sizeof(si);PROCESS_INFORMATION pi{};
+  const std::wstring path=directory+L"\\XMP.exe";std::wstring cmd=L"\""+path+L"\" --environment-child-test";STARTUPINFOW si{};si.cb=sizeof(si);PROCESS_INFORMATION pi{};
   if(!CreateProcessW(path.c_str(),cmd.data(),nullptr,nullptr,FALSE,CREATE_UNICODE_ENVIRONMENT,e.data(),directory.c_str(),&si,&pi))return 5;
   CloseHandle(pi.hThread);DWORD code=1;bool ok=WaitForSingleObject(pi.hProcess,5000)==WAIT_OBJECT_0&&GetExitCodeProcess(pi.hProcess,&code)&&code==0;CloseHandle(pi.hProcess);SecureZeroMemory(e.data(),e.size()*sizeof(wchar_t));return ok?0:6;
  }
