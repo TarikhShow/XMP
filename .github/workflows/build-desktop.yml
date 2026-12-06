@@ -1,9 +1,13 @@
 name: Build XMP Desktop
 
-# Artifact-only candidate build. No push triggers, tags or Release publication.
-# This local definition requires an authorized future upload to GitHub before it can run.
+# Default remains artifact-only. Release promotion is explicit/manual and Beta-only.
 on:
   workflow_dispatch:
+    inputs:
+      publish_existing_beta:
+        description: "Promote verified run 47631010766 to public Beta prerelease (explicitly authorized)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,6 +19,7 @@ env:
 
 jobs:
   build-windows:
+    if: ${{ !inputs.publish_existing_beta }}
     name: XMP Desktop + bundled engine
     runs-on: windows-2025-vs2026
     timeout-minutes: 180
@@ -224,3 +229,35 @@ jobs:
             dist/windows-installed-shell.png
           if-no-files-found: error
           retention-days: 7
+
+  publish-verified-beta:
+    if: ${{ inputs.publish_existing_beta }}
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download the already tested installer (no rebuild/substitution)
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47631010766
+          name: XMP-2.1.0-beta.1-Windows-x64-47631010766-1-unvalidated
+          path: verified-beta
+      - name: Verify provenance and publish Beta only
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $run = gh api repos/$env:GH_REPO/actions/runs/47631010766 | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $run.conclusion -ne 'success' -or $run.head_sha -ne '5e631b1664652d0b912f2817e7aa107d3e37013f') { throw 'Unverified source run' }
+          $exe = 'verified-beta/launcher/XMP-Launcher-2.1.0-beta.1-Setup.exe'
+          if ((Get-FileHash $exe -Algorithm SHA256).Hash.ToLower() -ne '3a59ce2dd80d6146b3417674205f256ff1d381f535b5033ede0be02085913066') { throw 'Installer checksum mismatch' }
+          $report = Get-Content verified-beta/artifact-report.json -Raw | ConvertFrom-Json
+          if ($report.completeness -ne 'CI_CHECKS_PASSED' -or $report.sourceCommit -ne $run.head_sha) { throw 'Completeness mismatch' }
+          '3a59ce2dd80d6146b3417674205f256ff1d381f535b5033ede0be02085913066  XMP-Launcher-2.1.0-beta.1-Setup.exe' | Set-Content verified-beta/INSTALLER-SHA256.txt -Encoding ascii
+          gh release create v2.1.0-beta.1 $exe verified-beta/INSTALLER-SHA256.txt verified-beta/artifact-report.json --repo $env:GH_REPO --target 5e631b1664652d0b912f2817e7aa107d3e37013f --prerelease --latest=false --title 'XMP 2.1.0-beta.1 — Windows Beta' --notes 'Installable Windows Beta for user testing. Shell x64; Engine x86. Built and installation/launch/uninstall smoke-tested in run 47631010766. Not gameplay-certified: GTA and public-server connectivity remain untested. Unsigned installer. Update installation and full rollback are not supported. 10 Moderate build-tool findings remain open. Verify INSTALLER-SHA256.txt before running. Source commit: 5e631b1664652d0b912f2817e7aa107d3e37013f.'
+          if ($LASTEXITCODE -ne 0) { throw 'Beta release creation failed' }
