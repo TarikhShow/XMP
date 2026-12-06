@@ -37,11 +37,11 @@ static Response Dispatch(const Request& request) {
     }
     case Op::Disconnect:
         if(coordinator.observe(Event::DisconnectRequested)!=Outcome::Applied){response.result=Result::InvalidState;break;}
-        if(core.GetModManager()->IsLoaded())core.GetModManager()->RequestUnload();else core.GetConnectManager()->Abort();response.result=Result::Queued;break;
+        CloseMenu();if(core.GetModManager()->IsLoaded())core.GetModManager()->RequestUnload();else core.GetConnectManager()->Abort();response.result=Result::Queued;break;
     case Op::OpenMenu: response.result=OpenMenu()?Result::Ok:Result::Unavailable;break;
     case Op::Shutdown:
         if(coordinator.observe(Event::ShutdownRequested)!=Outcome::Applied){response.result=Result::InvalidState;break;}
-        shutdownPending=true;shutdownAt=ClockMs();shutdownId=request.id;response.result=Result::Queued;break;
+        CloseMenu();shutdownPending=true;shutdownAt=ClockMs();shutdownId=request.id;response.result=Result::Queued;break;
     default:response.result=Result::Invalid;break;
     }
     response.state=coordinator.state();response.revision=coordinator.revision();
@@ -53,6 +53,7 @@ void Pulse() {
     if(crashObserved.exchange(false,std::memory_order_relaxed))Observe(Event::Crash);
     if(!started){started=true;control.start();}
     control.pulse(Dispatch);
+    RefreshMenu();
     // Prefer an observed response receipt. A lost receipt has a bounded fallback;
     // this schedules a requested action, never asserts Stopped or gameplay success.
     if(shutdownPending&&(control.received(shutdownId)||ClockMs()-shutdownAt>=2500)){shutdownPending=false;CCore::GetSingleton().Quit();}

@@ -1,0 +1,90 @@
+// XMP native process owner. GPL-3.0-only; no Electron dependency or game files.
+#define NOMINMAX
+#include <windows.h>
+#include <tlhelp32.h>
+#include <bcrypt.h>
+#include <atomic>
+#include <mutex>
+#include <thread>
+#include <string>
+#include <vector>
+#include <cwctype>
+#include "../native/ControlClient.h"
+#pragma comment(lib,"bcrypt.lib")
+#pragma comment(lib,"user32.lib")
+namespace {
+HWND window=nullptr,label=nullptr;
+std::atomic<bool> running{true};
+std::atomic<int> command{0};
+std::mutex statusMutex;
+std::wstring status=L"Ready to start XMP. A legitimate supported GTA installation is required.";
+std::wstring directory;
+void Show(const std::wstring& text){ {std::lock_guard<std::mutex> lock(statusMutex);status=text;} PostMessageW(window,WM_APP+1,0,0); }
+std::wstring Root(){wchar_t path[32768]{};DWORD n=GetModuleFileNameW(nullptr,path,32768);if(!n||n>=32768)return {};std::wstring s(path);return s.substr(0,s.find_last_of(L"\\/"));}
+std::wstring Hex(const unsigned char* bytes,unsigned n){const wchar_t* h=L"0123456789abcdef";std::wstring s;for(unsigned i=0;i<n;++i){s+=h[bytes[i]>>4];s+=h[bytes[i]&15];}return s;}
+std::vector<wchar_t> Environment(const std::wstring& session,const std::wstring& token){
+ std::vector<wchar_t> out;LPWCH env=GetEnvironmentStringsW();if(!env)return out;
+ for(const wchar_t* p=env;*p;p+=wcslen(p)+1){if(_wcsnicmp(p,L"XMP_CONTROL_SESSION=",20)==0||_wcsnicmp(p,L"XMP_CONTROL_TOKEN=",18)==0)continue;out.insert(out.end(),p,p+wcslen(p)+1);}FreeEnvironmentStringsW(env);
+ for(const auto& s:{L"XMP_CONTROL_SESSION="+session,L"XMP_CONTROL_TOKEN="+token}){out.insert(out.end(),s.begin(),s.end());out.push_back(0);}out.push_back(0);return out;
+}
+bool OwnCore(DWORD pid){
+ HANDLE snap=CreateToolhelp32Snapshot(TH32CS_SNAPMODULE|TH32CS_SNAPMODULE32,pid);if(snap==INVALID_HANDLE_VALUE)return false;
+ MODULEENTRY32W m{};m.dwSize=sizeof(m);bool found=false;
+ if(Module32FirstW(snap,&m))do{if(_wcsicmp(m.szExePath,(directory+L"\\mta\\core.dll").c_str())==0){found=true;break;}}while(Module32NextW(snap,&m));CloseHandle(snap);return found;
+}
+void Worker(){
+ using namespace XmpNative;
+ unsigned char random[48]{};
+ if(BCryptGenRandom(nullptr,random,sizeof(random),BCRYPT_USE_SYSTEM_PREFERRED_RNG)!=0){Show(L"Secure session creation failed. No game started.");return;}
+ auto session=Hex(random,16),token=Hex(random+16,32);SecureZeroMemory(random,sizeof(random));
+ // Exchange reads only this native owner's environment, never the desktop shell's.
+ SetEnvironmentVariableW(L"XMP_CONTROL_SESSION",session.c_str());SetEnvironmentVariableW(L"XMP_CONTROL_TOKEN",token.c_str());
+ auto block=Environment(session,token);SecureZeroMemory(token.data(),token.size()*sizeof(wchar_t));
+ const std::wstring endpoint=L"\\\\.\\pipe\\xmp-control-"+session;
+ HANDLE game=nullptr;DWORD gamePid=0;bool launched=false,quitRequested=false;std::uint64_t id=0;ULONGLONG lastPoll=0,startAt=0;
+ while(running.load()){
+  int op=command.exchange(0);
+  if(op==1&&!launched){
+   std::wstring executable=directory+L"\\Multi Theft Auto.exe",cmd=L"\""+executable+L"\"";
+   STARTUPINFOW si{};si.cb=sizeof(si);PROCESS_INFORMATION pi{};
+   if(block.empty()||!CreateProcessW(executable.c_str(),cmd.data(),nullptr,nullptr,FALSE,CREATE_UNICODE_ENVIRONMENT,block.data(),directory.c_str(),&si,&pi))Show(L"Bootstrap could not start. Repair the complete XMP runtime; GTA files are user-provided.");
+   else{CloseHandle(pi.hThread);CloseHandle(pi.hProcess);launched=true;startAt=GetTickCount64();Show(L"Bootstrap started; waiting for authenticated native engine. No gameplay asserted.");}
+  }
+  if(launched&&!game){
+   HANDLE pipe=CreateFileW(endpoint.c_str(),0,0,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+   if(pipe!=INVALID_HANDLE_VALUE){ULONG pid=0;bool valid=GetNamedPipeServerProcessId(pipe,&pid)&&OwnCore(pid);CloseHandle(pipe);if(valid){game=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid);if(game)gamePid=pid;}}
+   if(!game&&GetTickCount64()-startAt>30000)Show(L"Engine not observed. Check normal GTA selection/compatibility prompts. Session remains unverified; no automatic relaunch.");
+  }
+  if(game){
+   if(WaitForSingleObject(game,0)==WAIT_OBJECT_0){Show(quitRequested?L"Game process stopped after acknowledged shutdown.":L"Game process exited. No crash cause inferred.");CloseHandle(game);game=nullptr;gamePid=0;launched=false;quitRequested=false;}
+   else if(op==2||op==3||GetTickCount64()-lastPoll>=500){
+    Request request{};request.id=++id;request.op=op==2?Op::Disconnect:op==3?Op::Shutdown:Op::Status;Response response{};
+    auto result=Exchange(gamePid,request,response);lastPoll=GetTickCount64();
+    if(request.op==Op::Shutdown&&result==Result::Queued)quitRequested=true;
+    if(result==Result::Ok||result==Result::Queued){auto name=Name(response.state);std::wstring text=L"Native engine: ";for(const char* p=name;*p;++p)text+=wchar_t(*p);text+=L" | revision "+std::to_wstring(response.revision);if(quitRequested)text+=L" | shutdown requested, awaiting process exit";Show(text);}
+    else Show(L"Native control unavailable/rejected (code "+std::to_wstring(unsigned(result))+L"). Engine state unknown; no forced termination.");
+   }
+  }else if(op==2||op==3)Show(L"No authenticated engine process available for this command.");
+  Sleep(100); // Owner UI worker only, never engine/render thread.
+ }
+ if(game)CloseHandle(game);
+ SecureZeroMemory(block.data(),block.size()*sizeof(wchar_t));SetEnvironmentVariableW(L"XMP_CONTROL_SESSION",nullptr);SetEnvironmentVariableW(L"XMP_CONTROL_TOKEN",nullptr);
+}
+LRESULT CALLBACK Procedure(HWND h,UINT msg,WPARAM wp,LPARAM lp){
+ if(msg==WM_COMMAND){int op=LOWORD(wp);if(op>=1&&op<=3){int empty=0;command.compare_exchange_strong(empty,op);}return 0;}
+ if(msg==WM_APP+1){std::lock_guard<std::mutex> lock(statusMutex);SetWindowTextW(label,status.c_str());return 0;}
+ if(msg==WM_CLOSE){if(MessageBoxW(h,L"Close the native owner? This does NOT kill GTA. Use Stop game first and wait for confirmed process exit.",L"XMP",MB_OKCANCEL|MB_ICONINFORMATION)==IDOK)DestroyWindow(h);return 0;}
+ if(msg==WM_DESTROY){running=false;PostQuitMessage(0);return 0;}return DefWindowProcW(h,msg,wp,lp);
+}
+}
+int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int show){
+ directory=Root();if(directory.empty())return 1;
+ if(wcscmp(args,L"--self-test")==0){unsigned char bytes[48]{};if(BCryptGenRandom(nullptr,bytes,sizeof(bytes),BCRYPT_USE_SYSTEM_PREFERRED_RNG)!=0)return 2;auto s=Hex(bytes,16),t=Hex(bytes+16,32);auto e=Environment(s,t);return s.size()==32&&t.size()==64&&e.size()>2&&e.back()==0?0:3;}
+ unsigned long long hash=1469598103934665603ULL;for(wchar_t c:directory){hash^=std::towlower(c);hash*=1099511628211ULL;}
+ HANDLE unique=CreateMutexW(nullptr,FALSE,(L"Local\\XMP-Native-"+std::to_wstring(hash)).c_str());if(!unique||GetLastError()==ERROR_ALREADY_EXISTS){if(unique)CloseHandle(unique);MessageBoxW(nullptr,L"XMP native owner is already running for this installation.",L"XMP",MB_OK);return 1;}
+ WNDCLASSW wc{};wc.lpfnWndProc=Procedure;wc.hInstance=instance;wc.lpszClassName=L"XmpNativeOwner";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hbrBackground=GetSysColorBrush(COLOR_WINDOW);RegisterClassW(&wc);
+ window=CreateWindowW(wc.lpszClassName,L"XMP \x2014 Native client",WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX,CW_USEDEFAULT,CW_USEDEFAULT,660,220,nullptr,nullptr,instance,nullptr);if(!window){CloseHandle(unique);return 1;}
+ label=CreateWindowW(L"STATIC",status.c_str(),WS_CHILD|WS_VISIBLE,20,20,610,85,window,nullptr,instance,nullptr);
+ const wchar_t* titles[]={L"Start XMP",L"Disconnect",L"Stop game"};for(int i=0;i<3;++i)CreateWindowW(L"BUTTON",titles[i],WS_CHILD|WS_VISIBLE|WS_TABSTOP,20+i*205,120,190,32,window,reinterpret_cast<HMENU>(static_cast<INT_PTR>(i+1)),instance,nullptr);
+ ShowWindow(window,show);std::thread worker(Worker);MSG msg{};while(GetMessageW(&msg,nullptr,0,0)>0){if(!IsDialogMessageW(window,&msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}}running=false;worker.join();CloseHandle(unique);return 0;
+}

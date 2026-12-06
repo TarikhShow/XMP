@@ -29,6 +29,7 @@ public:
  void SetText(const char* s){text=s;}void SetClickHandler(GUI_CALLBACK f){callback=std::move(f);}
 };
 class CGUILabel:public CGUIElement{public:void SetHorizontalAlign(int a){align=a;}void SetTextColor(int,int,int){}};
+class CGUIMemo:public CGUIElement{public:void SetReadOnly(bool){}float GetVerticalScrollPosition(){return 0;}void SetVerticalScrollPosition(float){}};
 class CGUIButton:public CGUIElement{};
 class CGUIWindow:public CGUIElement{public:void SetMovable(bool){}void SetSizingEnabled(bool){}void SetCloseClickHandler(GUI_CALLBACK f){callback=std::move(f);}};
 class CGUI {
@@ -37,6 +38,7 @@ public:
  void SetCursorAlpha(float a){alpha=a;}float GetCurrentServerCursorAlpha(){return 0.3f;}
  CGUIWindow* CreateWnd(CGUIElement*,const char*){root=new CGUIWindow;return root;}
  CGUILabel* CreateLabel(CGUIElement* p,const char*){auto* q=new CGUILabel;p->children.push_back(q);return q;}
+ CGUIMemo* CreateMemo(CGUIElement* p,const char*){auto* q=new CGUIMemo;p->children.push_back(q);return q;}
  CGUIButton* CreateButton(CGUIElement* p,const char* s){auto* q=new CGUIButton;q->text=s;p->children.push_back(q);return q;}
  CVector2D GetResolution(){return {1280,720};}bool GetGUIInputEnabled(){return input;}
  void DestroyElementRecursive(CGUIElement* p){delete p;root=nullptr;}
@@ -46,7 +48,7 @@ class CMainMenu {public:CSettings settings;CSettings* GetSettingsWindow(){return
 class CLocalGUI {public:bool visible=false;CMainMenu main;bool IsMainMenuVisible(){return visible;}void SetMainMenuVisible(bool v){visible=v;}CMainMenu* GetMainMenu(){return &main;}};
 class CVars{public:void Get(const char*,SString& out){out="en_US";}};
 class Console {public:bool visible=false;bool IsVisible(){return visible;}};
-class Client{public:void GetPlayerNames(std::vector<SString>& names){names={"actual-fixture-player"};}};
+class Client{public:std::vector<SString> names={"actual-fixture-player"};void GetPlayerNames(std::vector<SString>& output){output=names;}};
 class Mod {public:Client client;bool IsLoaded(){return true;}Client* GetClient(){return &client;}
  bool TriggerCommand(const char*,std::size_t,const void* data,std::size_t){auto* query=static_cast<const XmpNative::SnapshotQuery*>(data);std::snprintf(query->output->nickname,128,"fixture-local-player");return true;}};
 class CCore {

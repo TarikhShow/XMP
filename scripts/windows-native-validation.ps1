@@ -40,7 +40,7 @@ try {
         $summary.upstreamCommit = (& git -C $source rev-parse HEAD).Trim()
         if ($LASTEXITCODE -ne 0 -or $summary.upstreamCommit -ne '1872235d9331ad74ba7f57de49e8346a55580be6') { throw 'Wrong upstream pin' }
         & "$PSScriptRoot/windows-preflight.ps1" -UpstreamRoot $source 2>&1 | Tee-Object (Join-Path $out 'toolchain.log')
-        $inputs = @(Get-ChildItem (Join-Path $root 'engine/native') -File; Get-ChildItem (Join-Path $root 'scripts') -File | Where-Object { $_.Name -like 'apply-*' -or $_.Name -like 'windows-*' })
+        $inputs = @(Get-ChildItem (Join-Path $root 'engine/host') -File; Get-ChildItem (Join-Path $root 'engine/native') -File; Get-ChildItem (Join-Path $root 'scripts') -File | Where-Object { $_.Name -like 'apply-*' -or $_.Name -like 'windows-*' })
         @($inputs | ForEach-Object { [ordered]@{file=[IO.Path]::GetRelativePath($root,$_.FullName);sha256=(Get-FileHash $_.FullName).Hash.ToLowerInvariant()} }) | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $out 'source-inputs.json') -Encoding utf8
         if ($Prepare) {
             & git -C $source diff HEAD --quiet
@@ -110,6 +110,12 @@ try {
             Msvc 'control-compile' "cl /nologo /Bv /EHsc /std:c++20 engine\native\control-client.cpp /Fe:`"$out/xmp-control.exe`" /Fo:`"$out/xmp-control.obj`" /link advapi32.lib"
             CheckBinary (Join-Path $out 'xmp-control.exe') 'xmp-control'
             $summary.controlBuild = 'PASS'
+            Msvc 'native-owner-compile' "cl /nologo /Bv /EHsc /std:c++20 engine\host\main.cpp /Fe:`"$out/XMP.exe`" /Fo:`"$out/native-owner.obj`" /link /subsystem:windows advapi32.lib bcrypt.lib user32.lib"
+            CheckBinary (Join-Path $out 'XMP.exe') 'native-owner'
+            $ownerTest=Start-Process -FilePath (Join-Path $out 'XMP.exe') -ArgumentList '--self-test' -Wait -PassThru
+            if($ownerTest.ExitCode -ne 0){throw "Native owner Windows helper self-test failed: $($ownerTest.ExitCode)"}
+            'PASS: native owner RNG/environment helper on Windows; NOT game launch' | Set-Content (Join-Path $out 'native-owner-self-test.log')
+
         }
         # Hash the composed runtime inventory; dependency presence/architecture is NOT a GTA load test.
         $inventory = @(Get-ChildItem (Join-Path $source 'InstallFiles') -Recurse -File | Where-Object { $_.Extension -in @('.exe','.dll') } | ForEach-Object {

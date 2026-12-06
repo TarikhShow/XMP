@@ -27,7 +27,7 @@ test('dedicated native validation stays read-only with independent non-skippable
  assert.deepEqual(doc.jobs.native.strategy.matrix.mode,['baseline','patched']);assert.equal(doc.jobs.native.strategy['fail-fast'],false);
  for(const [name,job] of Object.entries(doc.jobs)){
   assert.equal(job['runs-on'],'windows-2025-vs2026');assert.equal(job.needs,undefined);assert.equal(job['continue-on-error'],undefined);assert.equal(job.permissions,undefined);
-  for(const step of job.steps){assert.equal(step['continue-on-error'],undefined);if(step.uses){assert.match(step.uses,/^actions\/(checkout|setup-python|cache|upload-artifact)@[a-f0-9]{40}$/);if(step.uses.startsWith('actions/checkout@'))assert.equal(step.with['persist-credentials'],false);if(step.uses.startsWith('actions/upload-artifact@'))assert.equal(step.if,'always()');}}
+  for(const step of job.steps){assert.equal(step['continue-on-error'],undefined);if(step.uses){assert.match(step.uses,/^actions\/(checkout|setup-python|cache|upload-artifact)@[a-f0-9]{40}$/);if(step.uses.startsWith('actions/checkout@'))assert.equal(step.with['persist-credentials'],false);if(step.uses.startsWith('actions/upload-artifact@'))assert.equal(step.if,step.with.name.startsWith('XMP-COMPLETE-Native-Runtime-')?"always() && matrix.mode == 'patched'":'always()');}}
  }
  assert.ok(doc.jobs.ipc.steps.some(s=>s.run==='./scripts/windows-ipc-validation.ps1'));
  const script=fs.readFileSync(path.resolve(__dirname,'../../scripts/collect-windows-evidence.ps1'),'utf8');assert.ok(script.includes("$run.headBranch -ne 'arena/9b9dce2f-xmp'"));assert.ok(!/git\s+(push|tag)|gh\s+release|Invoke-Expression/.test(script));

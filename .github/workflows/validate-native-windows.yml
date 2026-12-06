@@ -45,6 +45,25 @@ jobs:
       - name: Build real source, verify PE and exports, execute native tests
         shell: pwsh
         run: ./scripts/windows-native-validation.ps1 -Mode '${{ matrix.mode }}' -Prepare -Output 'dist/native-validation/${{ matrix.mode }}'
+      - name: Package complete XMP-owned native runtime (never GTA)
+        if: matrix.mode == 'patched'
+        shell: pwsh
+        run: python scripts/package-native-runtime.py --upstream upstream --evidence dist/native-validation/patched --output dist/native-runtime
+      - name: Real Windows install repair and safe uninstall
+        if: matrix.mode == 'patched'
+        shell: pwsh
+        run: ./scripts/test-runtime-install.ps1 -Runtime dist/native-runtime/runtime -Output dist/native-validation/patched/runtime-install-test.json
+      - name: Preserve COMPLETE composed native runtime and manifests
+        if: always() && matrix.mode == 'patched'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: XMP-COMPLETE-Native-Runtime-${{ github.run_id }}-GAMEPLAY-UNVERIFIED
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            dist/native-runtime/*.zip
+            dist/native-runtime/package-result.json
+            dist/native-runtime/runtime/runtime-manifest.json
       - name: Mirror selected evidence into readable check annotations
         if: always()
         shell: pwsh
