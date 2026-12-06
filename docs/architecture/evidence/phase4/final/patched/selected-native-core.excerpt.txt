@@ -1,0 +1,8 @@
+    <ClCompile Include="..\Client\core\CMainMenu.cpp" />
+    <ClCompile Include="..\Client\core\XmpNative\Menu.cpp" />
+    <ClCompile Include="..\Client\core\XmpNative\Runtime.cpp" />
+    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>

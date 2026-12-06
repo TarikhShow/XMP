@@ -1,0 +1,45 @@
+**********************************************************************
+** Visual Studio 2026 Developer Command Prompt v18.12.1
+** Copyright (c) 2026 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'x86'
+Microsoft (R) COFF/PE Dumper Version 14.52.37029.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file D:\a\XMP\XMP\upstream\InstallFiles\mta\core.dll
+
+File Type: DLL
+
+  Image has the following dependencies:
+
+    WS2_32.dll
+    d3dx9_43.dll
+    dbghelp.dll
+    XINPUT1_3.dll
+    SHLWAPI.dll
+    WINMM.dll
+    GDI32.dll
+    IMM32.dll
+    dwmapi.dll
+    WINTRUST.dll
+    CRYPT32.dll
+    KERNEL32.dll
+    USER32.dll
+    ADVAPI32.dll
+    SHELL32.dll
+    ole32.dll
+    OLEAUT32.dll
+    pthread.dll
+    VERSION.dll
+
+  Summary
+
+       62000 .data
+        2000 .detourc
+        1000 .detourd
+        1000 .fptable
+       88000 .rdata
+       19000 .reloc
+       16000 .rsrc
+      24F000 .text

@@ -1,0 +1,67 @@
+
+===== XMP-native-patched-47665876485-NOT-GAMEPLAY-VALIDATED\dist\native-validation\patched\control-compile.log =====
+**********************************************************************
+** Visual Studio 2026 Developer Command Prompt v18.12.1
+** Copyright (c) 2026 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'x86'
+Compiler Passes:
+ C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\bin\HostX86\x86\cl.exe:        Version 19.52.37029.0
+ C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\bin\HostX86\x86\c1.dll:        Version 19.52.37029.0
+ C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\bin\HostX86\x86\c1xx.dll:      Version 19.52.37029.0
+ C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\bin\HostX86\x86\c2.dll:        Version 19.52.37029.0
+ C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\bin\HostX86\x86\c1xx.dll:      Version 19.52.37029.0
+ C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\bin\HostX86\x86\link.exe:      Version 14.52.37029.0
+ C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\bin\HostX86\x86\mspdb140.dll:  Version 14.52.37029.0
+ C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\bin\HostX86\x86\1033\clui.dll: Version 19.52.37029.0
+
+control-client.cpp
+
+
+===== XMP-native-patched-47665876485-NOT-GAMEPLAY-VALIDATED\dist\native-validation\patched\core-exports.log =====
+**********************************************************************
+** Visual Studio 2026 Developer Command Prompt v18.12.1
+** Copyright (c) 2026 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'x86'
+Microsoft (R) COFF/PE Dumper Version 14.52.37029.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file D:\a\XMP\XMP\upstream\InstallFiles\mta\core.dll
+
+File Type: DLL
+
+  Section contains the following exports for core.dll
+
+    00000000 characteristics
+    FFFFFFFF time date stamp
+        0.00 version
+           1 ordinal base
+          23 number of functions
+          23 number of names
+
+    ordinal hint RVA      name
+
+         11    0 0005B070 GetLibMtaVersion = _GetLibMtaVersion
+         12    1 0011C670 InitializeCore = _InitializeCore
+         14    2 000A2DA0 L10n_CreateLocalization = _L10n_CreateLocalization
+         17    3 0011C790 SetGTADirectory = _SetGTADirectory
+         19    4 0011C7D0 SetMTADirectory = _SetMTADirectory
+          1    5 0018D530 XmpNativeObserve = _XmpNativeObserve
+         23    6 0018D530 XmpNativeObserve = _XmpNativeObserve
+          2    7 00124BD0 _CaptureCurrentException@0 = _CaptureCurrentException@0
+          3    8 00124EF0 _CaptureUnifiedStackTrace@12 = _CaptureUnifiedStackTrace@12
+          4    9 00125E60 _ConfigureWerForFailFast@0 = _ConfigureWerForFailFast@0
+          5    A 00125E70 _EnableAllHandlersAfterInitialization@0 = _EnableAllHandlersAfterInitialization@0
+          6    B 00125FE0 _EnableSehExceptionHandler@0 = _EnableSehExceptionHandler@0
+          7    C 00125FF0 _EnableStackCookieFailureCapture@4 = _EnableStackCookieFailureCapture@4
+          8    D 001261F0 _GetCrashHandlerConfiguration@4 = _GetCrashHandlerConfiguration@4
+          9    E 00126290 _GetEnhancedExceptionInfo@4 = _GetEnhancedExceptionInfo@4
+         10    F 00126380 _GetInitializationPhase@0 = _GetInitializationPhase@0
+         13   10 00126390 _IsFatalException@4 = _IsFatalException@4
+         15   11 00126620 _LogExceptionDetails@4 = _LogExceptionDetails@4
+         16   12 00126710 _SetCrashHandlerFilter@4 = _SetCrashHandlerFilter@4
+         18   13 00126B30 _SetInitializationPhase@4 = _SetInitializationPhase@4
+         20   14 00126BE0 _StartWatchdogThread@8 = _StartWatchdogThread@8
+         21   15 00126E60 _StopWat

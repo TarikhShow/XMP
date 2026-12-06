@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "mode": "patched",
+  "sourceCommit": "e6896d46dad35171dd442340e123e6bde722f26f",
+  "upstreamCommit": "1872235d9331ad74ba7f57de49e8346a55580be6",
+  "build": "PASS",
+  "nativeTests": "SIMULATED",
+  "windowsIPC": "PASS",
+  "gameplay": "BLOCKED",
+  "publicServer": "BLOCKED",
+  "controlBuild": "PASS",
+  "actualEngineIPC": "BLOCKED",
+  "windowsIPCScope": "Real Windows pipe APIs with SIMULATED engine handler; not GTA IPC",
+  "runnerImage": "20261129.326.1",
+  "binaries": [
+    {
+      "file": "core",
+      "bytes": 3187712,
+      "machine": "0x014c",
+      "sha256": "7b672d157c1d12ee58013feb8b6390afbfb67473c24917db5224b0d491b4e4ba"
+    },
+    {
+      "file": "client",
+      "bytes": 4958720,
+      "machine": "0x014c",
+      "sha256": "b40fa94fd69e1b98cae982f0b97fab48a7656c61ed7855b1cf736454f6ce265c"
+    },
+    {
+      "file": "cgui",
+      "bytes": 2275840,
+      "machine": "0x014c",
+      "sha256": "7d1e6e58625983bc5de3129b4da9910fe3be0910540ab5ba507c0567ee1b0f42"
+    },
+    {
+      "file": "game_sa",
+      "bytes": 1158144,
+      "machine": "0x014c",
+      "sha256": "66bd7449a59eb3d16f15be6357c87ca0686430cdd7ff0ff76c56e194202f4b17"
+    },
+    {
+      "file": "multiplayer_sa",
+      "bytes": 476672,
+      "machine": "0x014c",
+      "sha256": "2036dd5b1c2e10621df1d115e36eb430a4fdacf9b27053112fb9ba5ffd84688f"
+    },
+    {
+      "file": "engine-bootstrap",
+      "bytes": 603648,
+      "machine": "0x014c",
+      "sha256": "4865901eb0498a4eb04a26aa3d53ec836e61fed1893bd97b2de47a3f8ad3a673"
+    },
+    {
+      "file": "native-coordinator",
+      "bytes": 252928,
+      "machine": "0x014c",
+      "sha256": "dce5e3661ecaf89d5636710354c70c0a8b74194ae2d55b195636894d6066bc79"
+    },
+    {
+      "file": "native-menu-fixture",
+      "bytes": 254464,
+      "machine": "0x014c",
+      "sha256": "b998b26cbefac9c68a20a87f5bd736b8b0fcb61232a2acdd5cfe12888e0621f6"
+    },
+    {
+      "file": "native-pipe-windows",
+      "bytes": 322048,
+      "machine": "0x014c",
+      "sha256": "71dcd77cb19070952447eca873f730c2661e734fefd6d728a9ba713403811d09"
+    },
+    {
+      "file": "xmp-control",
+      "bytes": 133120,
+      "machine": "0x014c",
+      "sha256": "9a21f4c38127424a6765736d253aeca06ee4243bebdde5cb996a5bcc56cb3120"
+    }
+  ],
+  "failure": null
+}

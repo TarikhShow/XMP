@@ -1,0 +1,43 @@
+{
+  "sessionDate": "2026-12-05",
+  "startingHead": "a3c44e2",
+  "startingWorktree": "clean",
+  "branch": "arena/9b9dce2f-xmp",
+  "repo": "TarikhShow/XMP",
+  "viewerPermission": "ADMIN (repository metadata; not proof of all integration scopes)",
+  "verifiedCapabilities": [
+    "read workflows/runs/checks/artifact metadata",
+    "push current development branch",
+    "dispatch existing build-desktop workflow on development branch",
+    "execute hosted Windows jobs",
+    "read non-secret check annotations"
+  ],
+  "deniedCapabilities": [
+    {
+      "operation": "GET actions/permissions",
+      "http": 403,
+      "error": "Resource not accessible by integration"
+    },
+    {
+      "operation": "GET actions/runners (self-hosted runner inventory)",
+      "http": 403,
+      "error": "Resource not accessible by integration; no conclusion about whether runners exist"
+    }
+  ],
+  "newWorkflowDispatch": {
+    "file": "validate-native-windows.yml",
+    "http": 404,
+    "resolution": "Existing registered build-desktop workflow dispatches branch-local reusable workflow; main untouched"
+  },
+  "localArtifactRetrieval": {
+    "result": "BLOCKED",
+    "reason": "Azure blob redirect host outside sandbox allowlist",
+    "resolution": "Windows collector downloads actual artifacts, rehashes binaries, mirrors selected real logs via check annotations"
+  },
+  "secretsAccess": "Not inspected, not claimed, no user secrets required; workflow uses standard scoped github.token",
+  "productFeaturesAdded": false,
+  "mainModified": false,
+  "releaseCreated": false,
+  "historyRewritten": false,
+  "annotationLimit": "GitHub truncates individual annotation messages at 4096 characters; full logs/inventories are in original artifacts. Final collector uses <=3500-character chunks."
+}

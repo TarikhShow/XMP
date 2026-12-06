@@ -1,0 +1,18 @@
+
+
+       "D:\a\XMP\XMP\upstream\Build\MTASA.sln" (Rebuild target) (1) ->
+       "D:\a\XMP\XMP\upstream\Build\Client Core.vcxproj" (Rebuild target) (10) ->
+         D:\a\XMP\XMP\upstream\Shared\sdk\SharedUtil.Misc.hpp(2032,44): warning C4191: 'reinterpret_cast': unsafe conversion from 'FARPROC' to 'SharedUtil::IsWindows10OrGreater::RtlGetVersionFn' [D:\a\XMP\XMP\upstream\Build\Client Core.vcxproj]
+       D:\a\XMP\XMP\upstream\Shared\sdk\SharedUtil.Misc.hpp(2032,44): warning C4191:         Making a function call using the resulting pointer may cause your program to fail [D:\a\XMP\XMP\upstream\Build\Client Core.vcxproj]
+         C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\shared\initguid.h(15,9): warning C4005: 'INITGUID': macro redefinition [D:\a\XMP\XMP\upstream\Build\Client Core.vcxproj]
+         C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\shared\initguid.h(15,9): warning C4005: 'INITGUID': macro redefinition [D:\a\XMP\XMP\upstream\Build\Client Core.vcxproj]
+
+
+       "D:\a\XMP\XMP\upstream\Build\MTASA.sln" (Rebuild target) (1) ->
+       "D:\a\XMP\XMP\upstream\Build\Client Core.vcxproj" (Rebuild target) (10) ->
+         C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include\xutility(5121,18): warning C4244: '=': conversion from 'wchar_t' to 'char', possible loss of data [D:\a\XMP\XMP\upstream\Build\Client Core.vcxproj]
+
+    406 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:10:12.58

@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "mode": "baseline",
+  "sourceCommit": "e6896d46dad35171dd442340e123e6bde722f26f",
+  "upstreamCommit": "1872235d9331ad74ba7f57de49e8346a55580be6",
+  "build": "PASS",
+  "nativeTests": "BLOCKED",
+  "windowsIPC": "BLOCKED",
+  "gameplay": "BLOCKED",
+  "publicServer": "BLOCKED",
+  "controlBuild": "BLOCKED",
+  "actualEngineIPC": "BLOCKED",
+  "windowsIPCScope": "Real Windows pipe APIs with SIMULATED engine handler; not GTA IPC",
+  "runnerImage": "20261129.326.1",
+  "binaries": [
+    {
+      "file": "core",
+      "bytes": 3202560,
+      "machine": "0x014c",
+      "sha256": "dc237a2262c5d92c93f6de8383c5aad644d60b6701718eeaa7e45188fe1fc40a"
+    },
+    {
+      "file": "client",
+      "bytes": 4957184,
+      "machine": "0x014c",
+      "sha256": "34f160dbacf6d68b176d312e1dc9b5daec2f2c6489aefe846dabb5eceb031c73"
+    },
+    {
+      "file": "cgui",
+      "bytes": 2275840,
+      "machine": "0x014c",
+      "sha256": "cd4ee32af2dc14edc60d2ec05f61220afc69e49286a9a25231c259ca35096271"
+    },
+    {
+      "file": "game_sa",
+      "bytes": 1158144,
+      "machine": "0x014c",
+      "sha256": "0a56445716d1b3f5feb0242b165428800da7856a09f9f7818edc44906d39ef95"
+    },
+    {
+      "file": "multiplayer_sa",
+      "bytes": 476672,
+      "machine": "0x014c",
+      "sha256": "2155ef6c94894299e82e2959d01126ae30dfa783abff0a340df908e8b7b71868"
+    },
+    {
+      "file": "engine-bootstrap",
+      "bytes": 678400,
+      "machine": "0x014c",
+      "sha256": "09a0a44cd742a4254c9059c4290b76c599c4646525ccd1f54b41f910e63c251d"
+    }
+  ],
+  "failure": null
+}

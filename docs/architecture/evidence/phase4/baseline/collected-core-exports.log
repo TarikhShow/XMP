@@ -1,0 +1,56 @@
+**********************************************************************
+** Visual Studio 2026 Developer Command Prompt v18.12.1
+** Copyright (c) 2026 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'x86'
+Microsoft (R) COFF/PE Dumper Version 14.52.37029.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file D:\a\XMP\XMP\upstream\InstallFiles\mta\core.dll
+
+File Type: DLL
+
+  Section contains the following exports for core.dll
+
+    00000000 characteristics
+    FFFFFFFF time date stamp
+        0.00 version
+           1 ordinal base
+          21 number of functions
+          21 number of names
+
+    ordinal hint RVA      name
+
+         10    0 0005A680 GetLibMtaVersion = _GetLibMtaVersion
+         11    1 0011BAB0 InitializeCore = _InitializeCore
+         13    2 000A23B0 L10n_CreateLocalization = _L10n_CreateLocalization
+         16    3 0011BBD0 SetGTADirectory = _SetGTADirectory
+         18    4 0011BC10 SetMTADirectory = _SetMTADirectory
+          1    5 00124010 _CaptureCurrentException@0 = _CaptureCurrentException@0
+          2    6 00124330 _CaptureUnifiedStackTrace@12 = _CaptureUnifiedStackTrace@12
+          3    7 001252A0 _ConfigureWerForFailFast@0 = _ConfigureWerForFailFast@0
+          4    8 001252B0 _EnableAllHandlersAfterInitialization@0 = _EnableAllHandlersAfterInitialization@0
+          5    9 00125420 _EnableSehExceptionHandler@0 = _EnableSehExceptionHandler@0
+          6    A 00125430 _EnableStackCookieFailureCapture@4 = _EnableStackCookieFailureCapture@4
+          7    B 00125630 _GetCrashHandlerConfiguration@4 = _GetCrashHandlerConfiguration@4
+          8    C 001256D0 _GetEnhancedExceptionInfo@4 = _GetEnhancedExceptionInfo@4
+          9    D 001257C0 _GetInitializationPhase@0 = _GetInitializationPhase@0
+         12    E 001257D0 _IsFatalException@4 = _IsFatalException@4
+         14    F 00125A60 _LogExceptionDetails@4 = _LogExceptionDetails@4
+         15   10 00125B50 _SetCrashHandlerFilter@4 = _SetCrashHandlerFilter@4
+         17   11 00125F70 _SetInitializationPhase@4 = _SetInitializationPhase@4
+         19   12 00126020 _StartWatchdogThread@8 = _StartWatchdogThread@8
+         20   13 001262A0 _StopWatchdogThread@0 = _StopWatchdogThread@0
+         21   14 00126500 _UpdateWatchdogHeartbeat@0 = _UpdateWatchdogHeartbeat@0
+
+  Summary
+
+       62000 .data
+        2000 .detourc
+        1000 .detourd
+        1000 .fptable
+       88000 .rdata
+       19000 .reloc
+       16000 .rsrc
+      24F000 .text

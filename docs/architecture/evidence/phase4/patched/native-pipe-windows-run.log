@@ -1,0 +1,8 @@
+PASS Windows: delayed reader consumes version rejection before pipe disconnect (100ms race regression)
+PASS Windows: authenticated request/response and matching server-observed receipt
+PASS Windows: duplicate request, invalid version and opcode rejected
+PASS Windows: malformed payload, short/oversized frame, client disconnect without dispatch
+PASS Windows: invalid token, server PID mismatch and separate wrong-token child rejected
+PASS Windows: missing engine pulse times out; stale work not executed; next request succeeds
+PASS Windows: server shutdown cancels attached idle client within bound
+SIMULATED engine; real Windows pipe auth/replay/version/invalid/timeout/identity/disconnected-peer assertions succeeded

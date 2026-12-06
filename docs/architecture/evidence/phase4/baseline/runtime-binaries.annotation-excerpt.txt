@@ -1,0 +1,138 @@
+[
+  {
+    "file": "Multi Theft Auto.exe",
+    "bytes": 678400,
+    "sha256": "09a0a44cd742a4254c9059c4290b76c599c4646525ccd1f54b41f910e63c251d"
+  },
+  {
+    "file": "mods\\deathmatch\\client.dll",
+    "bytes": 4957184,
+    "sha256": "34f160dbacf6d68b176d312e1dc9b5daec2f2c6489aefe846dabb5eceb031c73"
+  },
+  {
+    "file": "mods\\deathmatch\\lua5.1c.dll",
+    "bytes": 487936,
+    "sha256": "3182d75f64cccf37ee916518852c1eb0a98649556065ddf43be1904606c590ab"
+  },
+  {
+    "file": "mods\\deathmatch\\pcre2.dll",
+    "bytes": 440832,
+    "sha256": "7d62fd89e91be994f7a6b702fe53292ba9f6d336c75057e68f274723caa207b0"
+  },
+  {
+    "file": "MTA\\bass_aac.dll",
+    "bytes": 266104,
+    "sha256": "0ae5b3def2bab0180df9c2ed33bff6ffe76878f543d48a5c7d93a0120644fb52"
+  },
+  {
+    "file": "MTA\\bass_ac3.dll",
+    "bytes": 39288,
+    "sha256": "b9825e0a24766c6d95aa0e0d6417c4d9e58bc0970e171148125358be4b608528"
+  },
+  {
+    "file": "MTA\\bass_fx.dll",
+    "bytes": 79736,
+    "sha256": "3fec6f58f1e4c82d70694e267283c81a7aa785df1573e1411a0b13a77ddd2ca6"
+  },
+  {
+    "file": "MTA\\bass.dll",
+    "bytes": 143648,
+    "sha256": "5ff519ad6347e7df1bb14e2bc15d72f4b26290da2e642c8a65fb8d4736f23022"
+  },
+  {
+    "file": "MTA\\bassflac.dll",
+    "bytes": 39296,
+    "sha256": "5dd109efac832dbfb9152ce8d3121719a6864ef2d5be997de73237c6139bd42c"
+  },
+  {
+    "file": "MTA\\bassmidi.dll",
+    "bytes": 73600,
+    "sha256": "f24c6db5cfddd93b2f1e0cde1f5a5add98cda93acb0169c4e9613466d4d14f65"
+  },
+  {
+    "file": "MTA\\bassmix.dll",
+    "bytes": 33440,
+    "sha256": "c5548f3d9bf0b01aa124fac531c1ab01c1788a269a880d3a0191077c4feff301"
+  },
+  {
+    "file": "MTA\\bassopus.dll",
+    "bytes": 79296,
+    "sha256": "009df08a6772b5f8073c6d7d67c2768b64b4d6b76ac6cd10e26487341be310e5"
+  },
+  {
+    "file": "MTA\\basswebm.dll",
+    "bytes": 33424,
+    "sha256": "d324f5697e3b7540c3fdd9e593b0df4e4d237e725a4c669c45616c58624a65ae"
+  },
+  {
+    "file": "MTA\\basswma.dll",
+    "bytes": 26016,
+    "sha256": "161c9522cd452c7f48408459b83e3c56b05a770120ed9bc3921381d703fe7980"
+  },
+  {
+    "file": "MTA\\bootstrap.exe",
+    "bytes": 2689536,
+    "sha256": "bb656d4b436c52513d6a6eb5d25396238cde83a651729d8747c2dd29912e9282"
+  },
+  {
+    "file": "MTA\\bootstrapc.exe",
+    "bytes": 2690560,
+    "sha256": "9c338da9003cc1134199afc79ea1beac806e80f3067fa46bd50ff6bc8875271b"
+  },
+  {
+    "file": "MTA\\cefweb.dll",
+    "bytes": 1080832,
+    "sha256": "9926ca13dfcb36c28af355b9dc1fe9892fd14f920d36f0af59dcca64c1c9df95"
+  },
+  {
+    "file": "MTA\\cgui.dll",
+    "bytes": 2275840,
+    "sha256": "cd4ee32af2dc14edc60d2ec05f61220afc69e49286a9a25231c259ca35096271"
+  },
+  {
+    "file": "MTA\\chrome_elf.dll",
+    "bytes": 1686016,
+    "sha256": "0517159791b2512262a2a23116457cba4d2ba72e2571f2e1ae71cd12cd6c409a"
+  },
+  {
+    "file": "MTA\\core.dll",
+    "bytes": 3202560,
+    "sha256": "dc237a2262c5d92c93f6de8383c5aad644d60b6701718eeaa7e45188fe1fc40a"
+  },
+  {
+    "file": "MTA\\D3DCompiler_42.dll",
+    "bytes": 1974616,
+    "sha256": "6c976311406c23aa71018d274da0ecdef43b6e3a3b0b01e941a5e8e4e974386c"
+  },
+  {
+    "file": "MTA\\d3dcompiler_43.dll",
+    "bytes": 2109336,
+    "sha256": "aaca0bac2e1e94966f4546b6234333f9cdc1a4599024e30cd20aef4c1fd1b4f1"
+  },
+  {
+    "file": "MTA\\d3dcompiler_47.dll",
+    "bytes": 4109368,
+    "sha256": "f2f01b184808cce14b85cc854295dc8ac8fd1f0b2e2617a213505b5dc7853a61"
+  },
+  {
+    "file": "MTA\\d3dcompiler_47.maetro.dll",
+    "bytes": 4108752,
+    "sha256": "c2c7ca6505ad10826e6b92319ce7aa355392b0cbd092a0fb8d4381c2d31268bf"
+  },
+  {
+    "file": "MTA\\D3DX9_42.dll",
+    "bytes": 1892184,
+    "sha256": "f8b9cfab7fffbc8f98e41aa439d72921dc180634a1febca2a9d41a0df35d3472"
+  },
+  {
+    "file": "MTA\\game_sa.dll",
+    "bytes": 1158144,
+    "sha256": "0a56445716d1b3f5feb0242b165428800da7856a09f9f7818edc44906d39ef95"
+  },
+  {
+    "file": "MTA\\libcef.dll",
+    "bytes": 238179328,
+    "sha256": "87a31a3dbb4c92b4cee9a40012b951cb9e5b30d954b889b7a8c9c64f21557e10"
+  },
+  {
+    "

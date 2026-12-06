@@ -1,0 +1,74 @@
+[
+  {
+    "sha256": "09A0A44CD742A4254C9059C4290B76C599C4646525CCD1F54B41F910E63C251D",
+    "file": "XMP-native-baseline-47665876485-NOT-GAMEPLAY-VALIDATED\\upstream\\InstallFiles\\Multi Theft Auto.exe"
+  },
+  {
+    "sha256": "34F160DBACF6D68B176D312E1DC9B5DAEC2F2C6489AEFE846DABB5ECEB031C73",
+    "file": "XMP-native-baseline-47665876485-NOT-GAMEPLAY-VALIDATED\\upstream\\InstallFiles\\mods\\deathmatch\\client.dll"
+  },
+  {
+    "sha256": "CD4EE32AF2DC14EDC60D2EC05F61220AFC69E49286A9A25231C259CA35096271",
+    "file": "XMP-native-baseline-47665876485-NOT-GAMEPLAY-VALIDATED\\upstream\\InstallFiles\\mta\\cgui.dll"
+  },
+  {
+    "sha256": "DC237A2262C5D92C93F6DE8383C5AAD644D60B6701718EEAA7E45188FE1FC40A",
+    "file": "XMP-native-baseline-47665876485-NOT-GAMEPLAY-VALIDATED\\upstream\\InstallFiles\\mta\\core.dll"
+  },
+  {
+    "sha256": "0A56445716D1B3F5FEB0242B165428800DA7856A09F9F7818EDC44906D39EF95",
+    "file": "XMP-native-baseline-47665876485-NOT-GAMEPLAY-VALIDATED\\upstream\\InstallFiles\\mta\\game_sa.dll"
+  },
+  {
+    "sha256": "2155EF6C94894299E82E2959D01126AE30DFA783ABFF0A340DF908E8B7B71868",
+    "file": "XMP-native-baseline-47665876485-NOT-GAMEPLAY-VALIDATED\\upstream\\InstallFiles\\mta\\multiplayer_sa.dll"
+  },
+  {
+    "sha256": "DCE5E3661ECAF89D5636710354C70C0A8B74194AE2D55B195636894D6066BC79",
+    "file": "XMP-native-patched-47665876485-NOT-GAMEPLAY-VALIDATED\\dist\\native-validation\\patched\\native-coordinator.exe"
+  },
+  {
+    "sha256": "B998B26CBEFAC9C68A20A87F5BD736B8B0FCB61232A2ACDD5CFE12888E0621F6",
+    "file": "XMP-native-patched-47665876485-NOT-GAMEPLAY-VALIDATED\\dist\\native-validation\\patched\\native-menu-fixture.exe"
+  },
+  {
+    "sha256": "71DCD77CB19070952447ECA873F730C2661E734FEFD6D728A9BA713403811D09",
+    "file": "XMP-native-patched-47665876485-NOT-GAMEPLAY-VALIDATED\\dist\\native-validation\\patched\\native-pipe-windows.exe"
+  },
+  {
+    "sha256": "9A21F4C38127424A6765736D253AECA06EE4243BEBDDE5CB996A5BCC56CB3120",
+    "file": "XMP-native-patched-47665876485-NOT-GAMEPLAY-VALIDATED\\dist\\native-validation\\patched\\xmp-control.exe"
+  },
+  {
+    "sha256": "4865901EB0498A4EB04A26AA3D53EC836E61FED1893BD97B2DE47A3F8AD3A673",
+    "file": "XMP-native-patched-47665876485-NOT-GAMEPLAY-VALIDATED\\upstream\\InstallFiles\\Multi Theft Auto.exe"
+  },
+  {
+    "sha256": "B40FA94FD69E1B98CAE982F0B97FAB48A7656C61ED7855B1CF736454F6CE265C",
+    "file": "XMP-native-patched-47665876485-NOT-GAMEPLAY-VALIDATED\\upstream\\InstallFiles\\mods\\deathmatch\\client.dll"
+  },
+  {
+    "sha256": "7D1E6E58625983BC5DE3129B4DA9910FE3BE0910540AB5BA507C0567EE1B0F42",
+    "file": "XMP-native-patched-47665876485-NOT-GAMEPLAY-VALIDATED\\upstream\\InstallFiles\\mta\\cgui.dll"
+  },
+  {
+    "sha256": "7B672D157C1D12EE58013FEB8B6390AFBFB67473C24917DB5224B0D491B4E4BA",
+    "file": "XMP-native-patched-47665876485-NOT-GAMEPLAY-VALIDATED\\upstream\\InstallFiles\\mta\\core.dll"
+  },
+  {
+    "sha256": "66BD7449A59EB3D16F15BE6357C87CA0686430CDD7FF0FF76C56E194202F4B17",
+    "file": "XMP-native-patched-47665876485-NOT-GAMEPLAY-VALIDATED\\upstream\\InstallFiles\\mta\\game_sa.dll"
+  },
+  {
+    "sha256": "2036DD5B1C2E10621DF1D115E36EB430A4FDACF9B27053112FB9BA5FFD84688F",
+    "file": "XMP-native-patched-47665876485-NOT-GAMEPLAY-VALIDATED\\upstream\\InstallFiles\\mta\\multiplayer_sa.dll"
+  },
+  {
+    "sha256": "FD75B0E02DE4677B10172E232BFAC0D9E7FBA1E5E328766AFA91A32AE604D015",
+    "file": "XMP-Windows-IPC-47665876485-NOT-GTA\\control.exe"
+  },
+  {
+    "sha256": "B459256429345D4F50552A7D21DCF07996562CCABEF05E78884FB86762E778C5",
+    "file": "XMP-Windows-IPC-47665876485-NOT-GTA\\pipe.exe"
+  }
+]

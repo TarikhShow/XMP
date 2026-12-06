@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "startingCommit": "a3c44e2f5584f02ac3e15471ea1bafa2abb9b4fd",
+  "validatedEngineCommit": "b24848574c9efe77a865250cfeb4d2d151c15835",
+  "finalInfrastructureCommit": "8e02e8eb91fb667da9b986f5213acd97f6ff51df",
+  "reportingCommit": "Enclosing commit of XMP-PHASE4-WINDOWS-VALIDATION.md; resolve with git log -1 --format=%H -- <report>",
+  "upstreamPin": "1872235d9331ad74ba7f57de49e8346a55580be6",
+  "buildRun": "https://github.com/TarikhShow/XMP/actions/runs/47667788619",
+  "artifactInspectionRun": "https://github.com/TarikhShow/XMP/actions/runs/47669541511",
+  "runner": {
+    "label": "windows-2025-vs2026",
+    "image": "20261129.326.1",
+    "os": "Microsoft Windows NT 10.0.26100.0",
+    "compiler": "19.52.37029.0",
+    "toolset": "v145 (14.52.37025 directory)",
+    "linkerAndDumpbin": "14.52.37029.0",
+    "msbuild": "18.12.3.55912",
+    "windowsSDK": "10.0.26100.0"
+  },
+  "results": {
+    "baselineBuild": "PASS",
+    "patchedBuild": "PASS",
+    "nativeControlBuild": "PASS",
+    "windowsIPCRealOSSimulatedEngine": "PASS",
+    "uniqueRequiredExport": "PASS",
+    "artifactRehashAndPEValidation18Binaries": "PASS",
+    "coordinatorAndMenuFixtures": "SIMULATED",
+    "actualEngineIPC": "BLOCKED",
+    "gtaRuntime": "BLOCKED",
+    "inGameRendering": "BLOCKED",
+    "publicServerCompatibility": "BLOCKED",
+    "fullNativeProductOwnership": "NOT IMPLEMENTED as a validated product capability"
+  },
+  "engineCompilerResults": {
+    "baseline": {
+      "warnings": 406,
+      "errors": 0
+    },
+    "patched": {
+      "warnings": 409,
+      "errors": 0
+    }
+  },
+  "localNodeTests": {
+    "initial": {
+      "passed": 39,
+      "failed": 2,
+      "reason": "Policy expectations predating manual reusable validation jobs"
+    },
+    "final": {
+      "passed": 42,
+      "failed": 0
+    }
+  },
+  "blockers": [
+    "No supplied/verified authorized interactive Windows GTA test machine with legitimate supported GTA installation",
+    "Self-hosted runner inventory API denied 403; do not infer inventory is empty",
+    "Actual game graphics/input/server session cannot be inferred from hosted compiler/pipe tests",
+    "Complete runtime dependencies and authorized game installation needed; six uploaded engine binaries alone are not a full deployment"
+  ],
+  "sourceSha256": {
+    "engine/native/ControlClient.h": "cb48ccdc41d7ddff1a24100f775c5b487f427cd01ff2b7f50a86c2acb640a904",
+    "engine/native/Coordinator.h": "5b8440040ea0c02056dd55bdc337d7ee00678e59fb11e5411123b7791d8e4abf",
+    "engine/native/GameEvents.h": "45bb7e315a2121d7bb4f8657293492d7cbfe99dede7c79a71c082b2ea9864b57",
+    "engine/native/GameSnapshot.h": "501b9d56d562b3c97a1df6270ec9d84c70018feb1416eeb05ee53f169c46b471",
+    "engine/native/Menu.cpp": "035bb5c0954f783901ed725a804fcedff5de3e1e1555b65ca90491492a079e0c",
+    "engine/native/MenuText.h": "12aea113921381708946d09bdb76703dbdd500a0ea1dff65093ee4a02a8f1f6c",
+    "engine/native/PipeServer.h": "3d604332ccd2a2c51db5856d3d4f2801798c63ff3a28bd1c3956f862567ada94",
+    "engine/native/Protocol.h": "db4bbe04ed0728fb54435dc3493ffb7c7745260e385f14c84e04cffe9a4ff50b",
+    "engine/native/Runtime.cpp": "9d2f1f541239fe2ac961043aea136709bde9ac1cd85de27cb2eec7f4f3f0caa1",
+    "engine/native/Runtime.h": "3fed39fdbc33d7d87149eccc751f9a9e4819a10b3280a17c0509f1b99cc7e812",
+    "engine/native/SafeText.h": "10bc75bc295bc619ff4e9906fb80214bb69cdb165d99fa8688e912a4f1cbd7d3",
+    "engine/native/control-client.cpp": "c6bf6029683beffac4219319f62af2d932775e50a05cfc131605df0abe4a8696"
+  },
+  "verifiedDownloadedBinaries": [
+    {
+      "scope": "baseline",
+      "file": "core.dll",
+      "sha256": "03ee682d3df5567381e2a5f15e19e732c805f07af19526c0f4d4647f8c629d3c",
+      "architecture": "x86 PE32"
+    },
+    {
+      "scope": "baseline",
+      "file": "client.dll",
+      "sha256": "094f7494f9c5d323390cf58dd9481240cbb7c1bfd3dbaaae125e9b745e51cf86",
+      "architecture": "x86 PE32"
+    },
+    {
+      "scope": "baseline",
+      "file": "cgui.dll",
+      "sha256": "87246d29fcf138980a6ec2554c3548a07f5581ccc154263ce14b027dfd37d3bd",
+      "architecture": "x86 PE32"
+    },
+    {
+      "scope": "baseline",
+      "file": "game_sa.dll",
+      "sha256": "1b3c8bb232eaf36acb604fa0639fffe4f430da34a43094cf6bd2ac14011bbe25",
+      "architecture": "x86 PE32"
+    },
+    {
+      "scope": "baseline",
+      "file": "multiplayer_sa.dll",
+      "sha256": "17689b06f2e42bf248d8fb0b71f5a4ecfd3cd13e6e4f455d42622d16782a5dd2",
+      "architecture": "x86 PE32"
+    },
+    {
+      "scope": "baseline",
+      "file": "Multi Theft Auto.exe",
+      "sha256": "847e06fac788105019996a604db83437fd284fbb2e71300c449ae81aab46fb04",
+      "architecture": "x86 PE32"
+    },
+    {
+      "scope": "patched",
+      "file": "core.dll",
+      "sha256": "43858555f0a12ac97b3b63f36229503433402a72f745b4295a0436de78d7ca3b",
+      "architecture": "x86 PE32"
+    },
+    {
+      "scope": "patched",
+      "file": "client.dll",
+      "sha256": "eb7ccff929002165ce17a364ac27a2786ac6f4b72067b12af59974f8608b60c5",
+      "architecture": "x86 PE32"
+    },
+    {
+      "scope": "patched",
+      "file": "cgui.dll",
+      "sha256": "339647e6c27007aa0ae2ab642d86c51d7b70dec4eb5daf0cfe8ba03331fa6077",
+      "architecture": "x86 PE32"
+    },
+    {
+      "scope": "patched",
+      "file": "game_sa.dll",
+      "sha256": "d3bada4ab217c9b671462d9fb00508ceb88e8a37814dc6fdaaffd3547741985f",
+      "architecture": "x86 PE32"
+    },
+    {
+      "scope": "patched",
+      "file": "multiplayer_sa.dll",
+      "sha256": "614221ee8ddc1c6af27539a22112991d6f68247f5637f864371807819fea0ec1",
+      "architecture": "x86 PE32"
+    },
+    {
+      "scope": "patched",
+      "file": "Multi Theft Auto.exe",
+      "sha256": "f759144017019119817b46dc5a6f4636c0da6bcdbedfe8f8ffd0ce7bf8b40504",
+      "architecture": "x86 PE32"
+    },
+    {
+      "scope": "patched",
+      "file": "native-coordinator.exe",
+      "sha256": "682f0682163d9c737ac5459b1c365302c6ba737537a9a5c71db82a6613c97f88",
+      "architecture": "x86 PE32"
+    },
+    {
+      "scope": "patched",
+      "file": "native-menu-fixture.exe",
+      "sha256": "f44b78c0b34a24b33eff742817f96fe441f085be26a0261017d37ec99cf9c319",
+      "architecture": "x86 PE32"
+    },
+    {
+      "scope": "patched",
+      "file": "native-pipe-windows.exe",
+      "sha256": "8fde416a438e4943b7edf2a7c3daaa71519d966814e06063ed085139bc8d9aac",
+      "architecture": "x86 PE32"
+    },
+    {
+      "scope": "patched",
+      "file": "xmp-control.exe",
+      "sha256": "90842d8b7072c097280bcb54e715c46f3d21d9e266305f8403ea9364d259c13c",
+      "architecture": "x86 PE32"
+    },
+    {
+      "scope": "independent-ipc",
+      "file": "control.exe",
+      "sha256": "e680994fa2fe09acf320a0c2b1378b6dc155e667fa802bbe47c00997efa904c8",
+      "architecture": "x86 PE32"
+    },
+    {
+      "scope": "independent-ipc",
+      "file": "pipe.exe",
+      "sha256": "83c659f6574455f846c5b95c087ba9327c4916c5446122338523367badf39053",
+      "architecture": "x86 PE32"
+    }
+  ],
+  "noMainChange": true,
+  "noRelease": true,
+  "noForcePush": true,
+  "noProductFeatures": true
+}
