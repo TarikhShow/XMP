@@ -109,7 +109,14 @@ jobs:
           }
           New-Item -ItemType Directory -Force ../dist | Out-Null
           & $env:XMP_MSBUILD Build/MTASA.sln /p:Configuration=Release /p:Platform=Win32 /m /fl "/flp:logfile=../dist/engine-build.log;verbosity=minimal"
-          if ($LASTEXITCODE -ne 0) { throw "MSBuild failed: $LASTEXITCODE" }
+          $buildExit = $LASTEXITCODE
+          if ($buildExit -ne 0) {
+            Get-Content ../dist/engine-build.log | Select-String -Pattern '(fatal error|error [A-Z]+[0-9]+|error MSB)' | Select-Object -First 30 | ForEach-Object {
+              $safe = $_.Line.Replace('%','%25').Replace("`r",'%0D').Replace("`n",'%0A')
+              Write-Host "::error::$safe"
+            }
+            throw "MSBuild failed: $buildExit"
+          }
 
       - name: Compose installer files
         working-directory: upstream
