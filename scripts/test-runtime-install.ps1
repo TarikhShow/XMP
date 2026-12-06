@@ -28,6 +28,10 @@ try {
  $summary=@{classification='PASS';scope='Real Windows full runtime install/integrity/corruption/repair/uninstall with unrelated and modified-file preservation; no game launch';gameplay='BLOCKED'}
  $summary | ConvertTo-Json | Set-Content $Output
  Write-Host ('::notice title=runtime-installer-test::'+($summary|ConvertTo-Json -Compress))
+} catch {
+ $message=$_.Exception.Message.Replace('%','%25').Replace("`r",'%0D').Replace("`n",'%0A')
+ Write-Host "::error title=runtime-installer-test::$message"
+ throw
 } finally {
  # Deliberately retain the private CI test tree on failure; runner later expires.
  Write-Host 'Isolated installer test completed; no registry or GTA installation was changed.'

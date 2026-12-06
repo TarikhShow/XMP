@@ -63,6 +63,7 @@ jobs:
           path: |
             dist/native-runtime/*.zip
             dist/native-runtime/package-result.json
+            dist/native-runtime/package-failure.json
             dist/native-runtime/runtime/runtime-manifest.json
       - name: Mirror selected evidence into readable check annotations
         if: always()

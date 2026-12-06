@@ -1,0 +1,42 @@
+# Actual Win32 native owner window smoke. Never clicks Start; never launches GTA.
+param([Parameter(Mandatory=$true)][string]$Executable,[Parameter(Mandatory=$true)][string]$Output)
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.Drawing
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public static class XmpOwnerUI {
+ [StructLayout(LayoutKind.Sequential)] public struct Rect {public int L,T,R,B;}
+ [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h,out Rect r);
+ [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h,IntPtr dc,uint flags);
+ [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string cls,string title);
+ [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h,out uint pid);
+}
+'@
+$process=Start-Process -FilePath ([IO.Path]::GetFullPath($Executable)) -PassThru
+try {
+ if(!$process.WaitForInputIdle(10000)){throw 'Native owner did not become input-idle'}
+ $process.Refresh();$handle=$process.MainWindowHandle
+ if($handle -eq [IntPtr]::Zero -or $process.MainWindowTitle -notmatch '^XMP'){throw 'Actual native owner window not observed'}
+ $r=New-Object XmpOwnerUI+Rect
+ if(![XmpOwnerUI]::GetWindowRect($handle,[ref]$r)){throw 'Window dimensions unavailable'}
+ $bitmap=New-Object Drawing.Bitmap ($r.R-$r.L),($r.B-$r.T)
+ $graphics=[Drawing.Graphics]::FromImage($bitmap);$dc=$graphics.GetHdc()
+ try{if(![XmpOwnerUI]::PrintWindow($handle,$dc,0)){throw 'Real window capture failed'}}finally{$graphics.ReleaseHdc($dc)}
+ try{$bitmap.Save((Join-Path ([IO.Path]::GetFullPath($Output)) 'native-owner.png'),[Drawing.Imaging.ImageFormat]::Png)}finally{$graphics.Dispose();$bitmap.Dispose()}
+ $null=[XmpOwnerUI]::PostMessage($handle,0x10,[IntPtr]::Zero,[IntPtr]::Zero)
+ $deadline=[DateTime]::UtcNow.AddSeconds(8);$answered=$false
+ while(!$process.WaitForExit(100) -and [DateTime]::UtcNow -lt $deadline){
+  $dialog=[XmpOwnerUI]::FindWindow('#32770','XMP')
+  if($dialog -ne [IntPtr]::Zero){[uint32]$dialogPid=0;$null=[XmpOwnerUI]::GetWindowThreadProcessId($dialog,[ref]$dialogPid);if($dialogPid -eq $process.Id){$null=[XmpOwnerUI]::PostMessage($dialog,0x111,[IntPtr]1,[IntPtr]::Zero);$answered=$true}}
+ }
+ if(!$process.HasExited -or $process.ExitCode -ne 0 -or !$answered){throw 'Native owner normal close confirmation failed'}
+ $record=@{classification='PASS';scope='Actual native Win32 owner window startup/capture/confirmed close; no Start button clicked';gameplay='BLOCKED';gtaLaunched=$false}
+ $record | ConvertTo-Json | Set-Content (Join-Path $Output 'native-owner-ui.json')
+ Write-Host ('::notice title=native-owner-window::'+($record|ConvertTo-Json -Compress))
+}finally{
+ # Only this CI-owned owner process is terminated on test failure; never a game.
+ if(!$process.HasExited){$process.Kill();$process.WaitForExit()}
+ $process.Dispose()
+}

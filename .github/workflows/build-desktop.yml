@@ -43,6 +43,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVIDENCE_RUN: ${{ inputs.evidence_run }}
         run: ./scripts/collect-windows-evidence.ps1 -RunId $env:EVIDENCE_RUN
+      - name: Preserve actual native owner window screenshot (NOT GTA)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: XMP-native-owner-window-${{ github.run_id }}-NOT-GTA
+          retention-days: 7
+          if-no-files-found: warn
+          path: dist/native-owner-ui/
   native-validation:
     if: ${{ inputs.native_validation && !inputs.evidence_run }}
     uses: ./.github/workflows/validate-native-windows.yml

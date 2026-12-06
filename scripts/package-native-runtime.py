@@ -119,4 +119,11 @@ def package(upstream, evidence, output):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--upstream',required=True);p.add_argument('--evidence',required=True);p.add_argument('--output',required=True);a=p.parse_args();package(a.upstream,a.evidence,a.output)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--upstream',required=True);p.add_argument('--evidence',required=True);p.add_argument('--output',required=True);a=p.parse_args()
+    try: package(a.upstream,a.evidence,a.output)
+    except Exception as error:
+        message=f'{type(error).__name__}: {error}'
+        out=Path(a.output);out.mkdir(parents=True,exist_ok=True)
+        (out/'package-failure.json').write_text(json.dumps({'classification':'FAIL','error':message})+'\n')
+        print('::error title=runtime-packaging::'+message.replace('%','%25').replace('\r','%0D').replace('\n','%0A'))
+        raise

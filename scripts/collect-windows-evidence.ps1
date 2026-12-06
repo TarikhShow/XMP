@@ -44,3 +44,10 @@ for($i=0;$i -lt $count;$i++){
     $safe=$part.Replace('%','%25').Replace("`r",'%0D').Replace("`n",'%0A')
     Write-Host "::notice title=artifact-evidence-$($i+1)-of-${count}::$safe"
 }
+# Phase 6: exercise the actual downloaded native owner window without starting GTA.
+$owners=@(Get-ChildItem $out -Filter 'XMP.exe' -Recurse -File)
+if($owners.Count -eq 1){
+    $ui=Join-Path (Get-Location) 'dist/native-owner-ui'
+    New-Item -ItemType Directory -Force $ui | Out-Null
+    & "$PSScriptRoot/test-native-owner-ui.ps1" -Executable $owners[0].FullName -Output $ui
+}
