@@ -5,13 +5,19 @@ $PSNativeCommandUseErrorActionPreference=$false
 $raw=& gh run view $RunId --repo $env:GITHUB_REPOSITORY --json 'headSha,headBranch,status,conclusion,url'
 if($LASTEXITCODE -ne 0){throw 'Cannot read source run'}
 $run=$raw | ConvertFrom-Json
-if($run.headBranch -ne 'arena/9b9dce2f-xmp' -or $run.status -ne 'completed' -or $run.conclusion -ne 'success'){throw 'Refusing non-successful or other-branch evidence source'}
+if($run.headBranch -ne 'arena/9b9dce2f-xmp' -or $run.status -ne 'completed' -or $run.conclusion -notin @('success','failure')){throw 'Refusing unfinished, cancelled or other-branch evidence source'}
 $out=Join-Path (Get-Location) 'dist/collected-evidence'
 & gh run download $RunId --repo $env:GITHUB_REPOSITORY --dir $out
 if($LASTEXITCODE -ne 0){throw 'Artifact download failed'}
 # GitHub limits both notice count and individual annotation message length.
 # Emit a compact, chunked record rather than silently losing important later files.
 $record=[ordered]@{sourceRun=$run;binaries=@();logs=@()}
+if($run.conclusion -eq 'failure'){
+    $failed=@(& gh run view $RunId --repo $env:GITHUB_REPOSITORY --log-failed)
+    if($LASTEXITCODE -ne 0){throw 'Failed-job log retrieval failed on Windows'}
+    $selected=@($failed | Select-String 'ValueError:|RuntimeError:|error C[0-9]+|error LNK[0-9]+|Exception:|Missing runtime|Source integrity|Hash mismatch|Unsafe manifest|Path outside|Reparse|Cannot bind|Invalid/duplicate|Invalid complete|Refusing|repair failed|Repair failed|Missing real|Uninstall damaged|Modified config|Install requires' | Select-Object -First 12 | ForEach-Object {$_.Line})
+    $record.logs+=@{scope='failed-build';file='failed-job-errors.log';text=($selected -join "`n")}
+}
 foreach($file in Get-ChildItem $out -Recurse -File){
     $relative=[IO.Path]::GetRelativePath($out,$file.FullName)
     $scope=if($relative -match 'native-baseline-'){'baseline'}elseif($relative -match 'native-patched-'){'patched'}else{'independent-ipc'}
