@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "version": "2.1.0-beta.1",
+  "classification": "PARTIALLY READY",
+  "nodeSuite": {
+    "status": "PASS",
+    "tests": 28,
+    "consecutiveRuns": 3,
+    "failed": 0,
+    "skipped": 0
+  },
+  "rendererSmoke": {
+    "status": "PASS",
+    "scope": "Chromium renderer with synthetic IPC fixtures; NOT Electron or game validation",
+    "checks": [
+      "Persian RTL",
+      "English LTR",
+      "7 navigation pages",
+      "untrusted metadata uses textContent",
+      "favorites",
+      "server details",
+      "search",
+      "Lite removes artwork and animations",
+      "Premium restores artwork/blur",
+      "theme",
+      "push lifecycle state",
+      "800px layout"
+    ],
+    "pageErrors": [],
+    "rendererMetrics": [
+      {
+        "name": "Documents",
+        "value": 4
+      },
+      {
+        "name": "Nodes",
+        "value": 3356
+      },
+      {
+        "name": "TaskDuration",
+        "value": 1.2e-05
+      },
+      {
+        "name": "JSHeapUsedSize",
+        "value": 4390580
+      }
+    ]
+  },
+  "nativePatchContract": {
+    "status": "PASS",
+    "nativeCompilation": "BLOCKED"
+  },
+  "build": {
+    "status": "BLOCKED",
+    "command": "npm run dist --prefix launcher",
+    "exitCode": 2,
+    "installerProduced": false
+  },
+  "windowsAcceptance": {
+    "status": "BLOCKED",
+    "reason": "No Windows/MSVC/GTA runtime; updated CI definition not uploaded because push unauthorized"
+  },
+  "liveServerConnection": {
+    "status": "BLOCKED",
+    "proven": false
+  },
+  "updateInstallation": {
+    "status": "BLOCKED",
+    "exposedInUI": false,
+    "rollbackImplemented": false
+  },
+  "publication": {
+    "push": false,
+    "release": false,
+    "tagsChanged": false
+  },
+  "dependencyAudit": {
+    "status": "FAIL_RELEASE_GATE",
+    "moderate": 11,
+    "high": 1,
+    "critical": 0,
+    "scope": "npm lockfile packaging dependency tree"
+  }
+}

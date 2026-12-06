@@ -1,0 +1,16 @@
+# local checkouts / build outputs (never commit)
+upstream/
+dist/
+InstallFiles/
+Bin/
+.preview/
+__pycache__/
+*.pyc
+node_modules/
+launcher/dist/
+
+# Local inspection and validation data
+.cache/
+
+# Local handoff artifacts, not repository source
+/artifacts/

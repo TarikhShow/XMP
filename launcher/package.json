@@ -1,0 +1,71 @@
+{
+  "name": "xmp-launcher",
+  "version": "2.1.0-beta.1",
+  "private": true,
+  "description": "XMP desktop launcher",
+  "author": "XMP",
+  "license": "GPL-3.0-only",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "dist": "npm run check:build && electron-builder --win nsis --x64 --publish never",
+    "check:build": "node ../scripts/check-build.cjs"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "community.xmp.launcher",
+    "productName": "XMP",
+    "artifactName": "XMP-Launcher-${version}-Setup.${ext}",
+    "files": [
+      "*.cjs",
+      "services/**/*.cjs",
+      "ui/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../upstream/InstallFiles",
+        "to": "engine"
+      },
+      {
+        "from": "../LICENSE",
+        "to": "LICENSE-engine.txt"
+      },
+      {
+        "from": "../dist/engine-manifest.json",
+        "to": "engine-manifest.json"
+      }
+    ],
+    "directories": {
+      "output": "../dist/launcher"
+    },
+    "win": {
+      "icon": "../branding/assets/xmp.ico",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "license": "../LICENSE",
+      "runAfterFinish": false,
+      "installerSidebar": "../branding/assets/installer-welcome.bmp",
+      "uninstallerSidebar": "../branding/assets/installer-welcome.bmp"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "TarikhShow",
+        "repo": "XMP",
+        "releaseType": "prerelease"
+      }
+    ]
+  }
+}

@@ -1,0 +1,317 @@
+{
+  "schema": 1,
+  "date_utc": "2026-12-05",
+  "branch": "arena/9b9dce2f-xmp",
+  "local_head_before_checkpoint": "6eb46c4a0d54fcf4b0dc783ba560d52d7d51bd8c",
+  "remote_branch_observed": "52a9f708ecd6ff8942cb175d4e2bd5936bb69010",
+  "status_before": " M README.md\n?? .github/workflows/build-desktop.yml\n?? .github/workflows/build-xmp.yml\n?? .github/workflows/installer-test.yml\n?? .gitignore\n?? LICENSE\n?? branding/assets/background.png\n?? branding/assets/background_ai.png\n?? branding/assets/background_logo.png\n?? branding/assets/installer-header.bmp\n?? branding/assets/installer-welcome.bmp\n?? branding/assets/menu/en_US/latest_news.png\n?? branding/assets/menu/en_US/menu_about.png\n?? branding/assets/menu/en_US/menu_browse_servers.png\n?? branding/assets/menu/en_US/menu_disconnect.png\n?? branding/assets/menu/en_US/menu_host_game.png\n?? branding/assets/menu/en_US/menu_map_editor.png\n?? branding/assets/menu/en_US/menu_quick_connect.png\n?? branding/assets/menu/en_US/menu_quit.png\n?? branding/assets/menu/en_US/menu_settings.png\n?? branding/assets/version.png\n?? branding/assets/xmp-logo-1024.png\n?? branding/assets/xmp.ico\n?? branding/generate-assets.py\n?? docs/XMP-V2-BRIEF.md\n?? installer/XMP-README.txt\n?? installer/xmp-installer.nsi\n?? launcher/core.cjs\n?? launcher/main.cjs\n?? launcher/package-lock.json\n?? launcher/package.json\n?? launcher/preload.cjs\n?? launcher/test/core.test.cjs\n?? launcher/ui/app.js\n?? launcher/ui/index.html\n?? launcher/ui/style.css\n?? scripts/apply-branding.py\n?? scripts/desktop-engine.py\n",
+  "scope": "All initially tracked and non-ignored untracked files; excludes .git and subsequently created docs/baseline/phase-0 evidence. No ignored files were reported.",
+  "file_count": 38,
+  "total_bytes": 3015185,
+  "files": [
+    {
+      "path": ".github/workflows/build-desktop.yml",
+      "bytes": 5253,
+      "sha256": "9b6630d814fd7e0661647e1094c26cbd7b3698e406977dd0dbcdea86f28b1c6e",
+      "git_blob": "a7b9f3ff97da83ed3d74425a959c06e7a563adf1",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": ".github/workflows/build-xmp.yml",
+      "bytes": 8963,
+      "sha256": "f1b1d3c2e3c2f6380d13970e23eafcd52e2f825a7250855a71255f98a51fbff1",
+      "git_blob": "6b987f3801e451f3e74e24131e64dc18c82741ab",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": ".github/workflows/installer-test.yml",
+      "bytes": 3898,
+      "sha256": "635ae36daeade032112c1159cb4e9621b5a52cc4798f7f5d276adc5ebaa1b0ce",
+      "git_blob": "bf727bd5b460b93bc27dd7ca175255ccf6f6578e",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 142,
+      "sha256": "a23a57f9d0c2eb62797fd60e9e2acd8ac2e0ea173b2788d8be6bb69f60a40cc7",
+      "git_blob": "8558f42530f1b281d169bd0429ea2db16a5d30d2",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 35821,
+      "sha256": "0b383d5a63da644f628d99c33976ea6487ed89aaa59f0b3257992deac1171e6b",
+      "git_blob": "818433ecc0e094a4db1023c68b33f24344643ad8",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "README.md",
+      "bytes": 7542,
+      "sha256": "9650ef538267c82d7437b856899c36227396d84a6d29bb979ebbf975b36a1398",
+      "git_blob": "5d7794eb168c7906b8a179f0ddf5d82b8b5a52e2",
+      "mode": "100644",
+      "initial_status": "tracked-modified"
+    },
+    {
+      "path": "branding/assets/background.png",
+      "bytes": 742135,
+      "sha256": "5b54525319c3c9043507131592c6aaad5d3857ca230954c458a7a90d75bc29d9",
+      "git_blob": "4ce28552e20643d3e42907eaa7754d5b33ea95f2",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "branding/assets/background_ai.png",
+      "bytes": 1538679,
+      "sha256": "e262216046f3ecf289c2a1b0e486197e03ff4bf4de9121beb895534db4d7c984",
+      "git_blob": "cbabb74f5c54da67a1a3a588a77dd85665251677",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "branding/assets/background_logo.png",
+      "bytes": 44984,
+      "sha256": "ed4338eacfee00e2573baa4b49a25cfeb85af7f85faa6089fda0f785c0ce1978",
+      "git_blob": "9227d6505d142dd342a614c93a929bb5a4bb3e00",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "branding/assets/installer-header.bmp",
+      "bytes": 25818,
+      "sha256": "80c5970b1cb2734f507816de6304e217c8b51cea4dbe11a736722cfe2ea054bc",
+      "git_blob": "9bb19acb57b6bd1378bc600e8039d7429e2c396a",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "branding/assets/installer-welcome.bmp",
+      "bytes": 154542,
+      "sha256": "f31f007a40eb5fb202041f8b79d36579c59099885a0f3ef03225436afffe53c1",
+      "git_blob": "a95a5d8210055f11ebf5023d582ac587702dcb2e",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "branding/assets/menu/en_US/latest_news.png",
+      "bytes": 8813,
+      "sha256": "f7e06c7989458fb8ebee04dac6fce60bdc47a7055581804cb0aaa1a6de48822a",
+      "git_blob": "9ee1cd8e70d2834390fe40d4a2b64d41d45efa63",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "branding/assets/menu/en_US/menu_about.png",
+      "bytes": 4233,
+      "sha256": "a4b5fd45e417cf5011c65be861d7a5692b158725c3295facfd93d9c4be9080fa",
+      "git_blob": "cca9088fdab7d172cfd5cfa9d6214d48c71f3e19",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "branding/assets/menu/en_US/menu_browse_servers.png",
+      "bytes": 12085,
+      "sha256": "2326cb38b80d0f1852755c2becd5d834d0d886c3106919c0f336d8712d425fa8",
+      "git_blob": "5bd511a1beddfda43ec7ef531ba6cb0c15c1bb68",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "branding/assets/menu/en_US/menu_disconnect.png",
+      "bytes": 8304,
+      "sha256": "7d3148f4f27323122b8b8763e90f71a71fd785caa356ca15536ca3c142f93d93",
+      "git_blob": "029646e9a87ddb01a87c7627b0961043fe958900",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "branding/assets/menu/en_US/menu_host_game.png",
+      "bytes": 7220,
+      "sha256": "e99858f7aa699b502ba5b9bdfd288957bb2ac143c2affb0de87260d4453b9bca",
+      "git_blob": "b4995ab477e82e21ee284d9f354e02feaa6e616f",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "branding/assets/menu/en_US/menu_map_editor.png",
+      "bytes": 7583,
+      "sha256": "393523439243a9e4b7b010e351c0ae11eb0b3c7878d0f388f0ac1e661cbe29fc",
+      "git_blob": "3c3364efdce6e6e0c0b2ef2a29aa277aeb20bd65",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "branding/assets/menu/en_US/menu_quick_connect.png",
+      "bytes": 9460,
+      "sha256": "806ee1bd2b88806997e541c302470fcd8c3a4893b231dfc058b4c2ee2be4ac70",
+      "git_blob": "98e5ae3b302e996eb3508bc667511673b0268b05",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "branding/assets/menu/en_US/menu_quit.png",
+      "bytes": 2637,
+      "sha256": "81567154ed9a4d24d8a76efb82de435274556203cb432c0652c3a1450c2ebc45",
+      "git_blob": "1a79e87f6df8c9eee5a56bff8c584a06145ea97f",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "branding/assets/menu/en_US/menu_settings.png",
+      "bytes": 5156,
+      "sha256": "f2ac224a7e7cae55d8ddc5a1994b3a9fe2fc8eab2ff7623d95e4040e8d66ca88",
+      "git_blob": "aa15022963a7e4a3fbe8b95b0233364b83365d0f",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "branding/assets/version.png",
+      "bytes": 2085,
+      "sha256": "8be37544c2edd305ffde09b0566682e290313e7ecf13b6e85586424de565a7ec",
+      "git_blob": "cbba19abdfc9845ea55bba7fe9b88954bd979bc7",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "branding/assets/xmp-logo-1024.png",
+      "bytes": 81831,
+      "sha256": "9a042073f91c6a8e4beeb94e7f4e32280c976237afa011683a24c498e84f0057",
+      "git_blob": "08d4d3c2d5829df96c4cb8a85d8f3458a95fd69e",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "branding/assets/xmp.ico",
+      "bytes": 50316,
+      "sha256": "a695ccec7dabba3513df998e4d47484d69d486547f9b6f3251129379254e19ff",
+      "git_blob": "f00875ad995718c22ab9fd5e7703dd461e3ee6cb",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "branding/generate-assets.py",
+      "bytes": 15314,
+      "sha256": "699822bc53ae6982378d0184d20824bf60bc0e899e4134117418f25a4c697485",
+      "git_blob": "bef3e996f082f0c0bfd6bc76145a67f2cbdd2d32",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "docs/XMP-V2-BRIEF.md",
+      "bytes": 45664,
+      "sha256": "1d25f0f610c6aad25e02459644254521676ae727dcfef03e04b006d6a0778b7f",
+      "git_blob": "9f458b4cc80a4c078186dfe111077a2d88b341b0",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "installer/XMP-README.txt",
+      "bytes": 1171,
+      "sha256": "95a822b4e1156392828eadb9945e92993f16eefc547a7984cd356b6df6a0934d",
+      "git_blob": "59ed87df287a5935102e8402deb62df8f9c6a9e1",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "installer/xmp-installer.nsi",
+      "bytes": 7148,
+      "sha256": "50fd76731822cdfeb98997ed2568af8537f996cad2b1e369caaaeea6527531d3",
+      "git_blob": "5a0f5d5b2938c2819d376fdbd1d4d2e138c7bb9a",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "launcher/core.cjs",
+      "bytes": 2780,
+      "sha256": "5e9f3aa52ef7d0d0cc275a8e3dc32ab81ed827c32cf66c5c05c3ac0e890fd7d6",
+      "git_blob": "1484960289ed97c7423ccc288f6f2246bdf9fc3a",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "launcher/main.cjs",
+      "bytes": 5595,
+      "sha256": "65b0dbd0d07697d5ef50d2c7b2ae4a07ccc66c91a930971de0638135919cde4c",
+      "git_blob": "87dae90dca9ee827b3cf22719c8e2ab6083b9f11",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "launcher/package-lock.json",
+      "bytes": 142885,
+      "sha256": "d018bc08c46402e4a71b8beabdd896f8cccd206be5eb7ff53036e6d0908d6f05",
+      "git_blob": "d6aaf8f45075b4a08b53c784c616d923ab1a582b",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "launcher/package.json",
+      "bytes": 1306,
+      "sha256": "7418c61390b3bbef57ea4b5098e2140e7c747b8a3ad40c8fa08d8b5f1a2a98e6",
+      "git_blob": "e86093d25bb19b5058f7e38dc79c73076baf49b9",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "launcher/preload.cjs",
+      "bytes": 271,
+      "sha256": "8660bc8a7f3b223f2a075a9cb4b62b95b2b86ecdf352e3f8ba9cc0c5aa5cef6f",
+      "git_blob": "a5fed937fcad8a78bf90a10077689ba9f6270c97",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "launcher/test/core.test.cjs",
+      "bytes": 1532,
+      "sha256": "431b273e47f79ac1dda53b7581edda42f9c9cb606726d4a0cd77e8f566a38cea",
+      "git_blob": "43ec49ba9561e6fcfb2bdb50e67331b1902d9c13",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "launcher/ui/app.js",
+      "bytes": 4550,
+      "sha256": "8ef87d00f628483e051fa9087d4e50bb6579902c98ef2d9fe76a386ae1e7fe3f",
+      "git_blob": "9022d190b9cdedadccd279c993db5411f41cdabf",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "launcher/ui/index.html",
+      "bytes": 3721,
+      "sha256": "d9db83e09331695626d9e7a464a6bca54c50237d6adac48429397c628638222b",
+      "git_blob": "4020ef66973ee7014f808980341907442d81975b",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "launcher/ui/style.css",
+      "bytes": 4296,
+      "sha256": "03f730741f6a4364d35415bc264645415ce429442de26fdb882a8519a5a27573",
+      "git_blob": "afd5a92d20fce2f03161f7e641b9cf332ab9fc85",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "scripts/apply-branding.py",
+      "bytes": 9619,
+      "sha256": "2abc82797b7fd4f1c001ef8fa94cba78700270cc276271c306799577c7fdf25d",
+      "git_blob": "644c9335f0d81156255e58e912004ef428cc60cd",
+      "mode": "100644",
+      "initial_status": "untracked"
+    },
+    {
+      "path": "scripts/desktop-engine.py",
+      "bytes": 1833,
+      "sha256": "aa6ba81a29681366bb4cc6fe4fc2be89c8beb1c66f711002e7dd09ff1bb66a83",
+      "git_blob": "cbe66f8c9bea6d4764155a799620537b52298d54",
+      "mode": "100644",
+      "initial_status": "untracked"
+    }
+  ]
+}

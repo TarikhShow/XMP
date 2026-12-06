@@ -1,0 +1,13 @@
+Bridge hooks applied: Client/core/CCore.cpp
+Bridge hooks applied: Client/core/CConnectManager.cpp
+Bridge hooks applied: Client/mods/deathmatch/logic/CClientGame.cpp
+{
+  "status": "PASS",
+  "scope": "Pinned upstream source patch contracts, NOT native compilation/runtime",
+  "checks": [
+    "all hooks apply",
+    "repeat rejected",
+    "source drift rejected before source mutation"
+  ],
+  "upstreamSha": "1872235d9331ad74ba7f57de49e8346a55580be6"
+}

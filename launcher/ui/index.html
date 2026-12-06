@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>XMP — Your next session</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="wordmark"><img class="monogram" src="assets/xmp-mark.png" alt=""><div>XMP<small>PLAY. CONNECT. BELONG.</small></div></div>
+  <div class="nav-label" data-i18n="workspace"></div>
+  <nav aria-label="XMP">
+    <button data-route="dashboard" class="active"><span class="nav-icon">◈</span><span data-i18n="dashboard"></span></button>
+    <button data-route="servers"><span class="nav-icon">▤</span><span data-i18n="servers"></span></button>
+    <button data-route="game"><span class="nav-icon">⌘</span><span data-i18n="game"></span></button>
+    <button data-route="performance"><span class="nav-icon">◴</span><span data-i18n="performance"></span></button>
+    <button data-route="updates"><span class="nav-icon">↓</span><span data-i18n="updates"></span></button>
+    <button data-route="diagnostics"><span class="nav-icon">⌁</span><span data-i18n="diagnostics"></span></button>
+    <button data-route="settings"><span class="nav-icon">⚙</span><span data-i18n="settings"></span></button>
+  </nav>
+  <div class="sidebar-bottom"><div class="edition">BETA DEVELOPMENT BUILD</div><p data-i18n="localFirst"></p><button id="licenses" class="text-button" data-i18n="licenses"></button><small id="version"></small></div>
+</aside>
+<main>
+  <header><div><div class="eyebrow">XMP / COMMUNITY PLATFORM</div><h1 id="page-title"></h1></div><div class="header-actions"><button id="language" class="quiet" aria-label="Change language">EN</button><span class="badge" id="phase"></span></div></header>
+  <section data-page="dashboard">
+    <div class="hero"><img id="scene" alt="" decoding="async"><div class="hero-shade"></div><div class="hero-content"><div class="eyebrow champagne" data-i18n="heroEyebrow"></div><h2 data-i18n="heroTitle"></h2><p data-i18n="heroBody"></p><div class="actions"><button id="launch" class="primary" data-i18n="launch"></button><button id="quick" class="glass" data-i18n="quick"></button></div></div><div class="hero-caption"><span>LOS SANTOS</span><span>01 / OPEN WORLD</span></div></div>
+    <div class="summary-grid"><article class="stat"><small data-i18n="clientState"></small><strong id="summary-phase"></strong><span id="client-code" class="muted"></span></article><article class="stat"><small data-i18n="favorites"></small><strong id="favorite-count">0</strong><span class="muted" data-i18n="onDevice"></span></article><article class="stat"><small data-i18n="sessions"></small><strong id="session-count">0</strong><span class="muted" data-i18n="confirmedOnly"></span></article></div>
+    <div class="two-column"><article class="card"><div class="section-heading"><h2 data-i18n="recent"></h2><span class="eyebrow">YOUR ACTIVITY</span></div><div id="history-list"></div></article><article class="card"><div class="section-heading"><h2 data-i18n="favorites"></h2><span class="eyebrow">SAVED PLACES</span></div><div id="favorite-list"></div></article></div>
+    <article class="notice"><span aria-hidden="true">i</span><p data-i18n="previewNotice"></p></article>
+  </section>
+  <section data-page="servers" hidden>
+    <div class="section-heading"><div><h2 data-i18n="directoryTitle"></h2><p class="muted" data-i18n="publicDirectory"></p></div><div class="actions"><button id="refresh" data-i18n="refresh"></button><button id="cancel-refresh" class="quiet" data-i18n="cancel"></button></div></div>
+    <div class="toolbar"><input id="search" data-placeholder="search" aria-label="Search servers"><select id="filter" aria-label="Filter"><option value="all" data-i18n="all"></option><option value="favorites" data-i18n="favorites"></option><option value="occupied" data-i18n="occupied"></option><option value="available" data-i18n="hasSpace"></option></select><span id="server-count" class="muted"></span></div>
+    <p id="freshness" class="fine"></p><div class="table-head"><span data-i18n="server"></span><span data-i18n="players"></span><span data-i18n="actions"></span></div><div id="server-list" class="server-list"></div><button id="more" class="quiet" data-i18n="more" hidden></button>
+    <article class="card direct-card"><div><h2 data-i18n="direct"></h2><p class="muted" data-i18n="directHint"></p></div><form id="direct"><input id="address" dir="ltr" placeholder="server.example:22003" maxlength="260" aria-label="Server address" required><button class="primary" data-i18n="connect"></button></form></article>
+  </section>
+  <section data-page="game" hidden>
+    <article class="card"><div class="eyebrow">XMP CLIENT / GAME INTEGRATION</div><h2 data-i18n="installation"></h2><p id="validation-summary" class="muted"></p><div class="actions"><button id="validate" data-i18n="validate"></button><button id="choose-gta" data-i18n="chooseGta"></button><button id="repair" class="quiet" data-i18n="repair"></button></div><p class="fine" data-i18n="gtaHint"></p><p class="fine" data-i18n="repairHint"></p><pre id="validation-results"></pre></article>
+    <article class="card"><h2 data-i18n="lifecycle"></h2><div id="lifecycle" class="lifecycle"></div><p class="fine" data-i18n="lifecycleHint"></p><button id="recover-session" class="quiet" data-i18n="recoverSession" hidden></button></article>
+  </section>
+  <section data-page="performance" hidden>
+    <div class="section-heading"><div><h2 data-i18n="performanceTitle"></h2><p class="muted" data-i18n="performanceHint"></p></div></div><div class="profiles"><button data-profile="lite"><small>01</small><strong>Lite</strong><span data-i18n="liteHint"></span></button><button data-profile="balanced"><small>02</small><strong>Balanced</strong><span data-i18n="balancedHint"></span></button><button data-profile="premium"><small>03</small><strong>Premium</strong><span data-i18n="premiumHint"></span></button></div>
+    <article class="card settings-grid" id="performance-controls"></article><p class="notice" id="restart-hint" data-i18n="restart" hidden></p>
+  </section>
+  <section data-page="updates" hidden><article class="card"><div class="eyebrow">GITHUB / RELEASE CHANNEL</div><h2 data-i18n="updatesTitle"></h2><p class="muted" data-i18n="updateHint"></p><div class="field"><label for="channel" data-i18n="channel"></label><select id="channel"><option value="beta">Beta</option><option value="stable">Stable</option></select></div><p id="update-state" role="status"></p><progress id="download-progress" max="100" hidden></progress><p id="download-speed" class="fine"></p><div class="actions"><button id="check" data-i18n="checkUpdates"></button><button id="download" data-i18n="download" hidden></button></div><p class="notice" data-i18n="installBlocked"></p></article></section>
+  <section data-page="diagnostics" hidden><div class="two-column"><article class="card"><div class="eyebrow">LOCAL / PRIVATE BY DEFAULT</div><h2 data-i18n="diagnostics"></h2><p class="muted" data-i18n="diagnosticHint"></p><div class="actions"><button id="diagnose" data-i18n="runDiagnostics"></button><button id="export" data-i18n="export"></button></div><pre id="diagnostic-results"></pre></article><article class="card"><h2 data-i18n="resources"></h2><div id="metrics" class="metrics"></div><p class="fine" data-i18n="metricsHint"></p></article></div><article class="card"><h2 data-i18n="notifications"></h2><div id="notices"></div></article></section>
+  <section data-page="settings" hidden><article class="card settings-grid"><div class="field"><label for="setting-language" data-i18n="language"></label><select id="setting-language"><option value="fa">فارسی</option><option value="en">English</option></select></div><div class="field"><label for="theme" data-i18n="theme"></label><select id="theme"><option value="dark" data-i18n="dark"></option><option value="light" data-i18n="light"></option></select></div><div class="field"><label for="accent" data-i18n="accent"></label><select id="accent"><option value="gold" data-i18n="gold"></option><option value="silver" data-i18n="silver"></option></select></div><div class="field"><span data-i18n="restore"></span><button id="reset" class="quiet" data-i18n="reset"></button></div></article><article class="card"><h2 data-i18n="about"></h2><p data-i18n="aboutBody"></p><p class="fine" data-i18n="privacy"></p></article></section>
+  <footer><span>XMP <span id="footer-version"></span></span><span data-i18n="footer"></span></footer>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="details"><div class="section-heading"><h2 data-i18n="details"></h2><button id="close-details" class="quiet" data-i18n="close"></button></div><dl id="details-content"></dl><button id="details-connect" class="primary" data-i18n="connect"></button></dialog>
+<script src="i18n.js"></script><script src="app.js"></script>
+</body></html>

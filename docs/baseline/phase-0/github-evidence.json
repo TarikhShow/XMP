@@ -1,0 +1,212 @@
+{
+  "release": {
+    "tag_name": "v2.0.0",
+    "target_commitish": "52a9f708ecd6ff8942cb175d4e2bd5936bb69010",
+    "published_at": "2026-12-05T21:29:43Z",
+    "prerelease": false,
+    "draft": false,
+    "html_url": "https://github.com/TarikhShow/XMP/releases/tag/v2.0.0"
+  },
+  "assets": [
+    {
+      "name": "latest.yml",
+      "size": 353,
+      "digest": "sha256:1d0dd275ff2ac983171e83cad0486459c4aec63e21e418efdb04550c7f04961c",
+      "browser_download_url": "https://github.com/TarikhShow/XMP/releases/download/v2.0.0/latest.yml"
+    },
+    {
+      "name": "XMP-Launcher-2.0.0-Setup.exe",
+      "size": 300645300,
+      "digest": "sha256:7e8f6a39ca5fa7e1130cb8516259ea81917d584ba3a5ad0b1d578f3b151d0a31",
+      "browser_download_url": "https://github.com/TarikhShow/XMP/releases/download/v2.0.0/XMP-Launcher-2.0.0-Setup.exe"
+    },
+    {
+      "name": "XMP-Launcher-2.0.0-Setup.exe.blockmap",
+      "size": 308531,
+      "digest": "sha256:56d5cf43c22eddcc7bc9cbba405025bff77ec55f8d524e6a1fe91fc1ac077a3a",
+      "browser_download_url": "https://github.com/TarikhShow/XMP/releases/download/v2.0.0/XMP-Launcher-2.0.0-Setup.exe.blockmap"
+    }
+  ],
+  "digest_note": "Digests are GitHub API metadata, not locally verified downloaded bytes.",
+  "historical_ci": {
+    "conclusion": "success",
+    "headSha": "52a9f708ecd6ff8942cb175d4e2bd5936bb69010",
+    "jobs": [
+      {
+        "completedAt": "2026-12-05T21:29:53Z",
+        "conclusion": "success",
+        "databaseId": 145830789168,
+        "name": "XMP Desktop + bundled engine",
+        "startedAt": "2026-12-05T21:15:27Z",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Checkout XMP (this repo)",
+            "number": 2,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Checkout upstream mtasa-blue (pinned)",
+            "number": 3,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Set up Python + Pillow",
+            "number": 4,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run pip install pillow",
+            "number": 5,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Apply XMP branding (UI only)",
+            "number": 6,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Route bundled-engine updates to XMP Desktop",
+            "number": 7,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Cache DirectX SDK files",
+            "number": 8,
+            "status": "completed"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Download DirectX SDK",
+            "number": 9,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Install CEF",
+            "number": 10,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Install data files",
+            "number": 11,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Build (Release, win32)",
+            "number": 12,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Compose installer files",
+            "number": 13,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Verify XMP branding landed in InstallFiles",
+            "number": 14,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-node@v4",
+            "number": 15,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Install desktop dependencies",
+            "number": 16,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Test desktop services",
+            "number": 17,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Package independent desktop launcher",
+            "number": 18,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@v4",
+            "number": 19,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Publish desktop release and update feed",
+            "number": 20,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@v4",
+            "number": 36,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Cache DirectX SDK files",
+            "number": 37,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Set up Python + Pillow",
+            "number": 38,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Checkout upstream mtasa-blue (pinned)",
+            "number": 39,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Checkout XMP (this repo)",
+            "number": 40,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 41,
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/TarikhShow/XMP/actions/runs/47570122069/job/145830789168"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/TarikhShow/XMP/actions/runs/47570122069"
+  },
+  "initial_head_to_remote": {
+    "status": "ahead",
+    "ahead_by": 10,
+    "behind_by": 0,
+    "total_commits": 10
+  }
+}
