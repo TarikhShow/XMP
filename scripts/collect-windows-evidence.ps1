@@ -2,7 +2,7 @@
 param([Parameter(Mandatory=$true)][ValidatePattern('^[0-9]+$')][string]$RunId)
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$false
-$raw=& gh run view $RunId --repo $env:GITHUB_REPOSITORY --json headSha,headBranch,status,conclusion,url
+$raw=& gh run view $RunId --repo $env:GITHUB_REPOSITORY --json 'headSha,headBranch,status,conclusion,url'
 if($LASTEXITCODE -ne 0){throw 'Cannot read source run'}
 $run=$raw | ConvertFrom-Json
 if($run.headBranch -ne 'arena/9b9dce2f-xmp' -or $run.status -ne 'completed' -or $run.conclusion -ne 'success'){throw 'Refusing non-successful or other-branch evidence source'}
@@ -42,5 +42,5 @@ $count=[int][Math]::Ceiling($json.Length/3500.0)
 for($i=0;$i -lt $count;$i++){
     $part=$json.Substring($i*3500,[Math]::Min(3500,$json.Length-$i*3500))
     $safe=$part.Replace('%','%25').Replace("`r",'%0D').Replace("`n",'%0A')
-    Write-Host "::notice title=artifact-evidence-$($i+1)-of-$count::$safe"
+    Write-Host "::notice title=artifact-evidence-$($i+1)-of-${count}::$safe"
 }
