@@ -1,13 +1,14 @@
 'use strict';
 // Artifact bookkeeping only. Never turns a failed job into a successful build.
-const fs=require('node:fs/promises'),path=require('node:path'),{createHash}=require('node:crypto');
+const fs=require('node:fs/promises'),path=require('node:path');
+const {hash}=require('../launcher/services/install.cjs');
 async function report(root,env=process.env){
  const pkg=JSON.parse(await fs.readFile(path.join(root,'launcher/package.json'),'utf8'));
  if(!/^\d+\.\d+\.\d+-beta\.\d+$/.test(pkg.version))throw Error('BETA_VERSION_REQUIRED');
  const out=path.join(root,'dist');await fs.mkdir(out,{recursive:true});
  const installer=`XMP-Launcher-${pkg.version}-Setup.exe`;
  const expected=[`launcher/${installer}`,`launcher/${installer}.blockmap`,'launcher/beta.yml','engine-manifest.json','windows-bridge-smoke.json','windows-installer-smoke.json'];
- const files=[],missing=[];for(const name of expected){try{const bytes=await fs.readFile(path.join(out,name));if(!bytes.length)throw Error('EMPTY');files.push({path:name,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});}catch{missing.push(name);}}
+ const files=[],missing=[];for(const name of expected){try{const file=path.join(out,name),st=await fs.stat(file);if(!st.isFile()||!st.size)throw Error('EMPTY_OR_NOT_FILE');files.push({path:name,bytes:st.size,sha256:await hash(file)});}catch{missing.push(name);}}
  const stages=Object.fromEntries(['ENGINE','SHELL','BRIDGE','INSTALLER'].map(name=>[name.toLowerCase(),env[`XMP_${name}_OUTCOME`]||'not_run']));
  const smoke={};for(const name of ['bridge','installer']){try{smoke[name]=JSON.parse(await fs.readFile(path.join(out,`windows-${name}-smoke.json`),'utf8')).status==='PASS';}catch{smoke[name]=false;}}
  const passed=env.XMP_JOB_STATUS==='success'&&Object.values(stages).every(v=>v==='success')&&Object.values(smoke).every(Boolean)&&!missing.length;

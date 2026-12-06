@@ -1,3 +1,5 @@
+> **Current pre-push review:** [PUSH-AUTHORIZATION](PUSH-AUTHORIZATION.md). Local merge `d427637` now preserves origin `52a9f70` as ancestry without changing the reviewed Beta tree; missing historical f6b038b/baseline objects remain unverified. All workflows are manual-only. No push/dispatch performed. Earlier mission results below are preserved as historical evidence.
+
 # Windows blocker closure — current mission
 
 Date: 2026-12-05. **PARTIALLY READY**. No executable RC or installer has been produced in this environment.

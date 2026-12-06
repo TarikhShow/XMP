@@ -1,0 +1,15 @@
+.github/workflows/build-desktop.yml
+.github/workflows/build-xmp.yml
+.github/workflows/installer-test.yml
+.gitignore
+README.md
+docs/XMP-V2-BRIEF.md
+launcher/core.cjs
+launcher/main.cjs
+launcher/package-lock.json
+launcher/package.json
+launcher/preload.cjs
+launcher/test/core.test.cjs
+launcher/ui/app.js
+launcher/ui/index.html
+launcher/ui/style.css
