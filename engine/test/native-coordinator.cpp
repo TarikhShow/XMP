@@ -1,3 +1,6 @@
+#ifdef NDEBUG
+#error Native validation tests require enabled assertions; compile with /UNDEBUG or -UNDEBUG
+#endif
 // SIMULATED event traces. No game/network/process is running here. GPL-3.0-only.
 #include "../native/Protocol.h"
 #include "../native/SafeText.h"
@@ -41,5 +44,8 @@ int main(){
  test(SafeText("\xc0\x80")=="??");test(SafeText("\xed\xa0\x80")=="???");test(SafeText("\xd8\xa8")=="\xd8\xa8");
  auto bounded=ready();for(unsigned i=0;i<20;++i){bounded.observe(Event::ConnectRequested);bounded.observe(Event::Accepted);bounded.observe(Event::GameplayVerified);bounded.observe(Event::DisconnectRequested);bounded.observe(Event::Disconnected);}
  test(bounded.observationCount()==16);std::uint64_t last=0;for(const auto& e:bounded.observations()){test(e.revision>last);last=e.revision;}test(last==bounded.revision());
+ Receipt receipt{};receipt.id=42;test(ValidReceipt(receipt,42));test(!ValidReceipt(receipt,43));
+ receipt.reserved=1;test(!ValidReceipt(receipt,42));receipt.reserved=0;receipt.version=99;test(!ValidReceipt(receipt,42));
+ receipt.version=Version;receipt.magic=0;test(!ValidReceipt(receipt,42));
  std::cout<<"SIMULATED: "<<checks<<" coordinator/protocol assertions succeeded; no GTA or Windows IPC execution\n";
 }

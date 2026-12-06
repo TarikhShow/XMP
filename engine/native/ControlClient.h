@@ -30,7 +30,7 @@ inline Result Exchange(DWORD expectedPid,Request request,Response& response,DWOR
     }
     HANDLE pipe=CreateFileW(name.c_str(),GENERIC_READ|GENERIC_WRITE,0,nullptr,OPEN_EXISTING,FILE_FLAG_OVERLAPPED,nullptr);
     if(pipe==INVALID_HANDLE_VALUE)return Result::PeerLost;
-    ULONG pid=0;Result result=Result::PeerLost;
+    ULONG pid=0;Result result=Result::PeerLost;bool responseValidated=false;
     if(!GetNamedPipeServerProcessId(pipe,&pid)||pid!=expectedPid)result=Result::Unauthorized;
     else {
         DWORD mode=PIPE_READMODE_MESSAGE;
@@ -38,10 +38,17 @@ inline Result Exchange(DWORD expectedPid,Request request,Response& response,DWOR
         if(SetNamedPipeHandleState(pipe,&mode,nullptr,nullptr)&&ClientTransfer(pipe,&request,sizeof(request),true,timeout,timedOut)&&ClientTransfer(pipe,&response,sizeof(response),false,timeout,timedOut)) {
             if(response.magic!=Magic||response.version!=Version||response.id!=request.id||response.bytes>=sizeof(response.payload)||response.payload[response.bytes]!=0||static_cast<unsigned>(response.state)>10||response.result>Result::PeerLost||response.eventCount>16)result=Result::Invalid;
             else {
-                result=response.result;std::uint64_t previous=0;
-                for(unsigned i=0;i<response.eventCount;++i){const auto& e=response.events[i];if(e.revision<=previous||e.revision>response.revision||static_cast<unsigned>(e.state)>10||static_cast<unsigned>(e.event)>16){result=Result::Invalid;break;}previous=e.revision;}
+                result=response.result;responseValidated=true;std::uint64_t previous=0;
+                for(unsigned i=0;i<response.eventCount;++i){const auto& e=response.events[i];if(e.revision<=previous||e.revision>response.revision||static_cast<unsigned>(e.state)>10||static_cast<unsigned>(e.event)>16){result=Result::Invalid;responseValidated=false;break;}previous=e.revision;}
             }
         } else result=timedOut?Result::Timeout:Result::PeerLost;
+    }
+    // A receipt acknowledges response consumption, NOT successful gameplay.
+    // If this write fails, a validated response remains valid; action delivery
+    // and response receipt are distinct, and the server will time out safely.
+    if(responseValidated) {
+        Receipt receipt{};receipt.id=request.id;bool ignoredTimeout=false;
+        ClientTransfer(pipe,&receipt,sizeof(receipt),true,timeout,ignoredTimeout);
     }
     CloseHandle(pipe);SecureZeroMemory(request.token.data(),request.token.size());return result;
 }

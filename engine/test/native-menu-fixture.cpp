@@ -1,3 +1,6 @@
+#ifdef NDEBUG
+#error Native validation tests require enabled assertions; compile with /UNDEBUG or -UNDEBUG
+#endif
 // SIMULATED CEGUI/engine callbacks. No real rendering or Windows events.
 #include <cassert>
 #include <iostream>

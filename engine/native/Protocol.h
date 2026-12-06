@@ -21,6 +21,12 @@ struct Request {
     std::uint16_t port = 0, bytes = 0;
     char payload[256]{};
 };
+// Receipt only; cannot carry an engine operation or a filesystem path.
+struct Receipt {
+    std::uint32_t magic = Magic;
+    std::uint16_t version = Version, reserved = 0;
+    std::uint64_t id = 0;
+};
 struct WireEvent { std::uint64_t revision = 0; Event event = Event::Start; State state = State::Idle; };
 struct Response {
     std::uint32_t magic = Magic;
@@ -34,7 +40,10 @@ struct Response {
     char payload[1024]{};
 };
 #pragma pack(pop)
-static_assert(sizeof(Request) == 308 && sizeof(Response) == 1246, "wire ABI drift");
+static_assert(sizeof(Request) == 308 && sizeof(Response) == 1246 && sizeof(Receipt) == 16, "wire ABI drift");
+inline bool ValidReceipt(const Receipt& receipt, std::uint64_t id) {
+    return receipt.magic==Magic && receipt.version==Version && receipt.reserved==0 && receipt.id==id;
+}
 inline bool Hex(const char* text, std::size_t n, unsigned char* out) {
     if(!text||std::strlen(text)!=n*2)return false;
     for (std::size_t i=0;i<n;++i) {

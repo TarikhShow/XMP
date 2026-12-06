@@ -10,11 +10,13 @@
 #pragma comment(lib,"advapi32.lib")
 #endif
 #include <thread>
+#include <atomic>
 #include <mutex>
 #include <string>
 #include "Protocol.h"
 namespace XmpNative {
 class PipeServer {
+    std::atomic<std::uint64_t> receiptId_{0};
     HANDLE stop_=nullptr, reply_=nullptr;
     std::thread worker_;
     std::mutex mutex_;
@@ -53,6 +55,7 @@ class PipeServer {
                 Request req{};Response resp{};
                 if(transfer(pipe,&req,sizeof(req),false)) {
                     resp.id=req.id;resp.result=validator.check(req,sizeof(req));
+                    const bool validRequest=resp.result==Result::Ok;
                     SecureZeroMemory(req.token.data(),req.token.size());
                     if(resp.result==Result::Ok) {
                         ResetEvent(reply_);
@@ -60,7 +63,13 @@ class PipeServer {
                         HANDLE handles[]={stop_,reply_};DWORD wait=WaitForMultipleObjects(2,handles,FALSE,2000);
                         {std::lock_guard<std::mutex> lock(mutex_);if(wait==WAIT_OBJECT_0+1&&slot_==Slot::Answered)resp=response_;else resp.result=Result::Timeout;slot_=Slot::Empty;}
                     }
-                    if(WaitForSingleObject(stop_,0)==WAIT_TIMEOUT)transfer(pipe,&resp,sizeof(resp),true);
+                    if(WaitForSingleObject(stop_,0)==WAIT_TIMEOUT && transfer(pipe,&resp,sizeof(resp),true)) {
+                        // Write completion means buffered, not consumed. DisconnectNamedPipe
+                        // discards unread data. Wait for a bounded receipt, never FlushFileBuffers.
+                        Receipt receipt{};
+                        if(transfer(pipe,&receipt,sizeof(receipt),false) && validRequest && ValidReceipt(receipt,resp.id))
+                            receiptId_.store(resp.id,std::memory_order_release);
+                    }
                 }
             }
             // No FlushFileBuffers: a peer must never hold the game hostage.
@@ -108,6 +117,7 @@ public:
             // Deliver on next frame; never wait on worker or peer from game thread.
         }
     }
+    bool received(std::uint64_t id) const {return id && receiptId_.load(std::memory_order_acquire)==id;}
     void stop() {
         if(stop_)SetEvent(stop_);if(worker_.joinable())worker_.join();
         if(stop_)CloseHandle(stop_);if(reply_)CloseHandle(reply_);stop_=reply_=nullptr;

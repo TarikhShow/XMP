@@ -1,3 +1,6 @@
+#ifdef NDEBUG
+#error Native validation tests require enabled assertions; compile with /UNDEBUG or -UNDEBUG
+#endif
 // Windows IPC integration with a SIMULATED engine handler. NOT game evidence.
 // GPL-3.0-only.
 #include "../native/PipeServer.h"
@@ -6,8 +9,14 @@
 #include <cassert>
 #include <future>
 #include <iostream>
+#include <cstdlib>
 using namespace XmpNative;
-int main(){
+int main(int argc,char** argv){
+ if(argc==3 && std::strcmp(argv[1],"--wrong-token-client")==0){
+  char* end=nullptr;unsigned long pid=std::strtoul(argv[2],&end,10);assert(end&&!*end&&pid);
+  Request request{};request.id=2;Response response{};
+  return Exchange(static_cast<DWORD>(pid),request,response)==Result::Unauthorized?0:1;
+ }
  unsigned char random[48]{};assert(BCryptGenRandom(nullptr,random,sizeof(random),BCRYPT_USE_SYSTEM_PREFERRED_RNG)==0);
  char session[33]{},secret[65]{};const char digits[]="0123456789abcdef";
  for(unsigned i=0;i<16;++i){session[2*i]=digits[random[i]>>4];session[2*i+1]=digits[random[i]&15];}
@@ -24,6 +33,16 @@ int main(){
  // Give worker one chance to create its endpoint; only a test waits/retries.
  std::wstring endpoint=L"\\\\.\\pipe\\xmp-control-";for(char c:std::string(session))endpoint+=static_cast<wchar_t>(c);
  auto limit=ClockMs()+2000;while(!WaitNamedPipeW(endpoint.c_str(),20)&&ClockMs()<limit)Sleep(1);
+ // Regression: an immediate rejection must survive a deliberately late reader.
+ // Former server disconnected immediately after a buffered write, discarding it.
+ {
+  HANDLE pipe=CreateFileW(endpoint.c_str(),GENERIC_READ|GENERIC_WRITE,0,nullptr,OPEN_EXISTING,FILE_FLAG_OVERLAPPED,nullptr);assert(pipe!=INVALID_HANDLE_VALUE);
+  DWORD mode=PIPE_READMODE_MESSAGE;assert(SetNamedPipeHandleState(pipe,&mode,nullptr,nullptr));
+  Request bad{};bad.id=1;bad.version=99;Response response{};bool expired=false;
+  assert(ClientTransfer(pipe,&bad,sizeof(bad),true,2000,expired));Sleep(100);
+  assert(ClientTransfer(pipe,&response,sizeof(response),false,2000,expired));assert(response.result==Result::VersionMismatch);
+  Receipt receipt{};receipt.id=bad.id;assert(ClientTransfer(pipe,&receipt,sizeof(receipt),true,2000,expired));CloseHandle(pipe);
+ }
  Request r{};r.id=1;assert(exchange(r)==Result::Ok);assert(handled==1);
  assert(exchange(r)==Result::Replay);assert(handled==1);
  r.id=2;r.version=99;assert(exchange(r)==Result::VersionMismatch);assert(handled==1);
@@ -43,8 +62,17 @@ int main(){
  // Caller process identity must match the actual native server PID.
  Response response{};assert(Exchange(GetCurrentProcessId()+1,r,response)==Result::Unauthorized);
  // Valid-length but incorrect secret must not dispatch.
- char wrong[65];std::memset(wrong,'0',64);wrong[64]=0;SetEnvironmentVariableA("XMP_CONTROL_TOKEN",wrong);
- assert(exchange(r)==Result::Unauthorized);assert(handled==1);SetEnvironmentVariableA("XMP_CONTROL_TOKEN",secret);
+ char wrong[65];std::memcpy(wrong,secret,sizeof(wrong));wrong[0]=secret[0]=='0'?'1':'0';SetEnvironmentVariableA("XMP_CONTROL_TOKEN",wrong);
+ assert(exchange(r)==Result::Unauthorized);assert(handled==1);
+ // Separate same-user OS process, deliberately not given the right capability.
+ // This is token enforcement across processes, NOT a different-user DACL test.
+ wchar_t executable[32768]{};assert(GetModuleFileNameW(nullptr,executable,32768));
+ std::wstring childCommand=L"\""+std::wstring(executable)+L"\" --wrong-token-client "+std::to_wstring(GetCurrentProcessId());
+ STARTUPINFOW startup{};startup.cb=sizeof(startup);PROCESS_INFORMATION child{};
+ assert(CreateProcessW(executable,childCommand.data(),nullptr,nullptr,FALSE,0,nullptr,nullptr,&startup,&child));
+ assert(WaitForSingleObject(child.hProcess,6000)==WAIT_OBJECT_0);DWORD code=1;assert(GetExitCodeProcess(child.hProcess,&code));assert(code==0);
+ CloseHandle(child.hThread);CloseHandle(child.hProcess);assert(handled==1);
+ SetEnvironmentVariableA("XMP_CONTROL_TOKEN",secret);
  // No engine pulse -> timeout, and expired mailbox work must not execute later.
  assert(Exchange(GetCurrentProcessId(),r,response,4000)==Result::Timeout);server.pulse(handler);assert(handled==1);
  r.id=3;assert(exchange(r)==Result::Ok);assert(handled==2);

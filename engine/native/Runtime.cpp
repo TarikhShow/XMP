@@ -12,6 +12,7 @@ static std::atomic<bool> crashObserved{false};
 static PipeServer control;
 static bool started=false, shutdownPending=false;
 static unsigned long long shutdownAt=0;
+static std::uint64_t shutdownId=0;
 const Coordinator& Lifecycle(){return coordinator;}
 void Observe(Event event){if(event==Event::Crash){coordinator.observe(event);return;}if(coordinator.observe(event)==Outcome::Applied){if(event==Event::Disconnected||event==Event::ShutdownRequested)CloseMenu();else RefreshMenu();}}
 static Response Dispatch(const Request& request) {
@@ -40,7 +41,7 @@ static Response Dispatch(const Request& request) {
     case Op::OpenMenu: response.result=OpenMenu()?Result::Ok:Result::Unavailable;break;
     case Op::Shutdown:
         if(coordinator.observe(Event::ShutdownRequested)!=Outcome::Applied){response.result=Result::InvalidState;break;}
-        shutdownPending=true;shutdownAt=ClockMs();response.result=Result::Queued;break;
+        shutdownPending=true;shutdownAt=ClockMs();shutdownId=request.id;response.result=Result::Queued;break;
     default:response.result=Result::Invalid;break;
     }
     response.state=coordinator.state();response.revision=coordinator.revision();
@@ -52,8 +53,9 @@ void Pulse() {
     if(crashObserved.exchange(false,std::memory_order_relaxed))Observe(Event::Crash);
     if(!started){started=true;control.start();}
     control.pulse(Dispatch);
-    // Delay only shutdown action to allow acknowledgment; never a success-state timer.
-    if(shutdownPending&&ClockMs()-shutdownAt>=100){shutdownPending=false;CCore::GetSingleton().Quit();}
+    // Prefer an observed response receipt. A lost receipt has a bounded fallback;
+    // this schedules a requested action, never asserts Stopped or gameplay success.
+    if(shutdownPending&&(control.received(shutdownId)||ClockMs()-shutdownAt>=2500)){shutdownPending=false;CCore::GetSingleton().Quit();}
 }
 void Stop(){control.stop();Observe(Event::ShutdownRequested);DestroyMenu();}
 }

@@ -1,3 +1,4 @@
+param([string]$UpstreamRoot = "upstream")
 $ErrorActionPreference = 'Stop'
 # Deliberately report only tool locations/versions, never environment dumps.
 if (-not [Environment]::Is64BitOperatingSystem) { throw 'Windows x64 required' }
@@ -11,12 +12,16 @@ $toolsets = @(Get-ChildItem (Join-Path $vs 'VC\Tools\MSVC') -Directory | Where-O
 if (-not $toolsets.Count) { throw 'Pinned upstream requires VS2026 v145 tools (14.5x)' }
 $sdk = @(Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\Include" -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'um\Windows.h') })
 if (-not $sdk.Count) { throw 'Windows SDK headers missing' }
-foreach ($p in @($msbuild,$vcvars,'upstream\utils\premake5.exe')) { if (-not (Test-Path $p)) { throw "Missing tool: $p" } }
+foreach ($p in @($msbuild,$vcvars,(Join-Path $UpstreamRoot 'utils/premake5.exe'))) { if (-not (Test-Path $p)) { throw "Missing tool: $p" } }
 Write-Host "Visual Studio: $vs"
 & $msbuild -version -nologo
 if ($LASTEXITCODE -ne 0) { throw 'MSBuild version probe failed' }
 Write-Host "MSVC: $($toolsets.Name -join ', '); SDK: $($sdk.Name -join ', ')"
 Write-Host "::notice::MSVC=$($toolsets.Name -join ',') WindowsSDK=$($sdk.Name -join ',')"
 Write-Host 'Architecture: Electron/Installer x64; pinned GTA client x86 (core excludes non-x86)'
-"XMP_MSBUILD=$msbuild" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
-"XMP_VCVARS=$vcvars" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+$env:XMP_MSBUILD = $msbuild
+$env:XMP_VCVARS = $vcvars
+if ($env:GITHUB_ENV) {
+    "XMP_MSBUILD=$msbuild" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+    "XMP_VCVARS=$vcvars" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+}
