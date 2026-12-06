@@ -16,6 +16,7 @@ Write-Host "Visual Studio: $vs"
 & $msbuild -version -nologo
 if ($LASTEXITCODE -ne 0) { throw 'MSBuild version probe failed' }
 Write-Host "MSVC: $($toolsets.Name -join ', '); SDK: $($sdk.Name -join ', ')"
+Write-Host "::notice::MSVC=$($toolsets.Name -join ',') WindowsSDK=$($sdk.Name -join ',')"
 Write-Host 'Architecture: Electron/Installer x64; pinned GTA client x86 (core excludes non-x86)'
 "XMP_MSBUILD=$msbuild" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
 "XMP_VCVARS=$vcvars" | Out-File $env:GITHUB_ENV -Append -Encoding utf8

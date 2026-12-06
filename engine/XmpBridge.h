@@ -4,13 +4,19 @@
 #include <windows.h>
 #include <cstdio>
 #include <cstring>
+#include <chrono>
 #ifndef XMP_BRIDGE_SOURCE
 #define XMP_BRIDGE_SOURCE "core"
 #endif
 namespace XmpBridge
 {
+    inline ULONGLONG Milliseconds()
+    {
+        return static_cast<ULONGLONG>(std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now().time_since_epoch()).count());
+    }
     inline LONG sequence = 0;
-    inline ULONGLONG epoch = GetTickCount64() + 1;
+    inline ULONGLONG epoch = Milliseconds() + 1;
     inline bool Safe(const char* s, bool host = false)
     {
         for (; *s; ++s)
@@ -29,9 +35,9 @@ namespace XmpBridge
             !Safe(session) || !Safe(token) || !Safe(event) || !Safe(code)) return;
         char target[320] = {};
         if (host && std::strlen(host) <= 253 && Safe(host, true) && port)
-            std::snprintf(target, sizeof(target), ",\"address\":\"%s:%u\"", host, unsigned(port));
+            ::_snprintf_s(target, sizeof(target), _TRUNCATE, ",\"address\":\"%s:%u\"", host, unsigned(port));
         char frame[1024] = {};
-        const int n = std::snprintf(frame, sizeof(frame),
+        const int n = ::_snprintf_s(frame, sizeof(frame), _TRUNCATE,
             "{\"v\":1,\"session\":\"%s\",\"token\":\"%s\",\"source\":\"" XMP_BRIDGE_SOURCE "\",\"epoch\":%llu,\"seq\":%ld,\"pid\":%lu,\"event\":\"%s\",\"code\":\"%s\"%s}\n",
             session, token, static_cast<unsigned long long>(epoch), InterlockedIncrement(&sequence), GetCurrentProcessId(), event, code, target);
         if (n <= 0 || n >= int(sizeof(frame))) return;
@@ -50,7 +56,7 @@ namespace XmpBridge
     inline void Pulse()
     {
         static ULONGLONG previous = 0;
-        const ULONGLONG now = GetTickCount64();
+        const ULONGLONG now = Milliseconds();
         if (now - previous >= 2000) { previous = now; Emit("heartbeat"); }
     }
 }

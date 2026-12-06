@@ -4,12 +4,14 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hoste
 try {
 $setup = @(Get-ChildItem dist/launcher/*-Setup.exe)
 if ($setup.Count -ne 1) { throw 'Exactly one newly-built installer required' }
-$target = Join-Path $env:RUNNER_TEMP ('XMP-Installer-QA-' + [guid]::NewGuid().ToString('N'))
+$target = Join-Path $env:RUNNER_TEMP ('XMP Beta آزمون-' + [guid]::NewGuid().ToString('N'))
 $proc = Start-Process $setup[0].FullName -ArgumentList @('/S','/currentuser',"/D=$target") -Wait -PassThru
 if ($proc.ExitCode -ne 0) { throw "Installer exited $($proc.ExitCode)" }
 foreach ($file in @('XMP.exe','resources/app.asar','resources/engine-manifest.json','resources/engine/mta/core.dll')) {
   if (-not (Test-Path (Join-Path $target $file))) { throw "Installed file missing: $file" }
 }
+& node scripts/windows-shell-smoke.cjs $target
+if ($LASTEXITCODE -ne 0) { throw 'Installed Shell launch/architecture validation failed' }
 # An arbitrary file not owned by the payload must survive removal.
 $sentinel = Join-Path $target 'QA-user-owned-file.txt'
 Set-Content $sentinel 'XMP uninstall must preserve this unknown file'
