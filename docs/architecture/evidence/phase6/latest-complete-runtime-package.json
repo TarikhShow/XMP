@@ -1,0 +1,9 @@
+{
+  "classification": "PASS (complete compose packaging/static import and integrity checks only)",
+  "sourceCommit": "5fc6240c60668ee2924fb546c614084c3f58683e",
+  "files": 952,
+  "bytes": 225720183,
+  "sha256": "ca175684954217bab34c099b4000790dec9e5eea58224713812f1e9de8b5301b",
+  "archive": "XMP-Native-5fc6240c6066-UNVALIDATED-GAMEPLAY.zip",
+  "gameplay": "BLOCKED"
+}

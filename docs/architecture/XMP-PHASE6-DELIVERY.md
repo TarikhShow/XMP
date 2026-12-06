@@ -4,7 +4,7 @@
 
 - Phase start: `deb70395229455aabc54229c533dcafec4f48479`.
 - Verified complete product/package source: `3e343b66f6c87e5c3df571b29458e6eb482d0731`.
-- Latest product change: `5fc6240c60668ee2924fb546c614084c3f58683e` (sorted child environment and real child inheritance self-test). Its validation is **pending**, not covered by the earlier package PASS.
+- Latest product change: `5fc6240c60668ee2924fb546c614084c3f58683e` (sorted child environment and real child inheritance self-test). Its actual Windows build, child-inheritance self-test, packaging and installer tests now **PASS** in run 47676796012.
 - Final delivery commit: the commit introducing this report, resolvable with `git log -1 --format=%H -- docs/architecture/XMP-PHASE6-DELIVERY.md`. A report cannot embed its own enclosing commit hash.
 - Branch: `arena/9b9dce2f-xmp`; upstream pinned at `1872235d9331ad74ba7f57de49e8346a55580be6`. No main changes or public release.
 
@@ -18,7 +18,16 @@
 
 `scripts/Manage-XmpRuntime.ps1` provides empty per-user installation, integrity verification, same-manifest repair and conservative uninstall. Modified owned files and unrelated files survive uninstall; repair backs up modified binaries. Updates use a separate installation directory, **not an automatic in-place updater**. See [quickstart](XMP-NATIVE-RUNTIME-QUICKSTART.md).
 
-## Downloadable verified package
+## Latest-source complete package
+
+[Download latest complete runtime](https://github.com/TarikhShow/XMP/actions/runs/47676796012/artifacts/15999273838)
+
+- Source: `5fc6240c60668ee2924fb546c614084c3f58683e`.
+- ZIP: `XMP-Native-5fc6240c6066-UNVALIDATED-GAMEPLAY.zip`, **225,720,183 bytes**, **952 files**.
+- SHA-256: `ca175684954217bab34c099b4000790dec9e5eea58224713812f1e9de8b5301b`.
+- Actual packaging and Windows installation tests PASS; separate download/reinspection and owner screenshot records below apply to the earlier 3e343b6 package, not this new binary.
+
+## Earlier independently reinspected package
 
 [Complete runtime artifact](https://github.com/TarikhShow/XMP/actions/runs/47672722730/artifacts/15997953823)
 
@@ -39,7 +48,7 @@
 | [47674543200](https://github.com/TarikhShow/XMP/actions/runs/47674543200) | **SUCCESS**: independent download and streaming verification of every complete-package ZIP entry, size and hash; source provenance and GTA exclusion checks; actual access-zero Win32 named-pipe server PID discovery probe and owner UI smoke. |
 | [47674777760](https://github.com/TarikhShow/XMP/actions/runs/47674777760) | **SUCCESS**: repeated complete-package inspection and original native owner PNG preservation. Image SHA-256 `94c3bec46bf5128f906db096ea9b98e497406ffd7cf1b2ff2df9ff0f4b03ae7b` (7,671 bytes). This is NOT GTA. |
 | [47675116047](https://github.com/TarikhShow/XMP/actions/runs/47675116047) | **FAILED**: added child-inheritance self-test returned 5 because its executable path had an incorrect escaped separator. Engine compile and independent IPC passed; packaging correctly did not run. Annotation retained. Fixed in 5fc6240. |
-| [47676796012](https://github.com/TarikhShow/XMP/actions/runs/47676796012) | **PENDING at evidence snapshot**: corrected latest source. Baseline and independent IPC succeeded, patched job still running. Do not use the earlier package as proof of this revision. |
+| [47676796012](https://github.com/TarikhShow/XMP/actions/runs/47676796012) | **SUCCESS**: corrected latest source. Baseline/patched builds, real child environment inheritance self-test, independent Windows IPC, complete packaging and real installer lifecycle tests passed. |
 
 Native control tests exercise real Windows pipe/authentication/replay/timeout/PID APIs with a **simulated engine handler**. They are not actual attached GTA IPC. Local coordinator (2,114 assertions), menu ASan/UBSan fixture, patch composition, four packaging fixtures and 42 Node tests pass; these remain source/fixture evidence. Raw run JSON, annotations, integrity and installer records are under `evidence/phase6/`.
 
@@ -47,4 +56,4 @@ Native control tests exercise real Windows pipe/authentication/replay/timeout/PI
 
 **Phase 6 is not gameplay-complete.** No licensed GTA installation or authorized interactive Windows game station was provided. No GTA was launched; no public-server connection, in-game screenshot, menu rendering, cursor/Escape behavior, chat, scoreboard, resource compatibility, disconnect/reconnect or in-game shutdown is certified. Connected is not InGame. No new Beta or release is authorized by these checks.
 
-Next: finish latest-source Windows validation, then install the verified package on an authorized interactive Windows station with the owner's supported, legitimate GTA installation. Follow the quickstart and existing `tools/gta-validation` procedure, regenerating expected hashes for this exact new package rather than using historical Phase 5 hashes. Start XMP, record genuine process/IPC attachment and stage transitions, validate menu/focus/cursor/Escape, use an authorized compatible test server for roster/chat/scoreboard/resource tests, disconnect/reconnect, stop and verify actual process exit. Preserve failures and genuine captures. Never download/distribute GTA or bypass licensing/integrity controls.
+Next: install the verified package on an authorized interactive Windows station with the owner's supported, legitimate GTA installation. Follow the quickstart and existing `tools/gta-validation` procedure, regenerating expected hashes for this exact new package rather than using historical Phase 5 hashes. Start XMP, record genuine process/IPC attachment and stage transitions, validate menu/focus/cursor/Escape, use an authorized compatible test server for roster/chat/scoreboard/resource tests, disconnect/reconnect, stop and verify actual process exit. Preserve failures and genuine captures. Never download/distribute GTA or bypass licensing/integrity controls.
