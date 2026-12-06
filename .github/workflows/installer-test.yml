@@ -1,16 +1,9 @@
 name: Test XMP Installer (NSIS compile only)
 
 # Fast feedback loop for installer/xmp-installer.nsi: compiles the NSIS
-# script against a dummy InstallFiles tree (no C++ build). Runs in ~2 min.
+# script against a dummy InstallFiles tree (no C++ build). Manual only.
 
 on:
-  push:
-    branches: ["arena/**", main]
-    paths:
-      - "installer/**"
-      - "branding/**"
-      - ".github/workflows/installer-test.yml"
-      - ".github/workflows/build-xmp.yml"
   workflow_dispatch:
 
 permissions:

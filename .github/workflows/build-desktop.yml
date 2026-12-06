@@ -20,21 +20,24 @@ jobs:
     timeout-minutes: 180
     steps:
       - name: Checkout XMP (this repo)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Checkout upstream mtasa-blue (pinned)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: ${{ env.UPSTREAM_REPO }}
           ref: ${{ env.UPSTREAM_SHA }}
           path: upstream
+          persist-credentials: false
 
       - name: Verify Windows native toolchain
         shell: pwsh
         run: ./scripts/windows-preflight.ps1
 
       - name: Set up Python + Pillow
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - run: pip install pillow==12.0.0
@@ -48,7 +51,7 @@ jobs:
       - name: Apply versioned engine telemetry bridge
         run: python scripts/apply-bridge.py upstream
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22.22.3"
           cache: npm
@@ -69,7 +72,7 @@ jobs:
 
       - name: Cache DirectX SDK files
         id: cache-dxfiles
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: upstream/utils/DXFiles
           key: dxfiles-0001
@@ -93,6 +96,7 @@ jobs:
 
       # win-build.bat can lose failure exit codes; invoke each stage explicitly.
       - name: Generate VS2026 solution and build GTA-compatible x86 engine
+        id: engine_build
         working-directory: upstream
         shell: pwsh
         env:
@@ -135,6 +139,7 @@ jobs:
           python scripts/engine-manifest.py upstream/InstallFiles dist/engine-manifest.json
 
       - name: Compile and exercise native bridge emitter (not the engine)
+        id: bridge_smoke
         shell: cmd
         run: |
           call "%XMP_VCVARS%" x86
@@ -145,43 +150,54 @@ jobs:
           if errorlevel 1 exit /b 1
 
       - name: Package independent desktop launcher
+        id: shell_package
         working-directory: launcher
         run: npm run dist
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
 
       - name: Disposable-runner install and safe uninstall smoke
+        id: installer_smoke
         shell: pwsh
         run: ./scripts/windows-installer-smoke.ps1
 
-      - name: Checksum packaged artifacts
-        if: ${{ always() && hashFiles('dist/launcher/*-Setup.exe') != '' }}
+      - name: Record checksums, stage outcomes and artifact completeness
+        if: always()
         shell: pwsh
-        run: |
-          Get-ChildItem dist/launcher -File | Where-Object Extension -In '.exe','.blockmap','.yml' | ForEach-Object {
-            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
-            "$hash  $($_.Name)" | Out-File dist/launcher/SHA256SUMS.txt -Append -Encoding ascii
-          }
+        env:
+          XMP_JOB_STATUS: ${{ job.status }}
+          XMP_ENGINE_OUTCOME: ${{ steps.engine_build.outcome }}
+          XMP_SHELL_OUTCOME: ${{ steps.shell_package.outcome }}
+          XMP_BRIDGE_OUTCOME: ${{ steps.bridge_smoke.outcome }}
+          XMP_INSTALLER_OUTCOME: ${{ steps.installer_smoke.outcome }}
+        run: node scripts/artifact-report.cjs
 
       - name: Upload build diagnostics even on failure
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: XMP-Windows-build-diagnostics
+          name: XMP-2.1.0-beta.1-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
+            dist/artifact-report.json
+            dist/SHA256SUMS.txt
             dist/engine-build.log
             dist/windows-bridge-smoke.json
             dist/windows-installer-smoke.json
           if-no-files-found: ignore
+          retention-days: 7
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: ${{ always() && hashFiles('dist/launcher/*-Setup.exe') != '' }}
         with:
-          name: XMP-Desktop-unvalidated
+          name: XMP-2.1.0-beta.1-Windows-x64-${{ github.run_id }}-${{ github.run_attempt }}-unvalidated
           path: |
             dist/launcher/*.exe
             dist/launcher/*.blockmap
             dist/launcher/*.yml
             dist/engine-manifest.json
-            dist/launcher/SHA256SUMS.txt
+            dist/SHA256SUMS.txt
+            dist/artifact-report.json
+            dist/windows-bridge-smoke.json
+            dist/windows-installer-smoke.json
           if-no-files-found: error
+          retention-days: 7

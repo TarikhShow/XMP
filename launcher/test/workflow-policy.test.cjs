@@ -1,0 +1,18 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+// Existing builder dev dependency, no new product dependency.
+const yaml=require('js-yaml');
+test('parsed Desktop workflow has only manual/read-only/pinned actions and no persistent checkout credentials',()=>{
+ const text=fs.readFileSync(path.resolve(__dirname,'../../.github/workflows/build-desktop.yml'),'utf8'),doc=yaml.load(text);
+ assert.deepEqual(Object.keys(doc.on),['workflow_dispatch']);assert.deepEqual(doc.permissions,{contents:'read'});assert.equal(Object.keys(doc.jobs).length,1);
+ assert.ok(!/secrets\.|secrets\[|GH_TOKEN|GITHUB_TOKEN\s*:|id-token\s*:|contents:\s*write/i.test(text));
+ const job=doc.jobs['build-windows'];assert.equal(job['runs-on'],'windows-2025-vs2026');assert.equal(job['continue-on-error'],undefined);assert.equal(job.environment,undefined);
+ for(const step of job.steps){assert.equal(step['continue-on-error'],undefined);if(step.uses){assert.match(step.uses,/^actions\/(checkout|setup-python|setup-node|cache|upload-artifact)@[a-f0-9]{40}$/);if(step.uses.startsWith('actions/checkout@'))assert.equal(step.with['persist-credentials'],false);if(step.uses.startsWith('actions/upload-artifact@')){assert.ok(step.with.name.includes('2.1.0-beta.1'));assert.ok(step.with.name.includes('github.run_id'));assert.equal(step.with['retention-days'],7);}}
+  if(step.run)assert.ok(!/git\s+(push|tag)|gh\s+(release|api)|npm\s+publish|--publish\s+(always|onTag)|printenv|Get-ChildItem\s+Env:|set\s+-x/i.test(step.run));
+ }
+ const report=job.steps.find(s=>s.run==='node scripts/artifact-report.cjs');assert.equal(report.if,'always()');for(const name of ['ENGINE','SHELL','BRIDGE','INSTALLER'])assert.ok(report.env[`XMP_${name}_OUTCOME`].includes('.outcome'));
+ const artifact=job.steps.find(s=>s.with?.name?.endsWith('-unvalidated'));assert.ok(artifact.with.path.includes('dist/artifact-report.json'));assert.ok(artifact.with.path.includes('dist/SHA256SUMS.txt'));
+ assert.match(require('../package.json').scripts.dist,/--publish never$/);
+});
+
+test('pushing this tree cannot auto-trigger any other checked-in workflow',()=>{for(const name of fs.readdirSync(path.resolve(__dirname,'../../.github/workflows'))){const doc=yaml.load(fs.readFileSync(path.resolve(__dirname,'../../.github/workflows',name),'utf8'));assert.deepEqual(Object.keys(doc.on),['workflow_dispatch'],name);assert.deepEqual(doc.permissions,{contents:'read'},name);}});

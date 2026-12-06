@@ -1,0 +1,30 @@
+READ-ONLY REMOTE INSPECTION; no push/dispatch
+52a9f708ecd6ff8942cb175d4e2bd5936bb69010	refs/heads/arena/9b9dce2f-xmp
+6eb46c4a0d54fcf4b0dc783ba560d52d7d51bd8c	refs/heads/main
+ENTRY_CHECKPOINT
+97129afe71a20cf80d965afa9f0d8ea6a0bbb2b9 186c731f49ef6364d031d081e5aa39d286887ce4 docs: record blocker closures and remaining Windows acceptance gates
+GRAPH
+* 97129af docs: record blocker closures and remaining Windows acceptance gates
+* 186c731 fix: preserve engine mutable data and retain failed Windows smoke evidence
+* 0d1821e build: add fail-closed Windows validation and owned-file uninstall path
+* b16a634 fix: remediate high tar and minimatch findings with tested build overrides
+* 560a23c chore: preserve supplied beta workspace snapshot before blocker closure
+| * 52a9f70 feat: keep bundled engine on XMP GitHub update channel
+| * 734f4dd feat: independent XMP desktop launcher, public directory, favorites and GitHub updater
+| * 3d77dfe ci: publish requested XMP release from working branch; clean success diagnostics
+| * 245e6f4 fix: remove duplicate early version block from installer
+| * 669b330 fix: NSIS ExecShell syntax and version metadata; use pwsh for reliable native logs
+| * 7cf4184 ci: fast NSIS compile-test workflow + better makensis log capture
+| * d51771a fix: PowerShell scalar-array unwrap broke makensis path resolution
+| * 37f4625 fix: NSIS step (function/VI ordering, robust makensis lookup + log capture)
+| * 4a8bb42 ci: trigger XMP build on arena branches too
+| * 8cc3a06 XMP v1: premium UI rebrand of mtasa-blue (logo, menu artwork, skin, installer, CI build+release)
+|/
+* 6eb46c4 Initial commit
+DIVERGENCE
+5	10
+MERGE_BASE
+6eb46c4a0d54fcf4b0dc783ba560d52d7d51bd8c
+HISTORICAL_OBJECTS
+f6b038b ABSENT
+344ed03a2601e3fc69ffd421efe0e5856d0ef8a4 ABSENT
