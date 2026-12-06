@@ -48,6 +48,11 @@ try {
  $record=@{classification='PASS';scope='Actual native Win32 owner window startup/capture/confirmed close; no Start button clicked';gameplay='BLOCKED';gtaLaunched=$false}
  $record | ConvertTo-Json | Set-Content (Join-Path $Output 'native-owner-ui.json')
  Write-Host ('::notice title=native-owner-window::'+($record|ConvertTo-Json -Compress))
+ # Mirror only this CI-owned product window PNG, never a desktop/game screenshot.
+ $image=[Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $Output 'native-owner.png')))
+ $parts=[int][Math]::Ceiling($image.Length/3500.0)
+ if($parts -le 5){for($i=0;$i -lt $parts;$i++){$part=$image.Substring($i*3500,[Math]::Min(3500,$image.Length-$i*3500));Write-Host "::notice title=native-owner-image-$($i+1)-of-${parts}::$part"}}
+
 }finally{
  # Only this CI-owned owner process is terminated on test failure; never a game.
  if(!$process.HasExited){$process.Kill();$process.WaitForExit()}
