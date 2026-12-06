@@ -1,0 +1,19 @@
+{
+  "package": "artifacts/phase5/XMP-b248485-owner-validation-KIT-v1-NO-ENGINE-NO-GTA.zip",
+  "sha256": "0e310f14b7bc03ab1e2d60af48dd9510e9f5c546c566dbba727dbff8eac95e14",
+  "bytes": 25534,
+  "classification": "PASS (source-only kit creation/integrity only)",
+  "type": "Diagnostic harness and guide; NOT runnable engine distribution",
+  "containsEngine": false,
+  "containsGTA": false,
+  "containsUserSecrets": false,
+  "runnableRuntimePackaging": "BLOCKED: complete matching composed runtime absent; original artifact is partial",
+  "windowsHarnessExecution": "BLOCKED: no authorized interactive Windows/GTA machine available",
+  "payloadSha256": {
+    "Invoke-Validation.ps1": "9f9fc66bfcfbcb3530826c030992eb20118d66b09cfd9d9cf4ae9e1df3dd835c",
+    "LICENSE": "0b383d5a63da644f628d99c33976ea6487ed89aaa59f0b3257992deac1171e6b",
+    "README.md": "1d9abf67bd2d2aaa769ad862e835bb202cc0c1feda1474f3a7415085f088bf8c",
+    "expected-artifact.json": "5aea64ec70866b041fa1147fd80fc7b25af32ae16ba16aae40c5cb5639431cd7",
+    "package_kit.py": "686c71aff7101d3262dcc002bad0c87f125cf68e5fe57ab48c44dfa3925241d5"
+  }
+}

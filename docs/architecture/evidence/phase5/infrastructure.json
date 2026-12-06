@@ -1,0 +1,18 @@
+{
+  "startingCommit": "de78645f97137524b73a4052cdda71fd5614fbee",
+  "branch": "arena/9b9dce2f-xmp",
+  "startingWorktree": "clean",
+  "sourceCommit": "b24848574c9efe77a865250cfeb4d2d151c15835",
+  "host": "Linux; no interactive Windows desktop or GTA installation established",
+  "selfHostedRunnerInventory": {
+    "http": 403,
+    "message": "Resource not accessible by integration",
+    "conclusion": "Inventory unknown; no authorized machine established, not proof none exists"
+  },
+  "authorizedInteractiveMachine": "BLOCKED",
+  "legitimateGTAInstallation": "BLOCKED",
+  "workflowDispatched": false,
+  "pushed": false,
+  "screenshots": [],
+  "gameLogs": []
+}

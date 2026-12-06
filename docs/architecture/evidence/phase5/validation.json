@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "startingCommit": "de78645f97137524b73a4052cdda71fd5614fbee",
+  "validatedEngineCommit": "b24848574c9efe77a865250cfeb4d2d151c15835",
+  "upstreamCommit": "1872235d9331ad74ba7f57de49e8346a55580be6",
+  "reportingCommit": "Enclosing commit of XMP-PHASE5-GTA-RUNTIME-VALIDATION.md; resolve with git log -1 --format=%H -- <report>",
+  "runId": 47667788619,
+  "artifactId": 15996415626,
+  "sourceUnchangedFromValidatedEngine": true,
+  "results": {
+    "sourceArtifactMetadata": "PASS",
+    "priorBinaryRehash": "PASS in Phase 4; no new Phase 5 binary rehash",
+    "sourceOnlyKitCreation": "PASS",
+    "packagingUnitTests": "SIMULATED: 4 passed",
+    "powerShellSyntax": "SIMULATED grammar only; execution BLOCKED",
+    "localLauncherTests": "PASS at local scope: 42/42; engine fixtures SIMULATED",
+    "optionalActualOverlayAssembly": "BLOCKED",
+    "completeRunnablePackage": "BLOCKED",
+    "actualLaunch": "BLOCKED",
+    "realEngineIPC": "BLOCKED",
+    "lifecycle": "BLOCKED",
+    "inGameMenu": "BLOCKED",
+    "focusInput": "BLOCKED",
+    "liveServerPlayerData": "BLOCKED",
+    "publicServer": "BLOCKED",
+    "actualDisconnectShutdown": "BLOCKED",
+    "userReadyNativeOwnership": "NOT IMPLEMENTED as a validated capability"
+  },
+  "missingPrerequisites": [
+    "Complete matching composed runtime not retained in Phase 4 artifact",
+    "Accessible authorized interactive Windows x64 PC with legitimate supported classic GTA:SA installation",
+    "Actual owner-run observations, logs and screenshots"
+  ],
+  "runnersInventory": "UNKNOWN (GitHub API 403), not confirmed empty",
+  "screenshots": [],
+  "gameLogs": [],
+  "pushed": false,
+  "workflowDispatched": false,
+  "releaseCreated": false,
+  "mainModified": false,
+  "expectedBinaries": [
+    {
+      "label": "core",
+      "path": "mta/core.dll",
+      "sha256": "43858555f0a12ac97b3b63f36229503433402a72f745b4295a0436de78d7ca3b",
+      "bytes": 3187200
+    },
+    {
+      "label": "client",
+      "path": "mods/deathmatch/client.dll",
+      "sha256": "eb7ccff929002165ce17a364ac27a2786ac6f4b72067b12af59974f8608b60c5",
+      "bytes": 4958720
+    },
+    {
+      "label": "cgui",
+      "path": "mta/cgui.dll",
+      "sha256": "339647e6c27007aa0ae2ab642d86c51d7b70dec4eb5daf0cfe8ba03331fa6077",
+      "bytes": 2275840
+    },
+    {
+      "label": "game_sa",
+      "path": "mta/game_sa.dll",
+      "sha256": "d3bada4ab217c9b671462d9fb00508ceb88e8a37814dc6fdaaffd3547741985f",
+      "bytes": 1158144
+    },
+    {
+      "label": "multiplayer_sa",
+      "path": "mta/multiplayer_sa.dll",
+      "sha256": "614221ee8ddc1c6af27539a22112991d6f68247f5637f864371807819fea0ec1",
+      "bytes": 476672
+    },
+    {
+      "label": "engine-bootstrap",
+      "path": "Multi Theft Auto.exe",
+      "sha256": "f759144017019119817b46dc5a6f4636c0da6bcdbedfe8f8ffd0ce7bf8b40504",
+      "bytes": 603648
+    },
+    {
+      "label": "xmp-control",
+      "path": "tools/xmp-control.exe",
+      "sha256": "90842d8b7072c097280bcb54e715c46f3d21d9e266305f8403ea9364d259c13c",
+      "bytes": 133120
+    }
+  ],
+  "kit": {
+    "package": "artifacts/phase5/XMP-b248485-owner-validation-KIT-v1-NO-ENGINE-NO-GTA.zip",
+    "sha256": "0e310f14b7bc03ab1e2d60af48dd9510e9f5c546c566dbba727dbff8eac95e14",
+    "bytes": 25534,
+    "classification": "PASS (source-only kit creation/integrity only)",
+    "type": "Diagnostic harness and guide; NOT runnable engine distribution",
+    "containsEngine": false,
+    "containsGTA": false,
+    "containsUserSecrets": false,
+    "runnableRuntimePackaging": "BLOCKED: complete matching composed runtime absent; original artifact is partial",
+    "windowsHarnessExecution": "BLOCKED: no authorized interactive Windows/GTA machine available",
+    "payloadSha256": {
+      "Invoke-Validation.ps1": "9f9fc66bfcfbcb3530826c030992eb20118d66b09cfd9d9cf4ae9e1df3dd835c",
+      "LICENSE": "0b383d5a63da644f628d99c33976ea6487ed89aaa59f0b3257992deac1171e6b",
+      "README.md": "1d9abf67bd2d2aaa769ad862e835bb202cc0c1feda1474f3a7415085f088bf8c",
+      "expected-artifact.json": "5aea64ec70866b041fa1147fd80fc7b25af32ae16ba16aae40c5cb5639431cd7",
+      "package_kit.py": "686c71aff7101d3262dcc002bad0c87f125cf68e5fe57ab48c44dfa3925241d5"
+    }
+  }
+}
