@@ -16,4 +16,4 @@ const {spawn}=require('node:child_process'),{randomUUID}=require('node:crypto'),
   const result={status:'PASS',scope:'Compiled XmpBridge.h emitter and real Windows named pipe; NOT full engine/game',frames:frames.length};
   await fs.writeFile('dist/windows-bridge-smoke.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));
  }finally{await bridge.close();}
-})().catch(e=>{console.error(e.message);process.exitCode=1;});
+})().catch(async e=>{await fs.mkdir('dist',{recursive:true});await fs.writeFile('dist/windows-bridge-smoke.json',JSON.stringify({status:'FAIL',scope:'Native emitter only, not game',error:e.message},null,2)+'\n');console.error(e.message);process.exitCode=1;});

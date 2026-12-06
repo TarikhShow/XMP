@@ -1,6 +1,7 @@
 $ErrorActionPreference = 'Stop'
 # Only run on a disposable hosted runner, not a developer's Windows installation.
 if ($env:GITHUB_ACTIONS -ne 'true' -or -not $env:RUNNER_TEMP) { throw 'DISPOSABLE_GITHUB_RUNNER_REQUIRED' }
+try {
 $setup = @(Get-ChildItem dist/launcher/*-Setup.exe)
 if ($setup.Count -ne 1) { throw 'Exactly one newly-built installer required' }
 $target = Join-Path $env:RUNNER_TEMP ('XMP-Installer-QA-' + [guid]::NewGuid().ToString('N'))
@@ -20,3 +21,8 @@ if (Test-Path (Join-Path $target 'XMP.exe')) { throw 'Managed executable was not
 if (-not (Test-Path $sentinel)) { throw 'Uninstall removed user-owned data' }
 @{status='PASS';scope='Silent install/uninstall on disposable runner; unknown file preserved. NOT UI, game, upgrade, AppData or recovery acceptance'} | ConvertTo-Json | Out-File dist/windows-installer-smoke.json -Encoding utf8
 # No recursive cleanup of target here: leave the test-owned sentinel for runner disposal.
+
+} catch {
+  @{status='FAIL';scope='Disposable runner installer smoke only';error=$_.Exception.Message} | ConvertTo-Json | Out-File dist/windows-installer-smoke.json -Encoding utf8
+  throw
+}
