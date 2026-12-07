@@ -23,7 +23,7 @@ try {
   $picker=New-Object Windows.Forms.FolderBrowserDialog;$picker.Description='Select your legitimate supported GTA: San Andreas installation (not the XMP folder).';if($picker.ShowDialog() -eq 'OK'){$GtaRoot=$picker.SelectedPath};$picker.Dispose()
  }
  if(!$GtaRoot){$report.failure='No authorized GTA folder selected; no game was launched.';return}
- $gta=[IO.Path]::GetFullPath($GtaRoot)
+ $gta=[IO.Path]::GetFullPath($GtaRoot).TrimEnd([char[]]'\/')
  if($gta.TrimEnd('\') -eq $runtime.TrimEnd('\')){throw 'GTA and XMP must be separate installations'}
  $game=@('gta_sa.exe','gta-sa.exe') | Where-Object {Test-Path -LiteralPath (Join-Path $gta $_)} | Select-Object -First 1
  if(!$game -or !(Test-Path -LiteralPath (Join-Path $gta 'models/gta3.img')) -or !(Test-Path -LiteralPath (Join-Path $gta 'audio'))){$checks.gtaFiles='FAIL';throw 'Selected folder lacks the supported GTA executable/models/audio. Provide your own legitimate GTA installation. Nothing will be downloaded or bypassed.'}
@@ -31,8 +31,8 @@ try {
  $checks.gtaFiles='PASS' # File presence/architecture only, not license/version acceptance.
  if($CheckOnly){return}
  Write-Host 'XMP will start automatically. Select this GTA installation in the normal engine prompt if asked. Use Servers, play, use the XMP menu/chat/scoreboard, disconnect and Stop game. Close the XMP owner last to finish the report. The diagnostic never force-kills GTA.'
- $old=$env:XMP_DIAGNOSTIC_DIR
- try {$env:XMP_DIAGNOSTIC_DIR=[IO.Path]::GetFullPath($OutputRoot);$owner=Start-Process -FilePath (Join-Path $runtime 'XMP.exe') -ArgumentList '--diagnose' -WorkingDirectory $runtime -PassThru -Wait;$report.ownerExitCode=$owner.ExitCode}finally{$env:XMP_DIAGNOSTIC_DIR=$old}
+ $old=$env:XMP_DIAGNOSTIC_DIR;$oldGame=$env:XMP_DIAGNOSTIC_GTA
+ try {$env:XMP_DIAGNOSTIC_GTA=$gta;$env:XMP_DIAGNOSTIC_DIR=[IO.Path]::GetFullPath($OutputRoot);$owner=Start-Process -FilePath (Join-Path $runtime 'XMP.exe') -ArgumentList '--diagnose' -WorkingDirectory $runtime -PassThru -Wait;$report.ownerExitCode=$owner.ExitCode}finally{$env:XMP_DIAGNOSTIC_DIR=$old;$env:XMP_DIAGNOSTIC_GTA=$oldGame}
  $log=Join-Path $OutputRoot 'events.jsonl'
  if(Test-Path $log){
   $events=@(Get-Content -LiteralPath $log | ForEach-Object {$_ | ConvertFrom-Json})

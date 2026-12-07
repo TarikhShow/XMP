@@ -23,7 +23,7 @@ if($Action -eq 'Install'){
   foreach($relative in @('mta/config/coreconfig.xml','mta/config/servercache.xml')){
    $old=Join-Path (Join-Path $rootPath "versions\$previous") $relative;$new=Join-Path $dest $relative
    NoLink $old;NoLink $new
-   if((Test-Path -LiteralPath $old -PathType Leaf) -and !(Test-Path -LiteralPath $new)){Copy-Item -LiteralPath $old -Destination $new}
+   if((Test-Path -LiteralPath $old -PathType Leaf) -and !(Test-Path -LiteralPath $new)){New-Item -ItemType Directory -Path ([IO.Path]::GetDirectoryName($new)) -Force | Out-Null;Copy-Item -LiteralPath $old -Destination $new}
   }
  }
  Set-Content -LiteralPath $receipt -Value 'XMP native candidate' -Encoding ASCII

@@ -29,6 +29,8 @@ bool GameImage(DWORD pid){
  HANDLE h=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid);if(!h)return false;
  wchar_t path[32768]{};DWORD n=32768;bool ok=QueryFullProcessImageNameW(h,0,path,&n)!=FALSE;CloseHandle(h);
  std::wstring image(path);auto at=image.find_last_of(L"\\/");auto name=image.substr(at==std::wstring::npos?0:at+1);
+ wchar_t expected[32768]{};DWORD length=GetEnvironmentVariableW(L"XMP_DIAGNOSTIC_GTA",expected,32768);
+ if(diagnostic&&(!length||length>=32768||at==std::wstring::npos||_wcsicmp(image.substr(0,at).c_str(),expected)!=0))return false;
  return ok&&(_wcsicmp(name.c_str(),L"gta_sa.exe")==0||_wcsicmp(name.c_str(),L"gta-sa.exe")==0);
 }
 void Show(const std::wstring& text){ {std::lock_guard<std::mutex> lock(statusMutex);status=text;} PostMessageW(window,WM_APP+1,0,0); }
