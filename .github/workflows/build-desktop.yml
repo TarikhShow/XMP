@@ -4,6 +4,10 @@ name: Build XMP Desktop
 on:
   workflow_dispatch:
     inputs:
+      installer_run:
+        description: "Build/test native installer against an exact existing same-branch native runtime (no release)"
+        type: string
+        default: ""
       evidence_run:
         description: "Collect and verify existing native validation artifacts by run ID only (no build or release)"
         type: string
@@ -26,8 +30,16 @@ env:
   UPSTREAM_SHA: 1872235d9331ad74ba7f57de49e8346a55580be6
 
 jobs:
+  native-installer:
+    if: ${{ inputs.installer_run != '' && !inputs.publish_existing_beta }}
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/validate-native-installer.yml
+    with:
+      source_run: ${{ inputs.installer_run }}
   collect-native-evidence:
-    if: ${{ inputs.evidence_run != '' }}
+    if: ${{ inputs.evidence_run != '' && !inputs.installer_run }}
     runs-on: windows-2025-vs2026
     timeout-minutes: 15
     permissions:
@@ -52,10 +64,10 @@ jobs:
           if-no-files-found: warn
           path: dist/native-owner-ui/
   native-validation:
-    if: ${{ inputs.native_validation && !inputs.evidence_run }}
+    if: ${{ inputs.native_validation && !inputs.evidence_run && !inputs.installer_run }}
     uses: ./.github/workflows/validate-native-windows.yml
   build-windows:
-    if: ${{ !inputs.publish_existing_beta && !inputs.native_validation && !inputs.evidence_run }}
+    if: ${{ !inputs.publish_existing_beta && !inputs.native_validation && !inputs.evidence_run && !inputs.installer_run }}
     name: XMP Desktop + bundled engine
     runs-on: windows-2025-vs2026
     timeout-minutes: 180
@@ -320,7 +332,7 @@ jobs:
           retention-days: 7
 
   publish-verified-beta:
-    if: ${{ inputs.publish_existing_beta && !inputs.native_validation && !inputs.evidence_run }}
+    if: ${{ inputs.publish_existing_beta && !inputs.native_validation && !inputs.evidence_run && !inputs.installer_run }}
     runs-on: windows-2025-vs2026
     timeout-minutes: 15
     permissions:

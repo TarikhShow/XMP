@@ -1,6 +1,6 @@
 name: Validate native installer against built runtime
 on:
-  workflow_dispatch:
+  workflow_call:
     inputs:
       source_run:
         description: Existing same-branch complete native build run
