@@ -20,7 +20,7 @@ public:
     std::string lastPlayers;
     bool rtl=false,mainAtOpen=false,quitArmed=false;
     unsigned offset=0,total=0;
-    unsigned long long confirmUntil=0;
+    unsigned long long confirmUntil=0,requestedUntil=0;
     float width=0,height=0;
     bool close(CGUIElement*){hide();return true;}
     bool settings(CGUIElement*){hide();OpenSettings();return true;}
@@ -38,7 +38,7 @@ public:
         return true;
     }
     void hide(){
-        quitArmed=false;
+        quitArmed=false;requestedUntil=0;
         if(window&&window->IsVisible()){
             window->SetVisible(false);
             auto& core=CCore::GetSingleton();auto* gui=core.GetGUI();
@@ -137,8 +137,20 @@ bool OpenMenu(){
     core.GetGUI()->SelectInputHandlers(INPUT_CORE);core.GetGUI()->SetCursorAlpha(1.0f);
     menu.window->SetVisible(true);menu.window->Activate();menu.refresh();return true;
 }
+bool QueueMenu(){
+    auto& core=CCore::GetSingleton();
+    if(!HubState(Lifecycle().state())||Lifecycle().shutdownRequested()||core.IsFocused()||core.IsMessageBoxVisible()||SubWindow()||core.IsChatInputEnabled()||core.GetConsole()->IsVisible())return false;
+    // A desktop action may precede GTA's focus event. Queue only the explicit
+    // action, not a claim that the menu rendered, and expire rather than steal
+    // focus later after an unrelated modal or application switch.
+    menu.requestedUntil=ClockMs()+5000;return true;
+}
 bool ToggleMenu(){if(MenuVisible()){menu.hide();return true;}return OpenMenu();}
 void RefreshMenu(){
+    if(menu.requestedUntil){
+        if(ClockMs()>=menu.requestedUntil||Lifecycle().shutdownRequested())menu.requestedUntil=0;
+        else if(OpenMenu())menu.requestedUntil=0;
+    }
     if(!MenuVisible())return;
     auto& core=CCore::GetSingleton();
     if(!HubState(Lifecycle().state())||!core.IsFocused()||core.GetConsole()->IsVisible()||core.IsChatInputEnabled()||core.IsMessageBoxVisible()||SubWindow()||(!menu.mainAtOpen&&core.GetLocalGUI()->IsMainMenuVisible())){CloseMenu();return;}

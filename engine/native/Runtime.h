@@ -12,6 +12,7 @@ bool MenuVisible();
 bool ToggleMenu();
 bool OpenMenu();
 bool CanOpenMenu();
+bool QueueMenu();
 void RefreshMenu();
 void CloseMenu();
 void OpenSettings();

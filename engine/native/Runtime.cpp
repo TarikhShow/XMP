@@ -66,7 +66,7 @@ static Response Dispatch(const Request& request) {
     case Op::ShowSettings:
         if(coordinator.shutdownRequested()){response.result=Result::InvalidState;break;}
         CloseMenu();OpenSettings();break;
-    case Op::OpenMenu: response.result=OpenMenu()?Result::Ok:Result::Unavailable;break;
+    case Op::OpenMenu: response.result=OpenMenu()?Result::Ok:QueueMenu()?Result::Queued:Result::Unavailable;break;
     case Op::Shutdown:
         if(!RequestShutdown()){response.result=Result::InvalidState;break;}
         shutdownId=request.id;response.result=Result::Queued;break;

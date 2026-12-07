@@ -91,7 +91,7 @@ void Worker(){
   if(game){
    if(WaitForSingleObject(game,0)==WAIT_OBJECT_0){
     DWORD exitCode=0;GetExitCodeProcess(game,&exitCode);
-    const std::wstring reason=quitRequested?L"Game exited after acknowledged shutdown":crashReported?L"Game exited after an engine-reported crash":L"Unexpected game process exit; cause unverified";
+    const std::wstring reason=quitRequested?L"Game exited after an observed shutdown request":crashReported?L"Game exited after an engine-reported crash":L"Game process exited; cause unverified";
     Show(reason+L" (exit "+std::to_wstring(exitCode)+L").");CloseHandle(game);game=nullptr;gamePid=0;quitRequested=false;
     // Keep the loader handle until its actual exit, preventing a restart racing
     // the previous loader's cleanup or duplicate-instance handling.
@@ -100,10 +100,11 @@ void Worker(){
    }
    else if(op==2||op==3||op==4||op==5||op==6||GetTickCount64()-lastPoll>=500){
     Request request{};request.id=++id;request.op=op==2?Op::Disconnect:op==3?Op::Shutdown:op==4?Op::Browser:op==5?Op::ShowSettings:op==6?Op::OpenMenu:Op::Status;Response response{};
+    if(op==4||op==5||op==6)FocusGame(gamePid);
     auto result=Exchange(gamePid,request,response);lastPoll=GetTickCount64();
     if(request.op==Op::Shutdown&&result==Result::Queued)quitRequested=true;
     if(result==Result::Ok||result==Result::Queued){
-     for(unsigned i=0;i<response.eventCount;++i)if(response.events[i].event==Event::Crash)crashReported=true;
+     for(unsigned i=0;i<response.eventCount;++i){if(response.events[i].event==Event::Crash)crashReported=true;if(response.events[i].event==Event::ShutdownRequested)quitRequested=true;}
      if(op==4||op==5||op==6)FocusGame(gamePid);
      auto name=Name(response.state);std::wstring text=L"Native engine: ";for(const char* p=name;*p;++p)text+=wchar_t(*p);text+=L" | revision "+std::to_wstring(response.revision);
      if(response.bytes){int chars=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,response.payload,response.bytes,nullptr,0);if(chars>0){std::wstring detail(chars,0);MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,response.payload,response.bytes,detail.data(),chars);text+=L"\r\n"+detail;}}if(quitRequested)text+=L" | shutdown requested, awaiting process exit";Show(text);}

@@ -15,6 +15,8 @@ int main(){
  menu.servers(nullptr);assert(!MenuVisible());assert(core.local.main.browser.visible);assert(!OpenMenu());core.local.main.browser.visible=false;
  assert(OpenMenu());core.modal=true;RefreshMenu();assert(!MenuVisible());assert(!OpenMenu());core.modal=false;
  core.local.visible=false;
+ core.focused=false;assert(QueueMenu());RefreshMenu();assert(!MenuVisible());core.focused=true;RefreshMenu();assert(MenuVisible());CloseMenu();
+ core.focused=false;assert(QueueMenu());CloseMenu();core.focused=true;RefreshMenu();assert(!MenuVisible());
  fixture.observe(Event::ConnectRequested);assert(OpenMenu());assert(menu.server->text=="test.invalid:22003");assert(!menu.browse->enabled);CloseMenu();
  fixture.observe(Event::Accepted);fixture.observe(Event::GameplayVerified);
  core.chat=true;assert(!OpenMenu());core.chat=false;core.focused=false;assert(!OpenMenu());core.focused=true;
