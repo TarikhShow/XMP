@@ -61,3 +61,7 @@ jobs:
             $path=Join-Path 'dist/native-runtime' $name
             if (Test-Path $path) { $text=Get-Content $path -Raw; Write-Output "::notice title=$name::$($text.Replace("`r",'').Replace("`n",'%0A'))" }
           }
+          foreach ($log in Get-ChildItem $env:TEMP -Filter 'XMP-install-*.log') {
+            $text=Get-Content $log.FullName -Raw
+            Write-Output "::error title=Setup failure::$($text.Replace("`r",'').Replace("`n",'%0A'))"
+          }

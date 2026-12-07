@@ -15,7 +15,7 @@ $record=[ordered]@{sourceRun=$run;binaries=@();logs=@()}
 if($run.conclusion -in @('failure','cancelled')){
     $failed=@(& gh run view $RunId --repo $env:GITHUB_REPOSITORY --log)
     if($LASTEXITCODE -ne 0){throw 'Failed-job log retrieval failed on Windows'}
-    $selected=@($failed | Where-Object {$_ -match 'MSVC x86 patched'} | Select-String 'NSIS|makensis|Deploy-Xmp|Native-.*Setup|Exception:|Error:|At .*ps1|ExecToLog|Install|Uninstall|ValueError:|RuntimeError:|error C[0-9]+|error LNK[0-9]+|Exception:|Missing runtime|Source integrity|Hash mismatch|Unsafe manifest|Path outside|Reparse|Cannot bind|Invalid/duplicate|Invalid complete|Refusing|repair failed|Repair failed|Missing real|Uninstall damaged|Modified config|Install requires' | Select-Object -Last 45 | ForEach-Object {$_.Line})
+    $selected=@($failed | Where-Object {$_ -match 'MSVC x86 patched|native-installer /'} | Select-String 'NSIS|makensis|Deploy-Xmp|Native-.*Setup|Exception:|Error:|At .*ps1|ExecToLog|Install|Uninstall|ValueError:|RuntimeError:|error C[0-9]+|error LNK[0-9]+|Exception:|Missing runtime|Source integrity|Hash mismatch|Unsafe manifest|Path outside|Reparse|Cannot bind|Invalid/duplicate|Invalid complete|Refusing|repair failed|Repair failed|Missing real|Uninstall damaged|Modified config|Install requires' | Select-Object -Last 45 | ForEach-Object {$_.Line})
     $record.logs+=@{scope='failed-build';file='failed-job-errors.log';text=($selected -join "`n")}
 }
 foreach($file in Get-ChildItem $out -Recurse -File){
