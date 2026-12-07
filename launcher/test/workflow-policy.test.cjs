@@ -21,7 +21,7 @@ test('parsed Desktop workflow has only manual/read-only/pinned actions and no pe
  assert.match(require('../package.json').scripts.dist,/--publish never$/);
 });
 
-test('pushing this tree cannot auto-trigger any other checked-in workflow',()=>{for(const name of fs.readdirSync(path.resolve(__dirname,'../../.github/workflows'))){const doc=yaml.load(fs.readFileSync(path.resolve(__dirname,'../../.github/workflows',name),'utf8'));assert.deepEqual(Object.keys(doc.on),name==='validate-native-windows.yml'?['workflow_dispatch','workflow_call']:['workflow_dispatch'],name);assert.deepEqual(doc.permissions,{contents:'read'},name);}});
+test('pushing this tree cannot auto-trigger any other checked-in workflow',()=>{for(const name of fs.readdirSync(path.resolve(__dirname,'../../.github/workflows'))){const doc=yaml.load(fs.readFileSync(path.resolve(__dirname,'../../.github/workflows',name),'utf8'));assert.deepEqual(Object.keys(doc.on),name==='validate-native-windows.yml'?['workflow_dispatch','workflow_call']:name==='validate-native-installer.yml'?['workflow_call']:['workflow_dispatch'],name);assert.deepEqual(doc.permissions,{contents:'read'},name);}});
 
 test('dedicated native validation stays read-only with independent non-skippable real Windows IPC',()=>{
  const doc=yaml.load(fs.readFileSync(path.resolve(__dirname,'../../.github/workflows/validate-native-windows.yml'),'utf8'));
