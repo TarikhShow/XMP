@@ -1,0 +1,85 @@
+{
+  "total_count": 4,
+  "artifacts": [
+    {
+      "id": 16108310714,
+      "node_id": "MDg6QXJ0aWZhY3QxNjEwODMxMDcxNA==",
+      "name": "XMP-native-patched-47923487644-NOT-GAMEPLAY-VALIDATED",
+      "size_in_bytes": 6679821,
+      "url": "https://api.github.com/repos/TarikhShow/XMP/actions/artifacts/16108310714",
+      "archive_download_url": "https://api.github.com/repos/TarikhShow/XMP/actions/artifacts/16108310714/zip",
+      "expired": false,
+      "digest": "sha256:ec92ddb70529d4184e6747280b36ac08adb558bb2e734925edd2ef3d36f13f78",
+      "created_at": "2026-12-07T21:47:54Z",
+      "updated_at": "2026-12-07T21:47:54Z",
+      "expires_at": "2026-12-14T21:47:53Z",
+      "workflow_run": {
+        "id": 47923487644,
+        "repository_id": 1485042331,
+        "head_repository_id": 1485042331,
+        "head_branch": "arena/9b9dce2f-xmp",
+        "head_sha": "4aacec9132912f5333c453a752e950c0362a7089"
+      }
+    },
+    {
+      "id": 16107906475,
+      "node_id": "MDg6QXJ0aWZhY3QxNjEwNzkwNjQ3NQ==",
+      "name": "XMP-native-baseline-47923487644-NOT-GAMEPLAY-VALIDATED",
+      "size_in_bytes": 5778001,
+      "url": "https://api.github.com/repos/TarikhShow/XMP/actions/artifacts/16107906475",
+      "archive_download_url": "https://api.github.com/repos/TarikhShow/XMP/actions/artifacts/16107906475/zip",
+      "expired": false,
+      "digest": "sha256:625155b7a92728bb193d3b1b00a1eed47d80486448ace0f5e673aa470c797cdc",
+      "created_at": "2026-12-07T21:45:28Z",
+      "updated_at": "2026-12-07T21:45:28Z",
+      "expires_at": "2026-12-14T21:45:26Z",
+      "workflow_run": {
+        "id": 47923487644,
+        "repository_id": 1485042331,
+        "head_repository_id": 1485042331,
+        "head_branch": "arena/9b9dce2f-xmp",
+        "head_sha": "4aacec9132912f5333c453a752e950c0362a7089"
+      }
+    },
+    {
+      "id": 16107411981,
+      "node_id": "MDg6QXJ0aWZhY3QxNjEwNzQxMTk4MQ==",
+      "name": "XMP-COMPLETE-Native-Runtime-47923487644-GAMEPLAY-UNVERIFIED",
+      "size_in_bytes": 225181817,
+      "url": "https://api.github.com/repos/TarikhShow/XMP/actions/artifacts/16107411981",
+      "archive_download_url": "https://api.github.com/repos/TarikhShow/XMP/actions/artifacts/16107411981/zip",
+      "expired": false,
+      "digest": "sha256:feba0b4fb03b11bc6c6a9687754321cc6231228a63ce0e8f79330ece2c03d674",
+      "created_at": "2026-12-07T21:47:52Z",
+      "updated_at": "2026-12-07T21:47:52Z",
+      "expires_at": "2026-12-14T21:47:44Z",
+      "workflow_run": {
+        "id": 47923487644,
+        "repository_id": 1485042331,
+        "head_repository_id": 1485042331,
+        "head_branch": "arena/9b9dce2f-xmp",
+        "head_sha": "4aacec9132912f5333c453a752e950c0362a7089"
+      }
+    },
+    {
+      "id": 16105009834,
+      "node_id": "MDg6QXJ0aWZhY3QxNjEwNTAwOTgzNA==",
+      "name": "XMP-Windows-IPC-47923487644-NOT-GTA",
+      "size_in_bytes": 368598,
+      "url": "https://api.github.com/repos/TarikhShow/XMP/actions/artifacts/16105009834",
+      "archive_download_url": "https://api.github.com/repos/TarikhShow/XMP/actions/artifacts/16105009834/zip",
+      "expired": false,
+      "digest": "sha256:32a0a3d1a71a34f2a97a1f48caf1ea56a4122132c0c96286e2240ed1cb229842",
+      "created_at": "2026-12-07T21:30:10Z",
+      "updated_at": "2026-12-07T21:30:10Z",
+      "expires_at": "2026-12-14T21:30:09Z",
+      "workflow_run": {
+        "id": 47923487644,
+        "repository_id": 1485042331,
+        "head_repository_id": 1485042331,
+        "head_branch": "arena/9b9dce2f-xmp",
+        "head_sha": "4aacec9132912f5333c453a752e950c0362a7089"
+      }
+    }
+  ]
+}

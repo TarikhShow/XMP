@@ -1,0 +1,86 @@
+{
+  "conclusion": "success",
+  "databaseId": 47927344084,
+  "headSha": "5675c4a08d7bf34dd168cc0eef118bdb0df32bdb",
+  "jobs": [
+    {
+      "completedAt": "2026-12-07T21:50:12Z",
+      "conclusion": "success",
+      "databaseId": 147006144844,
+      "name": "collect-native-evidence",
+      "startedAt": "2026-12-07T21:50:14Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 2,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Inspect existing artifacts on Windows and mirror exact selected logs",
+          "number": 3,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Preserve actual native owner window screenshot (NOT GTA)",
+          "number": 4,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 8,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 9,
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/TarikhShow/XMP/actions/runs/47927344084/job/147006144844"
+    },
+    {
+      "completedAt": "2026-12-07T21:50:12Z",
+      "conclusion": "skipped",
+      "databaseId": 147006147779,
+      "name": "native-validation",
+      "startedAt": "2026-12-07T21:50:12Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/TarikhShow/XMP/actions/runs/47927344084/job/147006147779"
+    },
+    {
+      "completedAt": "2026-12-07T21:50:12Z",
+      "conclusion": "skipped",
+      "databaseId": 147006148536,
+      "name": "XMP Desktop + bundled engine",
+      "startedAt": "2026-12-07T21:50:12Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/TarikhShow/XMP/actions/runs/47927344084/job/147006148536"
+    },
+    {
+      "completedAt": "2026-12-07T21:50:12Z",
+      "conclusion": "skipped",
+      "databaseId": 147006213722,
+      "name": "publish-verified-beta",
+      "startedAt": "2026-12-07T21:50:18Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/TarikhShow/XMP/actions/runs/47927344084/job/147006213722"
+    }
+  ],
+  "status": "completed",
+  "url": "https://github.com/TarikhShow/XMP/actions/runs/47927344084"
+}
