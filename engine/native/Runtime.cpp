@@ -42,6 +42,11 @@ static Response Dispatch(const Request& request) {
         ::_snprintf_s(response.payload,sizeof(response.payload),_TRUNCATE,"%s",detail.c_str());
         response.bytes=static_cast<unsigned short>(std::strlen(response.payload));break;
     }
+    case Op::Diagnostics: {
+        const auto& a=MenuDiagnostics();
+        ::_snprintf_s(response.payload,sizeof(response.payload),_TRUNCATE,"%llu,%llu,%llu,%llu,%llu,%llu,%llu",a.opens,a.closes,a.coreClaims,a.modRestores,a.focusLosses,a.chatRequests,a.rosterSnapshots);
+        response.bytes=static_cast<unsigned short>(std::strlen(response.payload));break;
+    }
     case Op::Settings: {
         auto* game=core.GetGame();auto* settings=game?game->GetSettings():nullptr;
         if(!settings){response.result=Result::Unavailable;break;}

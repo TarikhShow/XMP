@@ -53,6 +53,14 @@ jobs:
         if: matrix.mode == 'patched'
         shell: pwsh
         run: ./scripts/test-runtime-install.ps1 -Runtime dist/native-runtime/runtime -Output dist/native-validation/patched/runtime-install-test.json
+      - name: Compile proper per-user native candidate installer
+        if: matrix.mode == 'patched'
+        shell: pwsh
+        run: |
+          choco install nsis --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'NSIS provisioning failed' }
+          ./scripts/build-native-installer.ps1
+          ./scripts/test-native-installer.ps1
       - name: Preserve COMPLETE composed native runtime and manifests
         if: always() && matrix.mode == 'patched'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -62,6 +70,9 @@ jobs:
           if-no-files-found: error
           path: |
             dist/native-runtime/*.zip
+            dist/native-runtime/*Setup*.exe
+            dist/native-runtime/installer-result.json
+            dist/native-runtime/installer-test.json
             dist/native-runtime/package-result.json
             dist/native-runtime/package-failure.json
             dist/native-runtime/runtime/runtime-manifest.json

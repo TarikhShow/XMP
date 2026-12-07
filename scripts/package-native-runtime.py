@@ -84,6 +84,7 @@ def package(upstream, evidence, output):
             dest=licenses/'vendor'/p.relative_to(upstream/'vendor');dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dest)
     (licenses/'SOURCE.txt').write_text(f'XMP corresponding source: https://github.com/TarikhShow/XMP/tree/{current}\nMTA corresponding source: https://github.com/multitheftauto/mtasa-blue/tree/{PIN}\nIncludes upstream officially provisioned dependencies under their respective licenses; retain all notices. No GTA game files.\n',encoding='utf-8')
     shutil.copy2(ROOT/'scripts/Manage-XmpRuntime.ps1',stage/'Manage-XmpRuntime.ps1')
+    shutil.copy2(ROOT/'scripts/Invoke-XmpGameDiagnostic.ps1',stage/'Invoke-XmpGameDiagnostic.ps1')
     shutil.copy2(ROOT/'docs/architecture/XMP-NATIVE-RUNTIME-QUICKSTART.md',stage/'README-XMP.md')
     paths={p.relative_to(stage).as_posix().lower():p for p in stage.rglob('*') if p.is_file()}
     for name in REQUIRED:

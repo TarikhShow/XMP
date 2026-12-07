@@ -9,6 +9,7 @@
 #include <string>
 namespace XmpNative {
 namespace {
+MenuAudit audit;
 bool SessionState(State s){return s==State::Connected||s==State::LoadingResources||s==State::InGame;}
 bool HubState(State s){return s==State::Ready||s==State::Error||s==State::Connecting||SessionState(s);}
 class Menu {
@@ -27,7 +28,7 @@ public:
     bool servers(CGUIElement*){hide();OpenBrowser();return true;}
     bool chat(CGUIElement*) {
         if(Lifecycle().state()!=State::InGame)return true;
-        hide();char command[]="chatboxsay";CCore::GetSingleton().EnableChatInput(command,0xFFFFFFFF);return true;
+        ++audit.chatRequests;hide();char command[]="chatboxsay";CCore::GetSingleton().EnableChatInput(command,0xFFFFFFFF);return true;
     }
     bool previous(CGUIElement*){offset=offset>=SnapshotPlayers?offset-SnapshotPlayers:0;refresh();return true;}
     bool next(CGUIElement*){if(offset+SnapshotPlayers<total)offset+=SnapshotPlayers;refresh();return true;}
@@ -40,11 +41,12 @@ public:
     void hide(){
         quitArmed=false;requestedUntil=0;
         if(window&&window->IsVisible()){
-            window->SetVisible(false);
+            window->SetVisible(false);++audit.closes;
             auto& core=CCore::GetSingleton();auto* gui=core.GetGUI();
             // Match the upstream core/mod handler ownership; opacity alone does
             // not stop server Lua GUI handlers receiving native menu clicks.
             gui->SelectInputHandlers(core.GetLocalGUI()->IsMainMenuVisible()?INPUT_CORE:INPUT_MOD);
+            if(!core.GetLocalGUI()->IsMainMenuVisible())++audit.modRestores;
             if(!core.GetLocalGUI()->IsMainMenuVisible()&&!core.GetConsole()->IsVisible())
                 gui->SetCursorAlpha(gui->GetCurrentServerCursorAlpha());
         }
@@ -100,7 +102,7 @@ public:
         auto* manager=core.GetModManager();
         const bool valid=SessionState(state)&&manager&&manager->IsLoaded()&&manager->TriggerCommand(SnapshotCommand,sizeof(SnapshotCommand)-1,&query,sizeof(query));
         if(valid){
-            total=snapshot.total;if(offset>=total&&offset){offset=0;refresh();return;}
+            ++audit.rosterSnapshots;total=snapshot.total;if(offset>=total&&offset){offset=0;refresh();return;}
             nick->SetText(SafeText(snapshot.nickname).c_str());
         }else{
             total=0;offset=0;SString saved;core.GetCVars()->Get("nick",saved);
@@ -119,6 +121,7 @@ public:
 } menu;
 bool SubWindow(){auto* main=CCore::GetSingleton().GetLocalGUI()->GetMainMenu();return main&&(main->GetServerBrowser()->IsVisible()||main->GetSettingsWindow()->IsVisible());}
 }
+const MenuAudit& MenuDiagnostics(){return audit;}
 void CreateMenu(){if(!menu.window)menu.create();}
 void DestroyMenu(){
     if(menu.window){menu.hide();auto* window=menu.window;menu=Menu{};CCore::GetSingleton().GetGUI()->DestroyElementRecursive(window);}
@@ -134,8 +137,8 @@ bool OpenMenu(){
     if(MenuVisible())return true;
     if(!CanOpenMenu())return false;
     auto& core=CCore::GetSingleton();menu.mainAtOpen=core.GetLocalGUI()->IsMainMenuVisible();
-    core.GetGUI()->SelectInputHandlers(INPUT_CORE);core.GetGUI()->SetCursorAlpha(1.0f);
-    menu.window->SetVisible(true);menu.window->Activate();menu.refresh();return true;
+    core.GetGUI()->SelectInputHandlers(INPUT_CORE);++audit.coreClaims;core.GetGUI()->SetCursorAlpha(1.0f);
+    menu.window->SetVisible(true);++audit.opens;menu.window->Activate();menu.refresh();return true;
 }
 bool QueueMenu(){
     auto& core=CCore::GetSingleton();
@@ -153,6 +156,7 @@ void RefreshMenu(){
     }
     if(!MenuVisible())return;
     auto& core=CCore::GetSingleton();
+    if(!core.IsFocused())++audit.focusLosses;
     if(!HubState(Lifecycle().state())||!core.IsFocused()||core.GetConsole()->IsVisible()||core.IsChatInputEnabled()||core.IsMessageBoxVisible()||SubWindow()||(!menu.mainAtOpen&&core.GetLocalGUI()->IsMainMenuVisible())){CloseMenu();return;}
     static unsigned long long refreshed=0;const auto now=ClockMs();if(now-refreshed<500)return;refreshed=now;menu.refresh();
 }

@@ -2,6 +2,8 @@
 #pragma once
 #include "Protocol.h"
 namespace XmpNative {
+struct MenuAudit { unsigned long long opens=0,closes=0,coreClaims=0,modRestores=0,focusLosses=0,chatRequests=0,rosterSnapshots=0; };
+const MenuAudit& MenuDiagnostics();
 void Observe(Event event);
 void Pulse();
 void Stop();
