@@ -1,6 +1,7 @@
 # Artifact retrieval stays on Windows: sandbox cannot reach Azure redirect hosts.
 param([Parameter(Mandatory=$true)][ValidatePattern('^[0-9]+$')][string]$RunId)
 $ErrorActionPreference='Stop'
+trap { Write-Output "::error::$($_.Exception.Message.Replace("`n",'%0A'))"; throw }
 $PSNativeCommandUseErrorActionPreference=$false
 $raw=& gh run view $RunId --repo $env:GITHUB_REPOSITORY --json 'headSha,headBranch,status,conclusion,url'
 if($LASTEXITCODE -ne 0){throw 'Cannot read source run'}

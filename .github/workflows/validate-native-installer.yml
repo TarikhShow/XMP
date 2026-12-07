@@ -25,6 +25,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN: ${{ inputs.source_run }}
         run: |
+          trap { Write-Output "::error::$($_.Exception.Message.Replace("`n",'%0A'))"; throw }
           if ($env:SOURCE_RUN -notmatch '^[0-9]+$') { throw 'Invalid run' }
           $run=(& gh run view $env:SOURCE_RUN --json headSha,headBranch,status | ConvertFrom-Json)
           if ($run.headBranch -ne 'arena/9b9dce2f-xmp' -or $run.status -ne 'completed') { throw 'Wrong branch or unfinished source' }
@@ -39,6 +40,7 @@ jobs:
       - name: Compile and exercise actual NSIS installation
         shell: pwsh
         run: |
+          trap { Write-Output "::error::$($_.Exception.Message.Replace("`n",'%0A'))"; throw }
           choco install nsis --yes --no-progress
           if ($LASTEXITCODE) { throw 'NSIS provisioning failed' }
           ./scripts/build-native-installer.ps1
@@ -57,9 +59,10 @@ jobs:
         if: always()
         shell: pwsh
         run: |
+          trap { Write-Output "::error::$($_.Exception.Message.Replace("`n",'%0A'))"; throw }
           foreach ($name in @('installer-result.json','installer-test.json')) {
             $path=Join-Path 'dist/native-runtime' $name
-            if (Test-Path $path) { $text=Get-Content $path -Raw; Write-Output "::notice title=$name::$($text.Replace("`r",'').Replace("`n",'%0A'))" }
+            if (Test-Path $path) { $text=Get-Content $path -Raw; Write-Output "::notice title=${name}::$($text.Replace("`r",'').Replace("`n",'%0A'))" }
           }
           foreach ($log in Get-ChildItem $env:TEMP -Filter 'XMP-install-*.log') {
             $text=Get-Content $log.FullName -Raw
