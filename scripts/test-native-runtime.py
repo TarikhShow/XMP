@@ -32,6 +32,10 @@ with tempfile.TemporaryDirectory() as tmp:
  assert 'XmpNative::MenuVisible() || m_bCursorToggleControls' in (root/'Client/core/CCore.cpp').read_text()
  assert '(*it)->GetPing()' in (root/'Client/mods/deathmatch/CClient.cpp').read_text()
  assert 'query.offset' in (root/'Client/mods/deathmatch/CClient.cpp').read_text()
+ assert 'm_MouseClickHandlers[eventChannel](NewArgs)' in (root/'Client/gui/CGUI_Impl.cpp').read_text(encoding='latin-1')
+ assert 'GetDownloadedSize()' in (root/'Client/mods/deathmatch/CClient.cpp').read_text()
+ assert 'm_xmpDownloaded = downloadedSizeTotal;' in (root/'Client/mods/deathmatch/logic/CTransferBox.cpp').read_text()
+ assert 'const std::string& GetTargetHost()' in (root/'Client/core/CConnectManager.h').read_text()
  assert '!XmpNative::OpenMenu()' in (root/'Client/core/CMessageLoopHook.cpp').read_text(encoding='latin-1')
 
  try:runtime.apply(root)

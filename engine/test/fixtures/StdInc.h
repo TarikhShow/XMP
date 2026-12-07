@@ -53,10 +53,11 @@ class CLocalGUI {public:bool visible=false;CMainMenu main;bool IsMainMenuVisible
 class CVars{public:SString locale="en_US",nickname="saved-player";void Get(const char* key,SString& out){out=std::string(key)=="locale"?locale:nickname;}};
 class Console {public:bool visible=false;bool IsVisible(){return visible;}};
 class Client{public:std::vector<SString> names={"actual-fixture-player"};void GetPlayerNames(std::vector<SString>& output){output=names;}};
-class Mod {public:bool loaded=true,available=true;Client client;bool IsLoaded(){return loaded;}Client* GetClient(){return &client;}
+class Mod {public:bool loaded=true,available=true,transferring=false;unsigned long long downloaded=0,downloadTotal=0;Client client;bool IsLoaded(){return loaded;}Client* GetClient(){return &client;}
  bool TriggerCommand(const char*,std::size_t,const void* data,std::size_t){
   if(!available)return false;
   auto* q=static_cast<const XmpNative::SnapshotQuery*>(data);*q->output={};
+  q->output->transferring=transferring;q->output->downloaded=downloaded;q->output->downloadTotal=downloadTotal;
   std::snprintf(q->output->nickname,128,"fixture-local-player");q->output->total=static_cast<unsigned>(client.names.size());
   for(unsigned i=q->offset;i<client.names.size()&&q->output->count<XmpNative::SnapshotPlayers;++i){auto& row=q->output->players[q->output->count++];std::snprintf(row.nickname,128,"%s",client.names[i].c_str());row.ping=i+20;}
   return true;}};

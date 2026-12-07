@@ -76,7 +76,9 @@ void Worker(){
     d->process=process;d->pid=pid;return true;
    };
    Request request{};request.id=++id;Response response{};
-   auto result=Exchange(0,request,response,500,verify,&discovered);
+   // Discovery includes two actual engine pulses, just like normal control.
+   // A shorter 500ms read budget could repeatedly miss a loading/low-FPS engine.
+   auto result=Exchange(0,request,response,2500,verify,&discovered);
    if(discovered.process){
     if(result==Result::Ok){game=discovered.process;gamePid=discovered.pid;attachedThisRun=true;Show(L"Authenticated engine discovered in process "+std::to_wstring(gamePid));}
     else CloseHandle(discovered.process);

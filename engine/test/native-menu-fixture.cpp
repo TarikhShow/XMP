@@ -17,6 +17,7 @@ int main(){
  core.local.visible=false;
  core.focused=false;assert(QueueMenu());RefreshMenu();assert(!MenuVisible());core.focused=true;RefreshMenu();assert(MenuVisible());CloseMenu();
  core.focused=false;assert(QueueMenu());CloseMenu();core.focused=true;RefreshMenu();assert(!MenuVisible());
+ core.focused=false;assert(QueueMenu());menu.requestedUntil=ClockMs()-1;core.focused=true;RefreshMenu();assert(!MenuVisible());
  fixture.observe(Event::ConnectRequested);assert(OpenMenu());assert(menu.server->text=="test.invalid:22003");assert(!menu.browse->enabled);CloseMenu();
  fixture.observe(Event::Accepted);fixture.observe(Event::GameplayVerified);
  core.chat=true;assert(!OpenMenu());core.chat=false;core.focused=false;assert(!OpenMenu());core.focused=true;
@@ -25,6 +26,8 @@ int main(){
  assert(menu.server->text=="fixture-server");assert(menu.nick->text=="fixture-local-player");assert(menu.players->text.find("1 players")!=std::string::npos);
  core.mod.client.names={"one","two","three","four","five","[bad]"};menu.refresh();assert(menu.players->text.find("6 players")!=std::string::npos);assert(menu.players->text.find("5. five")!=std::string::npos);assert(menu.players->text.find("[bad]")==std::string::npos);
  assert(menu.players->text.find("20 ms")!=std::string::npos);
+ fixture.observe(Event::ResourcesStarted);core.mod.transferring=true;core.mod.downloaded=42;core.mod.downloadTotal=100;menu.refresh();assert(menu.progress->text.find("42 / 100")!=std::string::npos);assert(!menu.chatButton->enabled);
+ fixture.observe(Event::ResourcesCompleted);core.mod.transferring=false;menu.refresh();assert(menu.progress->text.empty());assert(menu.chatButton->enabled);
  core.mod.client.names.assign(129,"page-player");menu.refresh();assert(menu.total==129);assert(menu.nextButton->enabled);assert(!menu.prev->enabled);
  menu.next(nullptr);assert(menu.offset==128);assert(menu.players->text.find("129. page-player")!=std::string::npos);assert(!menu.nextButton->enabled);
  menu.previous(nullptr);assert(menu.offset==0);menu.next(nullptr);core.mod.client.names.clear();menu.refresh();assert(menu.offset==0);
@@ -39,7 +42,7 @@ int main(){
  core.local.main.settings.visible=false;core.local.visible=false;assert(OpenMenu());core.focused=false;RefreshMenu();assert(!MenuVisible());core.focused=true;assert(OpenMenu());CloseMenu();assert(!MenuVisible());
  assert(OpenMenu());menu.disconnect(nullptr);assert(!MenuVisible());assert(fixture.state()==State::Disconnecting);
  fixture.observe(Event::Disconnected);assert(OpenMenu());menu.shutdown(nullptr);assert(!stopped);assert(menu.quitArmed);
- CloseMenu();assert(OpenMenu());menu.shutdown(nullptr);assert(!stopped);menu.shutdown(nullptr);assert(stopped);assert(!MenuVisible());
+ CloseMenu();assert(OpenMenu());menu.shutdown(nullptr);assert(!stopped);menu.confirmUntil=ClockMs()-1;menu.refresh();assert(!menu.quitArmed);menu.shutdown(nullptr);assert(!stopped);menu.shutdown(nullptr);assert(stopped);assert(!MenuVisible());
  DestroyMenu();assert(CGUIElement::live==0);DestroyMenu();assert(CGUIElement::live==0);
  CreateMenu();DestroyMenu();assert(CGUIElement::live==0);
  std::cout<<"SIMULATED: native hub states, input channels, modal focus, live settings/RTL, 640x480 layout, roster pagination/unavailable, chat/browser/disconnect and confirmed shutdown callbacks passed\n";
