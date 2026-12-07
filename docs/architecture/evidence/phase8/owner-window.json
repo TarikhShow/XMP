@@ -1,0 +1,6 @@
+{
+  "gameplay": "BLOCKED",
+  "gtaLaunched": false,
+  "scope": "Actual native Win32 owner window startup/capture/confirmed close; no Start button clicked",
+  "classification": "PASS"
+}

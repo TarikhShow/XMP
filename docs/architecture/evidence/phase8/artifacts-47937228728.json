@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 16111138293,
+      "node_id": "MDg6QXJ0aWZhY3QxNjExMTEzODI5Mw==",
+      "name": "XMP-native-owner-window-47937228728-NOT-GTA",
+      "size_in_bytes": 7554,
+      "url": "https://api.github.com/repos/TarikhShow/XMP/actions/artifacts/16111138293",
+      "archive_download_url": "https://api.github.com/repos/TarikhShow/XMP/actions/artifacts/16111138293/zip",
+      "expired": false,
+      "digest": "sha256:6efe880e50c28808dfc31a90a86d67aaf98645a95c05fb6b162153724ba4a3c8",
+      "created_at": "2026-12-07T22:44:51Z",
+      "updated_at": "2026-12-07T22:44:51Z",
+      "expires_at": "2026-12-14T22:44:51Z",
+      "workflow_run": {
+        "id": 47937228728,
+        "repository_id": 1485042331,
+        "head_repository_id": 1485042331,
+        "head_branch": "arena/9b9dce2f-xmp",
+        "head_sha": "e808fdb892062ce2f1a8278dc0af3c58e79f6d74"
+      }
+    }
+  ]
+}

@@ -1,0 +1,330 @@
+{
+  "conclusion": "success",
+  "databaseId": 47931672221,
+  "headSha": "864557ccd1076a0904fa3bd9518cabd81186785a",
+  "jobs": [
+    {
+      "completedAt": "2026-12-07T22:13:22Z",
+      "conclusion": "success",
+      "databaseId": 147021453242,
+      "name": "native-validation / Independent MSVC x86 control and Windows IPC",
+      "startedAt": "2026-12-07T22:13:24Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 2,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Compile control and execute Windows IPC independently of engine build",
+          "number": 3,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Mirror IPC output and hashes into check annotations",
+          "number": 4,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Preserve IPC evidence even on failure",
+          "number": 5,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 10,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 11,
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/TarikhShow/XMP/actions/runs/47931672221/job/147021453242"
+    },
+    {
+      "completedAt": "2026-12-07T22:13:22Z",
+      "conclusion": "success",
+      "databaseId": 147021453726,
+      "name": "native-validation / MSVC x86 patched (no GTA evidence)",
+      "startedAt": "2026-12-07T22:13:24Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 2,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 3,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "number": 4,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Existing branding build dependency",
+          "number": 5,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Cache legacy DirectX SDK (upstream build prerequisite)",
+          "number": 6,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Provision legacy SDK on cache miss",
+          "number": 7,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Build real source, verify PE and exports, execute native tests",
+          "number": 8,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Package complete XMP-owned native runtime (never GTA)",
+          "number": 9,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Real Windows install repair and safe uninstall",
+          "number": 10,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Preserve COMPLETE composed native runtime and manifests",
+          "number": 11,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Mirror selected evidence into readable check annotations",
+          "number": 12,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Preserve failures, toolchain logs, hashes and validation binaries",
+          "number": 13,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Cache legacy DirectX SDK (upstream build prerequisite)",
+          "number": 23,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "number": 24,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 25,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 26,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 27,
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/TarikhShow/XMP/actions/runs/47931672221/job/147021453726"
+    },
+    {
+      "completedAt": "2026-12-07T22:13:22Z",
+      "conclusion": "success",
+      "databaseId": 147021453819,
+      "name": "native-validation / MSVC x86 baseline (no GTA evidence)",
+      "startedAt": "2026-12-07T22:13:24Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 2,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 3,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "number": 4,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Existing branding build dependency",
+          "number": 5,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Cache legacy DirectX SDK (upstream build prerequisite)",
+          "number": 6,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Provision legacy SDK on cache miss",
+          "number": 7,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Build real source, verify PE and exports, execute native tests",
+          "number": 8,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Package complete XMP-owned native runtime (never GTA)",
+          "number": 9,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Real Windows install repair and safe uninstall",
+          "number": 10,
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Preserve COMPLETE composed native runtime and manifests",
+          "number": 11,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Mirror selected evidence into readable check annotations",
+          "number": 12,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Preserve failures, toolchain logs, hashes and validation binaries",
+          "number": 13,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Cache legacy DirectX SDK (upstream build prerequisite)",
+          "number": 23,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+          "number": 24,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 25,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 26,
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 27,
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/TarikhShow/XMP/actions/runs/47931672221/job/147021453819"
+    },
+    {
+      "completedAt": "2026-12-07T22:13:22Z",
+      "conclusion": "skipped",
+      "databaseId": 147021455372,
+      "name": "XMP Desktop + bundled engine",
+      "startedAt": "2026-12-07T22:13:22Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/TarikhShow/XMP/actions/runs/47931672221/job/147021455372"
+    },
+    {
+      "completedAt": "2026-12-07T22:13:22Z",
+      "conclusion": "skipped",
+      "databaseId": 147021456102,
+      "name": "collect-native-evidence",
+      "startedAt": "2026-12-07T22:13:22Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/TarikhShow/XMP/actions/runs/47931672221/job/147021456102"
+    },
+    {
+      "completedAt": "2026-12-07T22:13:22Z",
+      "conclusion": "skipped",
+      "databaseId": 147021524255,
+      "name": "publish-verified-beta",
+      "startedAt": "2026-12-07T22:13:28Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/TarikhShow/XMP/actions/runs/47931672221/job/147021524255"
+    }
+  ],
+  "status": "completed",
+  "url": "https://github.com/TarikhShow/XMP/actions/runs/47931672221"
+}

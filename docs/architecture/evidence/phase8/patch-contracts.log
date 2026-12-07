@@ -1,0 +1,7 @@
+XMP native diagnostics applied: /tmp/tmpkc459u72/Client/core/CCore.cpp
+Bridge hooks applied: Client/core/CCore.cpp
+Bridge hooks applied: Client/core/CConnectManager.cpp
+Bridge hooks applied: Client/mods/deathmatch/logic/CClientGame.cpp
+Bridge hooks applied: Client/mods/deathmatch/logic/CResourceFileDownloadManager.cpp
+Native runtime hooks applied: 17
+SIMULATED: native/bridge/runtime patch composition, copied assets, duplicate and late-drift atomic source validation succeeded
