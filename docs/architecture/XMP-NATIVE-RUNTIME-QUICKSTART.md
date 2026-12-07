@@ -5,6 +5,39 @@ control tool, legal notices and an integrity manifest. **No GTA files are includ
 Not a public release. Public-server acceptance/gameplay/input/rendering must still
 be validated on an authorized PC; compiler and transport tests cannot establish them.
 
+## Windows native candidate installer (preferred)
+
+Use the private `XMP-Native-<commit>-Setup-GAMEPLAY-UNVERIFIED.exe` artifact;
+compare its SHA-256 with `installer-result.json`. This is unsigned, not a public
+release or a gameplay certification. Run under your normal Windows user account.
+The installer verifies every runtime manifest entry, registers per-build uninstall
+in Windows Apps, and creates **XMP Native → XMP** and **Real-game diagnostics**
+Start-menu entries. It never installs GTA or changes an existing MTA registration.
+
+Re-run the identical setup to repair. Run a newer setup against the same root to
+update side-by-side; generated coreconfig/servercache settings migrate only to
+absent destinations, and old versions/settings remain. Close XMP/GTA first.
+Uninstall each build through Windows Apps; modified/unrelated files and repair
+backups are intentionally retained. There is no automatic remote update service.
+
+**One owner procedure:** install the candidate, ensure Microsoft legacy DirectX
+runtime is present (the bundled `redist/dxwebsetup.exe` needs internet), then open
+**Real-game diagnostics**. Select your legitimate supported classic GTA folder.
+If the normal engine prompt selects another folder, correct it: diagnostics only
+accept the selected game's PID with this build's core.dll and authenticated IPC.
+Use the server browser, join a compatible server, exercise F10/Escape, physical
+keyboard/mouse, settings/chat and the server scoreboard; disconnect, Stop game,
+then close XMP. Repeat for a restart check. No process is force-killed.
+
+The report opens automatically; files are under `%LOCALAPPDATA%\XMP\Diagnostics`
+in a new random subdirectory. Share `report.json`, `REPORT.txt`, `events.jsonl` and
+separately captured genuine screenshots after reviewing them for personal data.
+The automatic numeric report does not collect raw game logs, server/player names,
+credentials, license data or environment dumps. Physical input, rendered pixels,
+chat delivery and server scoreboard remain BLOCKED until genuinely observed;
+menu callbacks and lifecycle states alone do not pass them. GTA file checks do
+not validate ownership, game version or engine compatibility.
+
 ## Start without Electron
 
 1. Use Windows 10/11 x64 with x86 support and a legally owned supported classic
@@ -65,8 +98,8 @@ is provided. The existing Electron installer is unchanged, not used by this path
 Uninstall deletes only unchanged, hash-matching owned files. It does not recurse
 through directories or remove user logs/configs/extra files/repair backups. It does
 not touch registry/GTA/other installations. Do not feed it untrusted manifests.
-Read-only/locked file failures are explicit; no process is killed. These scripts
-are not an elevated system installer or Windows Add/Remove Programs registration.
+Read-only/locked file failures are explicit; no process is killed. The portable commands above do not register Windows Apps; the native candidate
+installer does, per user and per build.
 
 ## Return genuine runtime results
 

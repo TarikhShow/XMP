@@ -39,7 +39,7 @@ try {
   if(@($events | Where-Object {$_.event -eq 'engine' -and $_.b -eq 1 -and $_.c -eq 1}).Count){$checks.gameProcess='PASS'}
   if($checks.gameProcess -eq 'PASS' -and @($events | Where-Object {$_.event -eq 'ipc' -and $_.b -eq 0}).Count){$checks.engineIPC='PASS'}
   $life=@($events | Where-Object {$_.event -eq 'lifecycle'})
-  foreach($pair in @(@('engineReady',2),@('connection',4),@('resources',6),@('gameplayState',8),@('disconnect',10))){if(@($life | Where-Object {$_.b -eq $pair[1]}).Count){$checks[$pair[0]]='PASS'}}
+  foreach($pair in @(@('engineReady',2),@('connection',4),@('resources',7),@('gameplayState',8),@('disconnect',10))){if(@($life | Where-Object {$_.b -eq $pair[1]}).Count){$checks[$pair[0]]='PASS'}}
   if(@($events | Where-Object {$_.event -eq 'menu' -and $_.a -gt 0 -and $_.b -gt 0}).Count){$checks.menuVisibilityEvents='PASS'}
   if(@($events | Where-Object {$_.event -eq 'input' -and $_.a -gt 0 -and $_.b -gt 0}).Count){$checks.inputOwnershipEvents='PASS'}
   if(@($events | Where-Object {$_.event -eq 'gameExit' -and $_.a -eq 0 -and $_.b -eq 1 -and $_.c -eq 0}).Count){$checks.shutdown='PASS'}

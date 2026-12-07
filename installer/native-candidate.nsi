@@ -22,7 +22,7 @@ InstallDir "$LOCALAPPDATA\XMP Native"
 !insertmacro MUI_LANGUAGE "English"
 Function .onInit
  ${IfNot} ${RunningX64}
-  MessageBox MB_ICONSTOP "This candidate requires Windows x64 (native engine is x86)."
+  MessageBox MB_ICONSTOP "This candidate requires Windows x64 (native engine is x86)." /SD IDOK
   Abort
  ${EndIf}
 FunctionEnd
@@ -36,7 +36,7 @@ Section "Native client"
  nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\tools\Deploy-XmpCandidate.ps1" -Action Install -Root "$INSTDIR" -Build "${BUILD}" -Payload "$PLUGINSDIR\runtime"'
  Pop $0
  ${If} $0 != 0
-  MessageBox MB_ICONSTOP "Installation/repair failed; no success was declared. Close XMP/GTA, check free space and retry. Modified settings are retained. See Details."
+  MessageBox MB_ICONSTOP "Installation/repair failed; no success was declared. Close XMP/GTA, check free space and retry. Modified settings are retained. See Details." /SD IDOK
   SetErrorLevel 1
   Abort
  ${EndIf}
@@ -65,7 +65,7 @@ Section "Uninstall"
  nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\tools\Deploy-XmpCandidate.ps1" -Action Uninstall -Root "$INSTDIR" -Build "${BUILD}"'
  Pop $0
  ${If} $0 != 0
-  MessageBox MB_ICONSTOP "Safe uninstall stopped. Modified/unrelated files were not recursively removed. See Details."
+  MessageBox MB_ICONSTOP "Safe uninstall stopped. Modified/unrelated files were not recursively removed. See Details." /SD IDOK
   SetErrorLevel 1
   Abort
  ${EndIf}
