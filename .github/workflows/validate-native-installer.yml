@@ -31,10 +31,12 @@ jobs:
           if ($run.headBranch -ne 'arena/9b9dce2f-xmp' -or $run.status -ne 'completed') { throw 'Wrong branch or unfinished source' }
           gh run download $env:SOURCE_RUN --pattern "XMP-COMPLETE-Native-Runtime-*-GAMEPLAY-UNVERIFIED" --dir dist/native-runtime
           if ($LASTEXITCODE) { throw 'Download failed' }
-          $result=Get-Content dist/native-runtime/package-result.json -Raw | ConvertFrom-Json
-          $zip=Join-Path 'dist/native-runtime' $result.archive
+          $resultFile=Get-ChildItem dist/native-runtime -Filter package-result.json -Recurse | Select-Object -First 1
+          if (!$resultFile) { throw 'Complete package result absent' }
+          $result=Get-Content $resultFile.FullName -Raw | ConvertFrom-Json
+          $zip=Join-Path $resultFile.DirectoryName $result.archive
           if ((Get-FileHash $zip).Hash -ne $result.sha256) { throw 'Archive hash mismatch' }
-          Expand-Archive $zip dist/native-runtime/runtime
+          Expand-Archive $zip dist/native-runtime/runtime -Force
           $manifest=Get-Content dist/native-runtime/runtime/runtime-manifest.json -Raw | ConvertFrom-Json
           if ($manifest.sourceCommit -ne $run.headSha) { throw 'Source mismatch' }
       - name: Compile and exercise actual NSIS installation
