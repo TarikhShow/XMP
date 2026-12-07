@@ -26,6 +26,13 @@ int main(){
  test(c.observe(Event::ShutdownRequested)==Outcome::Applied);test(c.observe(Event::ConnectRequested)==Outcome::Rejected);test(c.observe(Event::CoreStopped)==Outcome::Applied);test(c.state()==State::Stopped);
  for(auto failure:{Event::Timeout,Event::UnexpectedExit,Event::Crash,Event::EngineError}){auto f=ready();test(f.observe(failure)==Outcome::Applied);test(f.state()==State::Error);test(f.observe(failure)==Outcome::Duplicate);}
  auto early=ready();early.observe(Event::ConnectRequested);early.observe(Event::ResourcesStarted);test(early.observe(Event::Accepted)==Outcome::Applied);test(early.state()==State::LoadingResources);early.observe(Event::ResourcesCompleted);test(early.state()==State::Connected);
+ // Cleanup must not erase the observed reason before a new genuine attempt.
+ auto failure=ready();failure.observe(Event::ConnectRequested);failure.observe(Event::Rejected);
+ test(failure.hasFailure());test(failure.failure()==Event::Rejected);failure.observe(Event::Disconnected);
+ test(failure.state()==State::Ready);test(failure.hasFailure());test(failure.failure()==Event::Rejected);
+ failure.observe(Event::ConnectRequested);test(!failure.hasFailure());
+ failure.observe(Event::Timeout);failure.observe(Event::EngineError);test(failure.failure()==Event::Timeout);
+ failure.observe(Event::Disconnected);failure.observe(Event::ShutdownRequested);test(failure.observe(Event::ConnectRequested)==Outcome::Rejected);
  // Every invalid enum rejects without state mutation.
  for(unsigned i=17;i<1024;++i){auto f=ready();test(f.observe(static_cast<Event>(i))==Outcome::Rejected);test(f.state()==State::Ready);}
  std::array<unsigned char,32> key{};key.fill(0xa5);Validator validator(key);Request r{};r.id=1;r.token=key;

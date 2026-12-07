@@ -14,17 +14,18 @@ struct SString:std::string {
  operator const char*()const{return c_str();}
 };
 struct CVector2D{float fX,fY;CVector2D(float x,float y):fX(x),fY(y){}};
-enum {CGUI_ALIGN_RIGHT,CGUI_ALIGN_LEFT};
+enum {CGUI_ALIGN_RIGHT,CGUI_ALIGN_LEFT,INPUT_CORE,INPUT_MOD};
 class CGUIElement;
 struct GUI_CALLBACK:std::function<bool(CGUIElement*)>{template<class C>GUI_CALLBACK(bool(C::*f)(CGUIElement*),C* c):std::function<bool(CGUIElement*)>([=](CGUIElement* e){return(c->*f)(e);}){}};
 class CGUIElement {
 public:
  inline static int live=0;
+ CVector2D position{0,0},size{0,0};
  bool visible=false,enabled=true;std::string text;int align=0;
  std::vector<CGUIElement*> children;std::function<bool(CGUIElement*)> callback;
  CGUIElement(){++live;}
  virtual ~CGUIElement(){for(auto* p:children)delete p;--live;}
- void SetPosition(CVector2D){}void SetSize(CVector2D){}void SetVisible(bool v){visible=v;}bool IsVisible(){return visible;}
+ void SetPosition(CVector2D p){position=p;}void SetSize(CVector2D s){size=s;}void SetVisible(bool v){visible=v;}bool IsVisible(){return visible;}
  void SetEnabled(bool e){enabled=e;}void SetAlwaysOnTop(bool){}void Activate(){}
  void SetText(const char* s){text=s;}void SetClickHandler(GUI_CALLBACK f){callback=std::move(f);}
 };
@@ -34,36 +35,41 @@ class CGUIButton:public CGUIElement{};
 class CGUIWindow:public CGUIElement{public:void SetMovable(bool){}void SetSizingEnabled(bool){}void SetCloseClickHandler(GUI_CALLBACK f){callback=std::move(f);}};
 class CGUI {
 public:
+ int channel=INPUT_MOD;CVector2D resolution{1280,720};
+ void SelectInputHandlers(int c){channel=c;}
  CGUIWindow* root=nullptr;bool input=false;float alpha=0.3f;
  void SetCursorAlpha(float a){alpha=a;}float GetCurrentServerCursorAlpha(){return 0.3f;}
  CGUIWindow* CreateWnd(CGUIElement*,const char*){root=new CGUIWindow;return root;}
  CGUILabel* CreateLabel(CGUIElement* p,const char*){auto* q=new CGUILabel;p->children.push_back(q);return q;}
  CGUIMemo* CreateMemo(CGUIElement* p,const char*){auto* q=new CGUIMemo;p->children.push_back(q);return q;}
  CGUIButton* CreateButton(CGUIElement* p,const char* s){auto* q=new CGUIButton;q->text=s;p->children.push_back(q);return q;}
- CVector2D GetResolution(){return {1280,720};}bool GetGUIInputEnabled(){return input;}
+ CVector2D GetResolution(){return resolution;}bool GetGUIInputEnabled(){return input;}
  void DestroyElementRecursive(CGUIElement* p){delete p;root=nullptr;}
 };
-class CSettings {public:bool visible=false;void SetVisible(bool v){visible=v;}};
-class Browser {public:void SetVisible(bool){}};
+class CSettings {public:bool visible=false;bool IsVisible(){return visible;}void SetVisible(bool v){visible=v;}};
+class Browser {public:bool visible=false;bool IsVisible(){return visible;}void SetVisible(bool v){visible=v;}};
 class CMainMenu {public:Browser browser;Browser* GetServerBrowser(){return &browser;}CSettings settings;CSettings* GetSettingsWindow(){return &settings;}};
 class CLocalGUI {public:bool visible=false;CMainMenu main;bool IsMainMenuVisible(){return visible;}void SetMainMenuVisible(bool v){visible=v;}CMainMenu* GetMainMenu(){return &main;}};
-class CVars{public:void Get(const char*,SString& out){out="en_US";}};
+class CVars{public:SString locale="en_US",nickname="saved-player";void Get(const char* key,SString& out){out=std::string(key)=="locale"?locale:nickname;}};
 class Console {public:bool visible=false;bool IsVisible(){return visible;}};
 class Client{public:std::vector<SString> names={"actual-fixture-player"};void GetPlayerNames(std::vector<SString>& output){output=names;}};
-class Mod {public:Client client;bool IsLoaded(){return true;}Client* GetClient(){return &client;}
+class Mod {public:bool loaded=true,available=true;Client client;bool IsLoaded(){return loaded;}Client* GetClient(){return &client;}
  bool TriggerCommand(const char*,std::size_t,const void* data,std::size_t){
+  if(!available)return false;
   auto* q=static_cast<const XmpNative::SnapshotQuery*>(data);*q->output={};
   std::snprintf(q->output->nickname,128,"fixture-local-player");q->output->total=static_cast<unsigned>(client.names.size());
   for(unsigned i=q->offset;i<client.names.size()&&q->output->count<XmpNative::SnapshotPlayers;++i){auto& row=q->output->players[q->output->count++];std::snprintf(row.nickname,128,"%s",client.names[i].c_str());row.ping=i+20;}
   return true;}};
 
+class ConnectManager {public:const char* GetTargetHost(){return "test.invalid";}unsigned GetTargetPort(){return 22003;}};
 class CCore {
 public:
- CGUI gui;CLocalGUI local;CVars vars;Console console;Mod mod;bool focused=true,chat=false;
+ ConnectManager connect;ConnectManager* GetConnectManager(){return &connect;}
+ CGUI gui;CLocalGUI local;CVars vars;Console console;Mod mod;bool focused=true,chat=false,modal=false;
  static CCore& GetSingleton(){static CCore core;return core;}
  CGUI* GetGUI(){return &gui;}CVars* GetCVars(){return &vars;}Mod* GetModManager(){return &mod;}
  CLocalGUI* GetLocalGUI(){return &local;}Console* GetConsole(){return &console;}
- bool IsFocused(){return focused;}bool IsChatInputEnabled(){return chat;}
+ bool IsMessageBoxVisible(){return modal;}bool IsFocused(){return focused;}bool IsChatInputEnabled(){return chat;}
  SString GetLastConnectedServerName(){return "fixture-server";}
  void EnableChatInput(char*,unsigned long){chat=true;}
 };

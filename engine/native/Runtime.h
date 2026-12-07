@@ -11,10 +11,12 @@ void DestroyMenu();
 bool MenuVisible();
 bool ToggleMenu();
 bool OpenMenu();
+bool CanOpenMenu();
 void RefreshMenu();
 void CloseMenu();
 void OpenSettings();
 void OpenBrowser();
 void RequestDisconnect();
+bool RequestShutdown();
 const Coordinator& Lifecycle();
 }

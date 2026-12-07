@@ -8,6 +8,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 CORE_INCLUDE = ('#include "StdInc.h"', '#include "StdInc.h"\n#include "XmpNative/Runtime.h"')
 GAME_INCLUDE = ('#include "StdInc.h"', '#include "StdInc.h"\n#include "XmpNative/GameEvents.h"')
 PATCHES = {
+ 'Client/gui/CGUI_Impl.cpp': [
+  ('bool CGUI_Impl::Event_MouseClick(const CEGUI::EventArgs& Args)\n{', 'bool CGUI_Impl::Event_MouseClick(const CEGUI::EventArgs& Args)\n{\n    const auto eventChannel = m_Channel; // Object callbacks may change active menus.'),
+  ('if (m_MouseClickHandlers[m_Channel])', 'if (m_MouseClickHandlers[eventChannel])'),
+  ('m_MouseClickHandlers[m_Channel](NewArgs);', 'm_MouseClickHandlers[eventChannel](NewArgs);')],
  'Client/loader/MainFunctions.cpp': [
   ('int LaunchGame(SString strCmdLine)\n{', 'int LaunchGame(SString strCmdLine)\n{\n    const bool xmpNativeSession = GetEnvironmentVariableW(L"XMP_CONTROL_SESSION", nullptr, 0) != 0;'),
   ('            if (status == WAIT_TIMEOUT)\n            {\n                CStuckProcessDetector detector', '            if (status == WAIT_TIMEOUT && !xmpNativeSession)\n            {\n                CStuckProcessDetector detector'),
@@ -31,9 +35,21 @@ PATCHES = {
   ('        return (m_pLocalGUI->IsCursorForcedVisible());', '        return (XmpNative::MenuVisible() || m_pLocalGUI->IsCursorForcedVisible());'),
   ('    m_pCommands->Add("ver", _("shows the version"), CCommandFuncs::Ver);', '    m_pCommands->Add("ver", _("shows the version"), CCommandFuncs::Ver);\n    m_pCommands->Add("xmpmenu", _("opens the XMP in-game menu"), [](const char*) { XmpNative::ToggleMenu(); }, false, false);'),
  ],
+ 'Client/mods/deathmatch/logic/CTransferBox.h': [(
+  '    uint64_t GetDownloadTotalSize() const { return m_downloadTotalSize; }',
+  '    uint64_t GetDownloadTotalSize() const { return m_downloadTotalSize; }\n    uint64_t GetDownloadedSize() const { return m_xmpDownloaded; }') ,
+  ('    uint64_t    m_downloadTotalSize = 0;', '    uint64_t    m_downloadTotalSize = 0;\n    uint64_t    m_xmpDownloaded = 0;')],
+ 'Client/mods/deathmatch/logic/CTransferBox.cpp': [(
+  'void CTransferBox::SetDownloadProgress(uint64_t downloadedSizeTotal)\n{',
+  'void CTransferBox::SetDownloadProgress(uint64_t downloadedSizeTotal)\n{\n    m_xmpDownloaded = downloadedSizeTotal;'),
+  ('    m_downloadTotalSize = 0;', '    m_downloadTotalSize = 0;\n    m_xmpDownloaded = 0;')],
  'Client/core/CCore.h': [(
   'bool IsCursorControlsToggled() { return m_bCursorToggleControls; }',
-  'bool IsCursorControlsToggled();')],
+  'bool IsCursorControlsToggled();'),
+  ('    void        RemoveMessageBox(bool bNextFrame = false);', '    void        RemoveMessageBox(bool bNextFrame = false);\n    bool IsMessageBoxVisible() const { return m_pMessageBox != nullptr; }')],
+ 'Client/core/CConnectManager.h': [(
+  '    bool WasQuickConnect() const noexcept { return m_quickConnect; }',
+  '    const std::string& GetTargetHost() const { return m_strHost; }\n    unsigned short GetTargetPort() const { return m_usPort; }\n    bool WasQuickConnect() const noexcept { return m_quickConnect; }')],
  'Client/core/CConnectManager.cpp': [CORE_INCLUDE,
   ('bool CConnectManager::Abort()\n{', 'bool CConnectManager::Abort()\n{\n    const bool xmpWasConnecting = m_bIsConnecting;'),
   ('    m_bIsConnecting = true;', '    XmpNative::Observe(XmpNative::Event::ConnectRequested);\n    m_bIsConnecting = true;'),
@@ -57,7 +73,7 @@ PATCHES = {
  ],
  'Client/core/CKeyBinds.cpp': [CORE_INCLUDE,
   ('                                                    {"F12", true, "screenshot", NULL},', '                                                    {"F12", true, "screenshot", NULL},\n                                                    {"F10", true, "xmpmenu", NULL},'),
-  ('                    if (bInputGoesToGUI)\n                        break;', '                    if (bInputGoesToGUI && !(XmpNative::MenuVisible() && static_cast<CCommandBind*>(bind.get())->command == "xmpmenu" && !static_cast<CCommandBind*>(bind.get())->wasCreatedByScript))\n                        break;'),
+  ('                    if (bInputGoesToGUI)\n                        break;', '                    if (bInputGoesToGUI && !(XmpNative::CanOpenMenu() && static_cast<CCommandBind*>(bind.get())->command == "xmpmenu" && !static_cast<CCommandBind*>(bind.get())->wasCreatedByScript))\n                        break;'),
  ],
  'Client/mods/deathmatch/CClient.cpp': [
   ('#include <StdInc.h>', '#include <StdInc.h>\n#include "logic/XmpNative/GameSnapshot.h"\n#include "logic/XmpNative/GameEvents.h"'),
@@ -66,11 +82,17 @@ PATCHES = {
     {
         if (!userdata || userdataSize != sizeof(XmpNative::SnapshotQuery) || !g_pClientGame) return false;
         const auto& query = *static_cast<const XmpNative::SnapshotQuery*>(userdata);
-        if (query.version != 3 || query.size != sizeof(query) || !query.output) return false;
+        if (query.version != 4 || query.size != sizeof(query) || !query.output) return false;
         auto* player = g_pClientGame->GetLocalPlayer();
         if (!player) return false;
         XmpNative::GameSnapshot result{};
         strncpy_s(result.nickname, sizeof(result.nickname), player->GetNick(), _TRUNCATE);
+        result.transferring = g_pClientGame->GetResourceFileDownloadManager()->IsTransferringInitialFiles();
+        if (result.transferring)
+        {
+            result.downloaded = g_pClientGame->GetTransferBox()->GetDownloadedSize();
+            result.downloadTotal = g_pClientGame->GetTransferBox()->GetDownloadTotalSize();
+        }
         auto* players = g_pClientGame->GetPlayerManager();
         unsigned index = 0;
         for (auto it = players->IterBegin(); it != players->IterEnd(); ++it, ++index)

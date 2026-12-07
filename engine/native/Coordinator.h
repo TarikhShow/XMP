@@ -17,12 +17,16 @@ class Coordinator {
     State state_ = State::Idle;
     bool accepted_ = false, resources_ = false, gameplay_ = false, shutdown_ = false;
     std::uint64_t revision_ = 0;
+    bool failed_ = false;
+    Event failure_ = Event::EngineError;
 public:
     const std::array<Observation,16>& observations() const { return observations_; }
     unsigned observationCount() const { return count_; }
     State state() const { return state_; }
     std::uint64_t revision() const { return revision_; }
     bool shutdownRequested() const { return shutdown_; }
+    bool hasFailure() const { return failed_; }
+    Event failure() const { return failure_; }
     Outcome observe(Event e) {
         if(count_ && observations_[count_-1].event==e)return Outcome::Duplicate;
         State next = state_;
@@ -32,7 +36,7 @@ public:
         case Event::EngineReady: if (state_ != State::Initializing) return state_ == State::Ready ? Outcome::Duplicate : Outcome::Rejected; next = State::Ready; break;
         case Event::ConnectRequested:
             if (shutdown_ || (state_ != State::Ready && state_ != State::Error)) return Outcome::Rejected;
-            accepted_ = resources_ = gameplay_ = false; next = State::Connecting; break;
+            failed_ = false; accepted_ = resources_ = gameplay_ = false; next = State::Connecting; break;
         case Event::Accepted:
             if (accepted_) return (state_ == State::Connected || state_ == State::LoadingResources || state_ == State::InGame) ? Outcome::Duplicate : Outcome::Rejected;
             if (state_ != State::Connecting && state_ != State::LoadingResources) return Outcome::Rejected;
@@ -74,6 +78,7 @@ public:
             next = State::Error; break;
         default: return Outcome::Rejected;
         }
+        if(e==Event::Rejected||e==Event::Timeout||e==Event::EngineError||e==Event::UnexpectedExit||e==Event::Crash){failed_=true;failure_=e;}
         state_ = next; ++revision_;
         if(count_==observations_.size()){for(unsigned i=1;i<count_;++i)observations_[i-1]=observations_[i];--count_;}
         observations_[count_++]={revision_,e,state_};

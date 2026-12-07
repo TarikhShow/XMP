@@ -5,26 +5,40 @@
 #include <cassert>
 #include <iostream>
 #include "../native/Menu.cpp"
-namespace XmpNative {static Coordinator fixture;void RequestDisconnect(){fixture.observe(Event::DisconnectRequested);CloseMenu();}const Coordinator& Lifecycle(){return fixture;}}
+namespace XmpNative {static Coordinator fixture;bool stopped=false;bool RequestShutdown(){stopped=true;fixture.observe(Event::ShutdownRequested);CloseMenu();return true;}void RequestDisconnect(){fixture.observe(Event::DisconnectRequested);CloseMenu();}const Coordinator& Lifecycle(){return fixture;}}
 int main(){
  using namespace XmpNative;auto& core=CCore::GetSingleton();
- CreateMenu();assert(CGUIElement::live==12);assert(!MenuVisible());assert(!OpenMenu());
- fixture.observe(Event::Start);fixture.observe(Event::Initialize);fixture.observe(Event::EngineReady);fixture.observe(Event::ConnectRequested);fixture.observe(Event::Accepted);fixture.observe(Event::GameplayVerified);
+ CreateMenu();assert(CGUIElement::live==15);assert(!MenuVisible());assert(!OpenMenu());
+ fixture.observe(Event::Start);fixture.observe(Event::Initialize);fixture.observe(Event::EngineReady);
+ core.local.visible=true;assert(OpenMenu());assert(core.gui.channel==INPUT_CORE);
+ assert(menu.players->text==Text_unavailable(false));assert(menu.nick->text.find("saved-player")!=std::string::npos);assert(menu.browse->enabled);assert(!menu.chatButton->enabled);
+ menu.servers(nullptr);assert(!MenuVisible());assert(core.local.main.browser.visible);assert(!OpenMenu());core.local.main.browser.visible=false;
+ assert(OpenMenu());core.modal=true;RefreshMenu();assert(!MenuVisible());assert(!OpenMenu());core.modal=false;
+ core.local.visible=false;
+ fixture.observe(Event::ConnectRequested);assert(OpenMenu());assert(menu.server->text=="test.invalid:22003");assert(!menu.browse->enabled);CloseMenu();
+ fixture.observe(Event::Accepted);fixture.observe(Event::GameplayVerified);
  core.chat=true;assert(!OpenMenu());core.chat=false;core.focused=false;assert(!OpenMenu());core.focused=true;
  core.gui.input=true;assert(!OpenMenu());core.gui.input=false;
  assert(OpenMenu());assert(MenuVisible());assert(core.gui.alpha==1.0f);assert(OpenMenu());
- auto* root=core.gui.root;assert(root->children[1]->text=="fixture-server");assert(root->children[2]->text=="fixture-local-player");assert(root->children[3]->text.find("1 players")!=std::string::npos);
- core.mod.client.names={"one","two","three","four","five","[bad]"};menu.refresh();assert(root->children[3]->text.find("6 players")!=std::string::npos);assert(root->children[3]->text.find("5. five")!=std::string::npos);assert(root->children[3]->text.find("[bad]")==std::string::npos);
- assert(root->children[3]->text.find("20 ms")!=std::string::npos);
- core.mod.client.names.assign(129,"page-player");menu.refresh();assert(menu.total==129);
- menu.next(nullptr);assert(menu.offset==128);assert(root->children[3]->text.find("129. page-player")!=std::string::npos);
+ assert(menu.server->text=="fixture-server");assert(menu.nick->text=="fixture-local-player");assert(menu.players->text.find("1 players")!=std::string::npos);
+ core.mod.client.names={"one","two","three","four","five","[bad]"};menu.refresh();assert(menu.players->text.find("6 players")!=std::string::npos);assert(menu.players->text.find("5. five")!=std::string::npos);assert(menu.players->text.find("[bad]")==std::string::npos);
+ assert(menu.players->text.find("20 ms")!=std::string::npos);
+ core.mod.client.names.assign(129,"page-player");menu.refresh();assert(menu.total==129);assert(menu.nextButton->enabled);assert(!menu.prev->enabled);
+ menu.next(nullptr);assert(menu.offset==128);assert(menu.players->text.find("129. page-player")!=std::string::npos);assert(!menu.nextButton->enabled);
  menu.previous(nullptr);assert(menu.offset==0);menu.next(nullptr);core.mod.client.names.clear();menu.refresh();assert(menu.offset==0);
- assert(ToggleMenu());assert(!MenuVisible());assert(core.gui.alpha==0.3f);assert(ToggleMenu());
- root->children[5]->callback(root->children[5]);assert(core.chat);assert(!MenuVisible());core.chat=false;
- assert(OpenMenu());root->children[4]->callback(root->children[4]);assert(!MenuVisible());assert(core.local.visible&&core.local.main.settings.visible);
- core.local.visible=false;assert(OpenMenu());core.focused=false;RefreshMenu();assert(!MenuVisible());core.focused=true;assert(OpenMenu());CloseMenu();assert(!MenuVisible());
+ core.mod.available=false;menu.refresh();assert(menu.players->text==Text_unavailable(false));core.mod.available=true;
+ core.gui.resolution={640,480};core.vars.locale="fa_IR";menu.refresh();assert(menu.rtl);assert(menu.status->align==CGUI_ALIGN_RIGHT);
+ assert(menu.settingsButton->position.fX>menu.back->position.fX);
+ assert(menu.window->position.fY>=0);assert(menu.window->position.fY+menu.window->size.fY<=480);
+ for(auto* child:menu.window->children){assert(child->position.fX>=0&&child->position.fY>=0);assert(child->position.fX+child->size.fX<=menu.window->size.fX);assert(child->position.fY+child->size.fY<=menu.window->size.fY);}
+ assert(ToggleMenu());assert(!MenuVisible());assert(core.gui.alpha==0.3f);assert(core.gui.channel==INPUT_MOD);assert(ToggleMenu());
+ menu.chat(nullptr);assert(core.chat);assert(!MenuVisible());core.chat=false;
+ assert(OpenMenu());menu.settings(nullptr);assert(!MenuVisible());assert(core.local.visible&&core.local.main.settings.visible);
+ core.local.main.settings.visible=false;core.local.visible=false;assert(OpenMenu());core.focused=false;RefreshMenu();assert(!MenuVisible());core.focused=true;assert(OpenMenu());CloseMenu();assert(!MenuVisible());
  assert(OpenMenu());menu.disconnect(nullptr);assert(!MenuVisible());assert(fixture.state()==State::Disconnecting);
+ fixture.observe(Event::Disconnected);assert(OpenMenu());menu.shutdown(nullptr);assert(!stopped);assert(menu.quitArmed);
+ CloseMenu();assert(OpenMenu());menu.shutdown(nullptr);assert(!stopped);menu.shutdown(nullptr);assert(stopped);assert(!MenuVisible());
  DestroyMenu();assert(CGUIElement::live==0);DestroyMenu();assert(CGUIElement::live==0);
  CreateMenu();DestroyMenu();assert(CGUIElement::live==0);
- std::cout<<"SIMULATED: native menu open/close/focus exclusion/settings/chat/snapshot/recursive cleanup assertions succeeded\n";
+ std::cout<<"SIMULATED: native hub states, input channels, modal focus, live settings/RTL, 640x480 layout, roster pagination/unavailable, chat/browser/disconnect and confirmed shutdown callbacks passed\n";
 }

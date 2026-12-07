@@ -5,6 +5,7 @@
 #include "PipeServer.h"
 #include "GameSnapshot.h"
 #include "SafeText.h"
+#include "MenuText.h"
 #include <game/CSettings.h>
 #include <cstdio>
 #include <atomic>
@@ -12,12 +13,12 @@ namespace XmpNative {
 static Coordinator coordinator;
 static std::atomic<bool> crashObserved{false};
 static PipeServer control;
-static bool started=false, shutdownPending=false, cooperativeShutdown=false;
+static bool started=false, shutdownPending=false, cooperativeShutdown=false, homePending=false;
 bool CooperativeShutdown(){return cooperativeShutdown;}
 static unsigned long long shutdownAt=0;
 static std::uint64_t shutdownId=0;
 const Coordinator& Lifecycle(){return coordinator;}
-void Observe(Event event){if(event==Event::Crash){coordinator.observe(event);return;}if(coordinator.observe(event)==Outcome::Applied){if(event==Event::Disconnected||event==Event::ShutdownRequested)CloseMenu();else RefreshMenu();}}
+void Observe(Event event){if(event==Event::Crash){coordinator.observe(event);return;}if(coordinator.observe(event)==Outcome::Applied){if(event==Event::EngineReady||event==Event::Disconnected)homePending=true;if(event==Event::Disconnected||event==Event::ShutdownRequested)CloseMenu();else RefreshMenu();}}
 static Response Dispatch(const Request& request) {
     Response response{};response.id=request.id;response.result=Result::Ok;
     auto& core=CCore::GetSingleton();
@@ -29,9 +30,16 @@ static Response Dispatch(const Request& request) {
         if(state==State::Connected||state==State::LoadingResources||state==State::InGame){
             GameSnapshot snapshot{};SnapshotQuery query{};query.output=&snapshot;
             auto* mod=core.GetModManager();
-            if(mod&&mod->IsLoaded()&&mod->TriggerCommand(SnapshotCommand,sizeof(SnapshotCommand)-1,&query,sizeof(query)))identity=SafeText(snapshot.nickname);
+            if(mod&&mod->IsLoaded()&&mod->TriggerCommand(SnapshotCommand,sizeof(SnapshotCommand)-1,&query,sizeof(query))){
+                identity=SafeText(snapshot.nickname);
+                if(snapshot.transferring)identity+=" | downloadBytes="+std::to_string(snapshot.downloaded)+"/"+std::to_string(snapshot.downloadTotal);
+            }
             ::_snprintf_s(response.payload,sizeof(response.payload),_TRUNCATE,"nick=%s | server=%s",identity.c_str(),SafeText(core.GetLastConnectedServerName()).c_str());
         }else ::_snprintf_s(response.payload,sizeof(response.payload),_TRUNCATE,"nick=%s",identity.c_str());
+        std::string detail=response.payload;
+        if(state==State::Connecting)detail+=" | target="+SafeText(core.GetConnectManager()->GetTargetHost())+":"+std::to_string(core.GetConnectManager()->GetTargetPort());
+        if(coordinator.hasFailure())detail+=" | "+std::string(Text_failure(false,coordinator.failure()));
+        ::_snprintf_s(response.payload,sizeof(response.payload),_TRUNCATE,"%s",detail.c_str());
         response.bytes=static_cast<unsigned short>(std::strlen(response.payload));break;
     }
     case Op::Settings: {
@@ -52,12 +60,16 @@ static Response Dispatch(const Request& request) {
     case Op::Disconnect:
         if(coordinator.shutdownRequested() || (coordinator.state()!=State::Connecting&&coordinator.state()!=State::Connected&&coordinator.state()!=State::LoadingResources&&coordinator.state()!=State::InGame&&coordinator.state()!=State::Error)){response.result=Result::InvalidState;break;}
         RequestDisconnect();response.result=Result::Queued;break;
-    case Op::Browser: CloseMenu();OpenBrowser();break;
-    case Op::ShowSettings: CloseMenu();OpenSettings();break;
+    case Op::Browser:
+        if(coordinator.shutdownRequested()||(coordinator.state()!=State::Ready&&coordinator.state()!=State::Error)){response.result=Result::InvalidState;break;}
+        CloseMenu();OpenBrowser();break;
+    case Op::ShowSettings:
+        if(coordinator.shutdownRequested()){response.result=Result::InvalidState;break;}
+        CloseMenu();OpenSettings();break;
     case Op::OpenMenu: response.result=OpenMenu()?Result::Ok:Result::Unavailable;break;
     case Op::Shutdown:
-        if(coordinator.observe(Event::ShutdownRequested)!=Outcome::Applied){response.result=Result::InvalidState;break;}
-        CloseMenu();cooperativeShutdown=true;shutdownPending=true;shutdownAt=ClockMs();shutdownId=request.id;response.result=Result::Queued;break;
+        if(!RequestShutdown()){response.result=Result::InvalidState;break;}
+        shutdownId=request.id;response.result=Result::Queued;break;
     default:response.result=Result::Invalid;break;
     }
     response.state=coordinator.state();response.revision=coordinator.revision();
@@ -66,10 +78,16 @@ static Response Dispatch(const Request& request) {
     return response;
 }
 void RequestDisconnect() {
+    if(coordinator.shutdownRequested())return;
+    const bool cancelling=coordinator.state()==State::Connecting;
     if(coordinator.observe(Event::DisconnectRequested)!=Outcome::Applied)return;
     CloseMenu();auto& core=CCore::GetSingleton();
     if(core.GetModManager()->IsLoaded())core.GetModManager()->RequestUnload();
-    else {core.GetConnectManager()->Abort();Observe(Event::Disconnected);}
+    else {core.GetConnectManager()->Abort();if(cancelling)core.RemoveMessageBox(true);Observe(Event::Disconnected);}
+}
+bool RequestShutdown(){
+    if(coordinator.observe(Event::ShutdownRequested)!=Outcome::Applied)return false;
+    CloseMenu();cooperativeShutdown=true;shutdownPending=true;shutdownAt=ClockMs();shutdownId=0;homePending=false;return true;
 }
 void Pulse() {
     if(crashObserved.exchange(false,std::memory_order_relaxed))Observe(Event::Crash);
@@ -81,9 +99,10 @@ void Pulse() {
     }
     control.pulse(Dispatch);
     RefreshMenu();
+    if(homePending&&coordinator.state()==State::Ready&&OpenMenu())homePending=false;
     // Prefer an observed response receipt. A lost receipt has a bounded fallback;
     // this schedules a requested action, never asserts Stopped or gameplay success.
-    if(shutdownPending&&(control.received(shutdownId)||ClockMs()-shutdownAt>=2500)){shutdownPending=false;CCore::GetSingleton().Quit();}
+    if(shutdownPending&&(!shutdownId||control.received(shutdownId)||ClockMs()-shutdownAt>=2500)){shutdownPending=false;CCore::GetSingleton().Quit(false);}
 }
 void Stop(){control.stop();Observe(Event::ShutdownRequested);DestroyMenu();}
 }
