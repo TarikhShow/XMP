@@ -80,10 +80,11 @@ void Worker(){
     Request request{};request.id=++id;request.op=op==2?Op::Disconnect:op==3?Op::Shutdown:op==4?Op::Browser:op==5?Op::ShowSettings:Op::Status;Response response{};
     auto result=Exchange(gamePid,request,response);lastPoll=GetTickCount64();
     if(request.op==Op::Shutdown&&result==Result::Queued)quitRequested=true;
-    if(result==Result::Ok||result==Result::Queued){auto name=Name(response.state);std::wstring text=L"Native engine: ";for(const char* p=name;*p;++p)text+=wchar_t(*p);text+=L" | revision "+std::to_wstring(response.revision);if(quitRequested)text+=L" | shutdown requested, awaiting process exit";Show(text);}
+    if(result==Result::Ok||result==Result::Queued){auto name=Name(response.state);std::wstring text=L"Native engine: ";for(const char* p=name;*p;++p)text+=wchar_t(*p);text+=L" | revision "+std::to_wstring(response.revision);
+     if(response.bytes){int chars=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,response.payload,response.bytes,nullptr,0);if(chars>0){std::wstring detail(chars,0);MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,response.payload,response.bytes,detail.data(),chars);text+=L"\r\n"+detail;}}if(quitRequested)text+=L" | shutdown requested, awaiting process exit";Show(text);}
     else Show(L"Native control unavailable/rejected (code "+std::to_wstring(unsigned(result))+L"). Engine state unknown; no forced termination.");
    }
-  }else if(op==2||op==3)Show(L"No authenticated engine process available for this command.");
+  }else if(op>=2&&op<=5)Show(L"Start XMP and wait for an authenticated engine before using this command.");
   Sleep(100); // Owner UI worker only, never engine/render thread.
  }
  if(game)CloseHandle(game);

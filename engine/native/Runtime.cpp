@@ -3,6 +3,8 @@
 #include "StdInc.h"
 #include "Runtime.h"
 #include "PipeServer.h"
+#include "GameSnapshot.h"
+#include "SafeText.h"
 #include <game/CSettings.h>
 #include <cstdio>
 #include <atomic>
@@ -20,7 +22,18 @@ static Response Dispatch(const Request& request) {
     Response response{};response.id=request.id;response.result=Result::Ok;
     auto& core=CCore::GetSingleton();
     switch(request.op) {
-    case Op::Status: break;
+    case Op::Status: {
+        SString nick;core.GetCVars()->Get("nick",nick);
+        std::string identity=SafeText(nick.c_str());
+        const auto state=coordinator.state();
+        if(state==State::Connected||state==State::LoadingResources||state==State::InGame){
+            GameSnapshot snapshot{};SnapshotQuery query{};query.output=&snapshot;
+            auto* mod=core.GetModManager();
+            if(mod&&mod->IsLoaded()&&mod->TriggerCommand(SnapshotCommand,sizeof(SnapshotCommand)-1,&query,sizeof(query)))identity=SafeText(snapshot.nickname);
+            ::_snprintf_s(response.payload,sizeof(response.payload),_TRUNCATE,"nick=%s | server=%s",identity.c_str(),SafeText(core.GetLastConnectedServerName()).c_str());
+        }else ::_snprintf_s(response.payload,sizeof(response.payload),_TRUNCATE,"nick=%s",identity.c_str());
+        response.bytes=static_cast<unsigned short>(std::strlen(response.payload));break;
+    }
     case Op::Settings: {
         auto* game=core.GetGame();auto* settings=game?game->GetSettings():nullptr;
         if(!settings){response.result=Result::Unavailable;break;}

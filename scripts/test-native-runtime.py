@@ -27,6 +27,13 @@ with tempfile.TemporaryDirectory() as tmp:
  assert 'GetLocalPlayer()' in (root/'Client/mods/deathmatch/CClient.cpp').read_text()
  assert 'GetGame()->Initialize()' in (root/'Client/mods/deathmatch/logic/CClientGame.cpp').read_text()
  assert 'XmpNative::MenuVisible() ||' in (root/'Client/core/CCore.cpp').read_text()
+ assert 'XMP-CreateProcess-session-preservation' in (root/'Client/loader/MainFunctions.cpp').read_text()
+ assert 'if (XmpNative::CooperativeShutdown()) ExitProcess(0)' in (root/'Client/core/CCore.cpp').read_text()
+ assert 'XmpNative::MenuVisible() || m_bCursorToggleControls' in (root/'Client/core/CCore.cpp').read_text()
+ assert '(*it)->GetPing()' in (root/'Client/mods/deathmatch/CClient.cpp').read_text()
+ assert 'query.offset' in (root/'Client/mods/deathmatch/CClient.cpp').read_text()
+ assert '!XmpNative::OpenMenu()' in (root/'Client/core/CMessageLoopHook.cpp').read_text()
+
  try:runtime.apply(root)
  except RuntimeError:pass
  else:raise AssertionError('Repeat accepted')
