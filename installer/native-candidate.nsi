@@ -33,7 +33,7 @@ Section "Native client"
  SetOutPath "$PLUGINSDIR\tools"
  File "..\scripts\Deploy-XmpCandidate.ps1"
  File "..\scripts\Manage-XmpRuntime.ps1"
- nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\tools\Deploy-XmpCandidate.ps1" -Action Install -Root "$INSTDIR" -Build "${BUILD}" -Payload "$PLUGINSDIR\runtime"'
+ nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\tools\Deploy-XmpCandidate.ps1" -Action Install -Root "$INSTDIR" -Build "${BUILD}" -Payload "$PLUGINSDIR\runtime" -LogPath "$TEMP\XMP-install-${BUILD}.log"'
  Pop $0
  ${If} $0 != 0
   MessageBox MB_ICONSTOP "Installation/repair failed; no success was declared. Close XMP/GTA, check free space and retry. Modified settings are retained. See Details." /SD IDOK

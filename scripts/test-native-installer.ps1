@@ -4,7 +4,7 @@ $result=Get-Content (Join-Path $Directory 'installer-result.json') -Raw | Conver
 $setup=(Resolve-Path (Join-Path $Directory $result.file)).Path
 $build=$result.sourceCommit.Substring(0,12)
 $root=Join-Path $env:TEMP ('XMP-setup-'+[Guid]::NewGuid().ToString('N'))
-function RunSetup { $p=Start-Process -FilePath $setup -ArgumentList @('/S',"/D=$root") -PassThru -Wait;if($p.ExitCode -ne 0){throw 'Actual NSIS setup failed'} }
+function RunSetup { $p=Start-Process -FilePath $setup -ArgumentList @('/S',"/D=$root") -PassThru -Wait;if($p.ExitCode -ne 0){$log=Join-Path $env:TEMP "XMP-install-$build.log";if(Test-Path $log){Get-Content $log | Write-Host};throw 'Actual NSIS setup failed'} }
 RunSetup
 $version=Join-Path $root "versions\$build"
 & (Join-Path $version 'Manage-XmpRuntime.ps1') -Action Verify -Destination $version

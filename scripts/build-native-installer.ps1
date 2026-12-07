@@ -9,4 +9,4 @@ $outPath=[IO.Path]::GetFullPath((Join-Path $Output "XMP-Native-$build-Setup-GAME
 & $makensis /V3 "/DRUNTIME=$runtimePath" "/DBUILD=$build" "/DOUTFILE=$outPath" installer/native-candidate.nsi
 if($LASTEXITCODE -ne 0){throw 'NSIS compilation failed'}
 $hash=(Get-FileHash $outPath -Algorithm SHA256).Hash.ToLowerInvariant()
-[ordered]@{sourceCommit=$m.sourceCommit;file=[IO.Path]::GetFileName($outPath);sha256=$hash;bytes=(Get-Item $outPath).Length;gameplay='BLOCKED';signed=$false} | ConvertTo-Json | Set-Content (Join-Path $Output 'installer-result.json')
+[ordered]@{installerSourceCommit=(& git rev-parse HEAD);sourceCommit=$m.sourceCommit;file=[IO.Path]::GetFileName($outPath);sha256=$hash;bytes=(Get-Item $outPath).Length;gameplay='BLOCKED';signed=$false} | ConvertTo-Json | Set-Content (Join-Path $Output 'installer-result.json')

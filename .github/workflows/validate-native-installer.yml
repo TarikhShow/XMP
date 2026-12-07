@@ -1,0 +1,61 @@
+name: Validate native installer against built runtime
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Existing same-branch complete native build run
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  installer:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Retrieve and validate exact built runtime provenance
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+        run: |
+          if ($env:SOURCE_RUN -notmatch '^[0-9]+$') { throw 'Invalid run' }
+          $run=(& gh run view $env:SOURCE_RUN --json headSha,headBranch,status | ConvertFrom-Json)
+          if ($run.headBranch -ne 'arena/9b9dce2f-xmp' -or $run.status -ne 'completed') { throw 'Wrong branch or unfinished source' }
+          gh run download $env:SOURCE_RUN --pattern "XMP-COMPLETE-Native-Runtime-*-GAMEPLAY-UNVERIFIED" --dir dist/native-runtime
+          if ($LASTEXITCODE) { throw 'Download failed' }
+          $result=Get-Content dist/native-runtime/package-result.json -Raw | ConvertFrom-Json
+          $zip=Join-Path 'dist/native-runtime' $result.archive
+          if ((Get-FileHash $zip).Hash -ne $result.sha256) { throw 'Archive hash mismatch' }
+          Expand-Archive $zip dist/native-runtime/runtime
+          $manifest=Get-Content dist/native-runtime/runtime/runtime-manifest.json -Raw | ConvertFrom-Json
+          if ($manifest.sourceCommit -ne $run.headSha) { throw 'Source mismatch' }
+      - name: Compile and exercise actual NSIS installation
+        shell: pwsh
+        run: |
+          choco install nsis --yes --no-progress
+          if ($LASTEXITCODE) { throw 'NSIS provisioning failed' }
+          ./scripts/build-native-installer.ps1
+          ./scripts/test-native-installer.ps1
+      - name: Preserve native candidate and exact hashes
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: XMP-Native-Installer-${{ github.run_id }}-GAMEPLAY-UNVERIFIED
+          retention-days: 7
+          path: |
+            dist/native-runtime/*Setup*.exe
+            dist/native-runtime/installer-result.json
+            dist/native-runtime/installer-test.json
+      - name: Publish installer outcome for API inspection
+        if: always()
+        shell: pwsh
+        run: |
+          foreach ($name in @('installer-result.json','installer-test.json')) {
+            $path=Join-Path 'dist/native-runtime' $name
+            if (Test-Path $path) { $text=Get-Content $path -Raw; Write-Output "::notice title=$name::$($text.Replace("`r",'').Replace("`n",'%0A'))" }
+          }
