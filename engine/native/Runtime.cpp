@@ -73,7 +73,7 @@ void RequestDisconnect() {
 }
 void Pulse() {
     if(crashObserved.exchange(false,std::memory_order_relaxed))Observe(Event::Crash);
-    if(!started){started=true;control.start();}
+    if(!started){started=true;cooperativeShutdown=control.start();}
     control.pulse(Dispatch);
     RefreshMenu();
     // Prefer an observed response receipt. A lost receipt has a bounded fallback;

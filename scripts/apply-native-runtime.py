@@ -9,6 +9,10 @@ CORE_INCLUDE = ('#include "StdInc.h"', '#include "StdInc.h"\n#include "XmpNative
 GAME_INCLUDE = ('#include "StdInc.h"', '#include "StdInc.h"\n#include "XmpNative/GameEvents.h"')
 PATCHES = {
  'Client/loader/MainFunctions.cpp': [
+  ('int LaunchGame(SString strCmdLine)\n{', 'int LaunchGame(SString strCmdLine)\n{\n    const bool xmpNativeSession = GetEnvironmentVariableW(L"XMP_CONTROL_SESSION", nullptr, 0) != 0;'),
+  ('            if (status == WAIT_TIMEOUT)\n            {\n                CStuckProcessDetector detector', '            if (status == WAIT_TIMEOUT && !xmpNativeSession)\n            {\n                CStuckProcessDetector detector'),
+  ('while (status == WAIT_TIMEOUT && WatchDogIsSectionOpen("Q0"))', 'while (status == WAIT_TIMEOUT && !xmpNativeSession && WatchDogIsSectionOpen("Q0"))'),
+  ('        if (terminateRequired)\n        {', '        if (terminateRequired && !xmpNativeSession)\n        {'),
   ('    std::vector<DWORD> processIdListBefore = GetGTAProcessList();',
    '    // XMP owner credentials must cross the direct CreateProcess boundary.\n    // ShellExecute can delegate to an existing/elevated broker and lose them.\n    const DWORD xmpCreateError = GetLastError();\n    if (GetEnvironmentVariableW(L"XMP_CONTROL_SESSION", nullptr, 0))\n    {\n        dwOutError = xmpCreateError;\n        strOutErrorContext = "XMP-CreateProcess-session-preservation";\n        return false;\n    }\n\n    std::vector<DWORD> processIdListBefore = GetGTAProcessList();'),
  ],
