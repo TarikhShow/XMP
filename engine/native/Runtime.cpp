@@ -10,7 +10,8 @@ namespace XmpNative {
 static Coordinator coordinator;
 static std::atomic<bool> crashObserved{false};
 static PipeServer control;
-static bool started=false, shutdownPending=false;
+static bool started=false, shutdownPending=false, cooperativeShutdown=false;
+bool CooperativeShutdown(){return cooperativeShutdown;}
 static unsigned long long shutdownAt=0;
 static std::uint64_t shutdownId=0;
 const Coordinator& Lifecycle(){return coordinator;}
@@ -36,18 +37,26 @@ static Response Dispatch(const Request& request) {
         response.result=accepted?Result::Queued:Result::InvalidState;break;
     }
     case Op::Disconnect:
-        if(coordinator.observe(Event::DisconnectRequested)!=Outcome::Applied){response.result=Result::InvalidState;break;}
-        CloseMenu();if(core.GetModManager()->IsLoaded())core.GetModManager()->RequestUnload();else core.GetConnectManager()->Abort();response.result=Result::Queued;break;
+        if(coordinator.shutdownRequested() || (coordinator.state()!=State::Connecting&&coordinator.state()!=State::Connected&&coordinator.state()!=State::LoadingResources&&coordinator.state()!=State::InGame&&coordinator.state()!=State::Error)){response.result=Result::InvalidState;break;}
+        RequestDisconnect();response.result=Result::Queued;break;
+    case Op::Browser: CloseMenu();OpenBrowser();break;
+    case Op::ShowSettings: CloseMenu();OpenSettings();break;
     case Op::OpenMenu: response.result=OpenMenu()?Result::Ok:Result::Unavailable;break;
     case Op::Shutdown:
         if(coordinator.observe(Event::ShutdownRequested)!=Outcome::Applied){response.result=Result::InvalidState;break;}
-        CloseMenu();shutdownPending=true;shutdownAt=ClockMs();shutdownId=request.id;response.result=Result::Queued;break;
+        CloseMenu();cooperativeShutdown=true;shutdownPending=true;shutdownAt=ClockMs();shutdownId=request.id;response.result=Result::Queued;break;
     default:response.result=Result::Invalid;break;
     }
     response.state=coordinator.state();response.revision=coordinator.revision();
     response.eventCount=static_cast<unsigned short>(coordinator.observationCount());
     for(unsigned i=0;i<response.eventCount;++i){const auto& e=coordinator.observations()[i];response.events[i]={e.revision,e.event,e.state};}
     return response;
+}
+void RequestDisconnect() {
+    if(coordinator.observe(Event::DisconnectRequested)!=Outcome::Applied)return;
+    CloseMenu();auto& core=CCore::GetSingleton();
+    if(core.GetModManager()->IsLoaded())core.GetModManager()->RequestUnload();
+    else {core.GetConnectManager()->Abort();Observe(Event::Disconnected);}
 }
 void Pulse() {
     if(crashObserved.exchange(false,std::memory_order_relaxed))Observe(Event::Crash);

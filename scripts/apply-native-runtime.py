@@ -8,22 +8,32 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 CORE_INCLUDE = ('#include "StdInc.h"', '#include "StdInc.h"\n#include "XmpNative/Runtime.h"')
 GAME_INCLUDE = ('#include "StdInc.h"', '#include "StdInc.h"\n#include "XmpNative/GameEvents.h"')
 PATCHES = {
+ 'Client/loader/MainFunctions.cpp': [
+  ('    std::vector<DWORD> processIdListBefore = GetGTAProcessList();',
+   '    // XMP owner credentials must cross the direct CreateProcess boundary.\n    // ShellExecute can delegate to an existing/elevated broker and lose them.\n    const DWORD xmpCreateError = GetLastError();\n    if (GetEnvironmentVariableW(L"XMP_CONTROL_SESSION", nullptr, 0))\n    {\n        dwOutError = xmpCreateError;\n        strOutErrorContext = "XMP-CreateProcess-session-preservation";\n        return false;\n    }\n\n    std::vector<DWORD> processIdListBefore = GetGTAProcessList();'),
+ ],
  'Client/core/CCore.cpp': [CORE_INCLUDE,
+  ('bool CCore::IsCursorForcedVisible()', 'bool CCore::IsCursorControlsToggled() { return XmpNative::MenuVisible() || m_bCursorToggleControls; }\n\nbool CCore::IsCursorForcedVisible()'),
   ('CCore::CCore()\n{', 'CCore::CCore()\n{\n    XmpNative::Observe(XmpNative::Event::Start);'),
   ('    // Setup our hooks.', '    XmpNative::Observe(XmpNative::Event::Initialize);\n\n    // Setup our hooks.'),
   ('CCore::~CCore()\n{', 'CCore::~CCore()\n{\n    XmpNative::Stop();'),
-  ('        TerminateProcess(GetCurrentProcess(), 0);', '        XmpNative::Stop();\n        TerminateProcess(GetCurrentProcess(), 0);'),
+  ('        TerminateProcess(GetCurrentProcess(), 0);', '        XmpNative::Stop();\n        // Native-owner shutdown has already unloaded the mod and stopped IPC/GUI.\n        // Use normal process detach rather than the legacy forced termination.\n        if (XmpNative::CooperativeShutdown()) ExitProcess(0);\n        TerminateProcess(GetCurrentProcess(), 0);'),
   ('    delete m_pMessageLoopHook;', '    delete m_pMessageLoopHook;\n    XmpNative::Observe(XmpNative::Event::CoreStopped);'),
   ('    m_pLocalGUI->DoPulse();', '    m_pLocalGUI->DoPulse();\n    XmpNative::Pulse();'),
   ('            m_isNetworkReady = true;', '            m_isNetworkReady = true;\n            XmpNative::Observe(XmpNative::Event::EngineReady);'),
   ('void CCore::Quit(bool bInstantly)\n{', 'void CCore::Quit(bool bInstantly)\n{\n    XmpNative::Observe(XmpNative::Event::ShutdownRequested);'),
   ('void CCore::ShowNetErrorMessageBox(const SString& strTitle, SString strMessage, SString strTroubleLink, bool bLinkRequiresErrorCode)\n{', 'void CCore::ShowNetErrorMessageBox(const SString& strTitle, SString strMessage, SString strTroubleLink, bool bLinkRequiresErrorCode)\n{\n    XmpNative::Observe(XmpNative::Event::EngineError);'),
   ('        return (m_pLocalGUI->GetMainMenu()->IsVisible());', '        return (XmpNative::MenuVisible() || m_pLocalGUI->GetMainMenu()->IsVisible());'),
+  ('        return (m_pLocalGUI->IsCursorForcedVisible());', '        return (XmpNative::MenuVisible() || m_pLocalGUI->IsCursorForcedVisible());'),
   ('    m_pCommands->Add("ver", _("shows the version"), CCommandFuncs::Ver);', '    m_pCommands->Add("ver", _("shows the version"), CCommandFuncs::Ver);\n    m_pCommands->Add("xmpmenu", _("opens the XMP in-game menu"), [](const char*) { XmpNative::ToggleMenu(); }, false, false);'),
  ],
+ 'Client/core/CCore.h': [(
+  'bool IsCursorControlsToggled() { return m_bCursorToggleControls; }',
+  'bool IsCursorControlsToggled();')],
  'Client/core/CConnectManager.cpp': [CORE_INCLUDE,
+  ('bool CConnectManager::Abort()\n{', 'bool CConnectManager::Abort()\n{\n    const bool xmpWasConnecting = m_bIsConnecting;'),
   ('    m_bIsConnecting = true;', '    XmpNative::Observe(XmpNative::Event::ConnectRequested);\n    m_bIsConnecting = true;'),
-  ('    // Success\n    return true;\n}\n\nvoid CConnectManager::DoPulse()', '    XmpNative::Observe(XmpNative::Event::Disconnected);\n    // Success\n    return true;\n}\n\nvoid CConnectManager::DoPulse()'),
+  ('    // Success\n    return true;\n}\n\nvoid CConnectManager::DoPulse()', '    if (xmpWasConnecting) XmpNative::Observe(XmpNative::Event::Disconnected);\n    // Success\n    return true;\n}\n\nvoid CConnectManager::DoPulse()'),
   ('            // Show a message that the connection timed out and abort', '            XmpNative::Observe(XmpNative::Event::Timeout);\n            // Show a message that the connection timed out and abort'),
   ('                    GetVersionUpdater()->InitiateSidegradeLaunch(', '                    XmpNative::Observe(XmpNative::Event::Rejected);\n                    GetVersionUpdater()->InitiateSidegradeLaunch('),
   ('                    case RID_INVALID_PASSWORD:', '                    case RID_INVALID_PASSWORD:\n                        XmpNative::Observe(XmpNative::Event::Rejected);'),
@@ -38,7 +48,8 @@ PATCHES = {
   ('    return (IsConsoleVisible() || IsMainMenuVisible()', '    return (XmpNative::MenuVisible() || IsConsoleVisible() || IsMainMenuVisible()'),
  ],
  'Client/core/CMessageLoopHook.cpp': [CORE_INCLUDE,
-  ('        // Pass escape keyup to onClientKey', '        if (XmpNative::MenuVisible() && uMsg == WM_KEYDOWN && wParam == VK_ESCAPE)\n        {\n            XmpNative::CloseMenu();\n            ms_bIgnoreNextEscapeCharacter = true;\n            return true;\n        }\n\n        // Pass escape keyup to onClientKey'),
+  ('                                CLocalGUI::GetSingleton().SetMainMenuVisible(!CLocalGUI::GetSingleton().IsMainMenuVisible());', '                                if (CLocalGUI::GetSingleton().IsMainMenuVisible() || !XmpNative::OpenMenu())\n                                    CLocalGUI::GetSingleton().SetMainMenuVisible(!CLocalGUI::GetSingleton().IsMainMenuVisible());'),
+  ('        // Pass escape keyup to onClientKey', '        if (XmpNative::MenuVisible() && uMsg == WM_KEYDOWN && wParam == VK_ESCAPE)\n        {\n            if (!(lParam & 0x40000000)) XmpNative::CloseMenu();\n            ms_bIgnoreNextEscapeCharacter = true;\n            return true;\n        }\n\n        // Pass escape keyup to onClientKey'),
  ],
  'Client/core/CKeyBinds.cpp': [CORE_INCLUDE,
   ('                                                    {"F12", true, "screenshot", NULL},', '                                                    {"F12", true, "screenshot", NULL},\n                                                    {"F10", true, "xmpmenu", NULL},'),
@@ -51,11 +62,21 @@ PATCHES = {
     {
         if (!userdata || userdataSize != sizeof(XmpNative::SnapshotQuery) || !g_pClientGame) return false;
         const auto& query = *static_cast<const XmpNative::SnapshotQuery*>(userdata);
-        if (query.version != 2 || query.size != sizeof(query) || !query.output) return false;
+        if (query.version != 3 || query.size != sizeof(query) || !query.output) return false;
         auto* player = g_pClientGame->GetLocalPlayer();
         if (!player) return false;
         XmpNative::GameSnapshot result{};
         strncpy_s(result.nickname, sizeof(result.nickname), player->GetNick(), _TRUNCATE);
+        auto* players = g_pClientGame->GetPlayerManager();
+        unsigned index = 0;
+        for (auto it = players->IterBegin(); it != players->IterEnd(); ++it, ++index)
+        {
+            ++result.total;
+            if (index < query.offset || result.count == XmpNative::SnapshotPlayers) continue;
+            auto& row = result.players[result.count++];
+            strncpy_s(row.nickname, sizeof(row.nickname), (*it)->GetNick(), _TRUNCATE);
+            row.ping = (*it)->GetPing();
+        }
         *query.output = result;
         return true;
     }
@@ -82,7 +103,7 @@ def apply(root):
  for name, edits in PATCHES.items():
   # Latin-1 is a reversible byte mapping: the pin contains CP1252 comments.
   source = (root/name).read_bytes().decode('latin-1').replace('\r\n','\n')
-  if 'XmpNative/' in source:
+  if 'XmpNative/' in source or 'XMP-CreateProcess-session-preservation' in source:
    raise RuntimeError(f'Already patched: {name}')
   for old,new in edits:
    if source.count(old)!=1:

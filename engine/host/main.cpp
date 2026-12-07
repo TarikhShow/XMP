@@ -56,14 +56,28 @@ void Worker(){
    else{CloseHandle(pi.hThread);CloseHandle(pi.hProcess);launched=true;startAt=GetTickCount64();Show(L"Bootstrap started; waiting for authenticated native engine. No gameplay asserted.");}
   }
   if(launched&&!game){
-   HANDLE pipe=CreateFileW(endpoint.c_str(),0,0,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
-   if(pipe!=INVALID_HANDLE_VALUE){ULONG pid=0;bool valid=GetNamedPipeServerProcessId(pipe,&pid)&&OwnCore(pid);CloseHandle(pipe);if(valid){game=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid);if(game)gamePid=pid;}}
+   // Discover and authenticate on ONE pipe connection. Opening an access-zero
+   // probe first consumes the single server instance and races the real request.
+   struct Discovery { HANDLE process=nullptr;DWORD pid=0; } discovered;
+   auto verify=[](DWORD pid,void* context)->bool {
+    auto* d=static_cast<Discovery*>(context);
+    HANDLE process=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid);
+    if(!process)return false;
+    if(WaitForSingleObject(process,0)!=WAIT_TIMEOUT||!OwnCore(pid)){CloseHandle(process);return false;}
+    d->process=process;d->pid=pid;return true;
+   };
+   Request request{};request.id=++id;Response response{};
+   auto result=Exchange(0,request,response,500,verify,&discovered);
+   if(discovered.process){
+    if(result==Result::Ok){game=discovered.process;gamePid=discovered.pid;Show(L"Authenticated engine discovered in process "+std::to_wstring(gamePid));}
+    else CloseHandle(discovered.process);
+   }
    if(!game&&GetTickCount64()-startAt>30000)Show(L"Engine not observed. Check normal GTA selection/compatibility prompts. Session remains unverified; no automatic relaunch.");
   }
   if(game){
    if(WaitForSingleObject(game,0)==WAIT_OBJECT_0){Show(quitRequested?L"Game process stopped after acknowledged shutdown.":L"Game process exited. No crash cause inferred.");CloseHandle(game);game=nullptr;gamePid=0;launched=false;quitRequested=false;}
-   else if(op==2||op==3||GetTickCount64()-lastPoll>=500){
-    Request request{};request.id=++id;request.op=op==2?Op::Disconnect:op==3?Op::Shutdown:Op::Status;Response response{};
+   else if(op==2||op==3||op==4||op==5||GetTickCount64()-lastPoll>=500){
+    Request request{};request.id=++id;request.op=op==2?Op::Disconnect:op==3?Op::Shutdown:op==4?Op::Browser:op==5?Op::ShowSettings:Op::Status;Response response{};
     auto result=Exchange(gamePid,request,response);lastPoll=GetTickCount64();
     if(request.op==Op::Shutdown&&result==Result::Queued)quitRequested=true;
     if(result==Result::Ok||result==Result::Queued){auto name=Name(response.state);std::wstring text=L"Native engine: ";for(const char* p=name;*p;++p)text+=wchar_t(*p);text+=L" | revision "+std::to_wstring(response.revision);if(quitRequested)text+=L" | shutdown requested, awaiting process exit";Show(text);}
@@ -76,7 +90,7 @@ void Worker(){
  SecureZeroMemory(block.data(),block.size()*sizeof(wchar_t));SetEnvironmentVariableW(L"XMP_CONTROL_SESSION",nullptr);SetEnvironmentVariableW(L"XMP_CONTROL_TOKEN",nullptr);
 }
 LRESULT CALLBACK Procedure(HWND h,UINT msg,WPARAM wp,LPARAM lp){
- if(msg==WM_COMMAND){int op=LOWORD(wp);if(op>=1&&op<=3){int empty=0;command.compare_exchange_strong(empty,op);}return 0;}
+ if(msg==WM_COMMAND){int op=LOWORD(wp);if(op>=1&&op<=5){int empty=0;command.compare_exchange_strong(empty,op);}return 0;}
  if(msg==WM_APP+1){std::lock_guard<std::mutex> lock(statusMutex);SetWindowTextW(label,status.c_str());return 0;}
  if(msg==WM_CLOSE){if(MessageBoxW(h,L"Close the native owner? This does NOT kill GTA. Use Stop game first and wait for confirmed process exit.",L"XMP",MB_OKCANCEL|MB_ICONINFORMATION)==IDOK)DestroyWindow(h);return 0;}
  if(msg==WM_DESTROY){running=false;PostQuitMessage(0);return 0;}return DefWindowProcW(h,msg,wp,lp);
@@ -95,8 +109,8 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int show){
  unsigned long long hash=1469598103934665603ULL;for(wchar_t c:directory){hash^=std::towlower(c);hash*=1099511628211ULL;}
  HANDLE unique=CreateMutexW(nullptr,FALSE,(L"Local\\XMP-Native-"+std::to_wstring(hash)).c_str());if(!unique||GetLastError()==ERROR_ALREADY_EXISTS){if(unique)CloseHandle(unique);MessageBoxW(nullptr,L"XMP native owner is already running for this installation.",L"XMP",MB_OK);return 1;}
  WNDCLASSW wc{};wc.lpfnWndProc=Procedure;wc.hInstance=instance;wc.lpszClassName=L"XmpNativeOwner";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hbrBackground=GetSysColorBrush(COLOR_WINDOW);RegisterClassW(&wc);
- window=CreateWindowW(wc.lpszClassName,L"XMP \x2014 Native client",WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX,CW_USEDEFAULT,CW_USEDEFAULT,660,220,nullptr,nullptr,instance,nullptr);if(!window){CloseHandle(unique);return 1;}
+ window=CreateWindowW(wc.lpszClassName,L"XMP \x2014 Native client",WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX,CW_USEDEFAULT,CW_USEDEFAULT,660,275,nullptr,nullptr,instance,nullptr);if(!window){CloseHandle(unique);return 1;}
  label=CreateWindowW(L"STATIC",status.c_str(),WS_CHILD|WS_VISIBLE,20,20,610,85,window,nullptr,instance,nullptr);
- const wchar_t* titles[]={L"Start XMP",L"Disconnect",L"Stop game"};for(int i=0;i<3;++i)CreateWindowW(L"BUTTON",titles[i],WS_CHILD|WS_VISIBLE|WS_TABSTOP,20+i*205,120,190,32,window,reinterpret_cast<HMENU>(static_cast<INT_PTR>(i+1)),instance,nullptr);
+ const wchar_t* titles[]={L"Start XMP",L"Disconnect",L"Stop game",L"Servers",L"Settings / Nickname"};for(int i=0;i<5;++i)CreateWindowW(L"BUTTON",titles[i],WS_CHILD|WS_VISIBLE|WS_TABSTOP,20+(i%3)*205,120+(i/3)*42,190,32,window,reinterpret_cast<HMENU>(static_cast<INT_PTR>(i+1)),instance,nullptr);
  ShowWindow(window,show);std::thread worker(Worker);MSG msg{};while(GetMessageW(&msg,nullptr,0,0)>0){if(!IsDialogMessageW(window,&msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}}running=false;worker.join();CloseHandle(unique);return 0;
 }

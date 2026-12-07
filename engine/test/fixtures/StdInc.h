@@ -44,13 +44,19 @@ public:
  void DestroyElementRecursive(CGUIElement* p){delete p;root=nullptr;}
 };
 class CSettings {public:bool visible=false;void SetVisible(bool v){visible=v;}};
-class CMainMenu {public:CSettings settings;CSettings* GetSettingsWindow(){return &settings;}};
+class Browser {public:void SetVisible(bool){}};
+class CMainMenu {public:Browser browser;Browser* GetServerBrowser(){return &browser;}CSettings settings;CSettings* GetSettingsWindow(){return &settings;}};
 class CLocalGUI {public:bool visible=false;CMainMenu main;bool IsMainMenuVisible(){return visible;}void SetMainMenuVisible(bool v){visible=v;}CMainMenu* GetMainMenu(){return &main;}};
 class CVars{public:void Get(const char*,SString& out){out="en_US";}};
 class Console {public:bool visible=false;bool IsVisible(){return visible;}};
 class Client{public:std::vector<SString> names={"actual-fixture-player"};void GetPlayerNames(std::vector<SString>& output){output=names;}};
 class Mod {public:Client client;bool IsLoaded(){return true;}Client* GetClient(){return &client;}
- bool TriggerCommand(const char*,std::size_t,const void* data,std::size_t){auto* query=static_cast<const XmpNative::SnapshotQuery*>(data);std::snprintf(query->output->nickname,128,"fixture-local-player");return true;}};
+ bool TriggerCommand(const char*,std::size_t,const void* data,std::size_t){
+  auto* q=static_cast<const XmpNative::SnapshotQuery*>(data);*q->output={};
+  std::snprintf(q->output->nickname,128,"fixture-local-player");q->output->total=static_cast<unsigned>(client.names.size());
+  for(unsigned i=q->offset;i<client.names.size()&&q->output->count<XmpNative::SnapshotPlayers;++i){auto& row=q->output->players[q->output->count++];std::snprintf(row.nickname,128,"%s",client.names[i].c_str());row.ping=i+20;}
+  return true;}};
+
 class CCore {
 public:
  CGUI gui;CLocalGUI local;CVars vars;Console console;Mod mod;bool focused=true,chat=false;

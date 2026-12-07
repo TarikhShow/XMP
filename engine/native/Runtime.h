@@ -5,6 +5,7 @@ namespace XmpNative {
 void Observe(Event event);
 void Pulse();
 void Stop();
+bool CooperativeShutdown();
 void CreateMenu();
 void DestroyMenu();
 bool MenuVisible();
@@ -13,5 +14,7 @@ bool OpenMenu();
 void RefreshMenu();
 void CloseMenu();
 void OpenSettings();
+void OpenBrowser();
+void RequestDisconnect();
 const Coordinator& Lifecycle();
 }

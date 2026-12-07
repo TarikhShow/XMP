@@ -12,6 +12,13 @@
 #include <cstdlib>
 using namespace XmpNative;
 int main(int argc,char** argv){
+ if(argc==2 && std::strcmp(argv[1],"--server-child")==0){
+  PipeServer childServer;if(!childServer.start())return 10;
+  std::uint64_t shutdown=0;auto deadline=ClockMs()+15000;
+  auto dispatch=[&](const Request& req){Response res{};res.id=req.id;res.result=Result::Ok;res.state=State::Ready;if(req.op==Op::Shutdown)shutdown=req.id;return res;};
+  while(ClockMs()<deadline){childServer.pulse(dispatch);if(shutdown&&childServer.received(shutdown)){childServer.stop();return 0;}Sleep(1);}
+  return 11;
+ }
  if(argc==3 && std::strcmp(argv[1],"--wrong-token-client")==0){
   char* end=nullptr;unsigned long pid=std::strtoul(argv[2],&end,10);assert(end&&!*end&&pid);
   Request request{};request.id=2;Response response{};
@@ -89,6 +96,20 @@ int main(int argc,char** argv){
  const auto stopAt=ClockMs();server.stop();assert(ClockMs()-stopAt<2500);CloseHandle(idle);
  std::cout<<"PASS Windows: server shutdown cancels attached idle client within bound"<<std::endl;
  r.id=4;assert(Exchange(GetCurrentProcessId(),r,response,50)==Result::PeerLost);
+ // Real separate OS server process with inherited session; engine handler remains SIMULATED.
+ childCommand=L"\""+std::wstring(executable)+L"\" --server-child";
+ child={};assert(CreateProcessW(executable,childCommand.data(),nullptr,nullptr,FALSE,0,nullptr,nullptr,&startup,&child));
+ auto childReady=ClockMs()+3000;while(!WaitNamedPipeW(endpoint.c_str(),20)&&ClockMs()<childReady)Sleep(1);assert(ClockMs()<childReady);
+ struct Peer {DWORD expected;unsigned checks;};Peer peer{child.dwProcessId,0};
+ auto accept=[](DWORD pid,void* ctx)->bool{auto* p=static_cast<Peer*>(ctx);++p->checks;return pid==p->expected;};
+ auto reject=[](DWORD,void*)->bool{return false;};
+ r={};r.id=1;
+ assert(Exchange(0,r,response,2500,reject,nullptr)==Result::Unauthorized);
+ assert(Exchange(0,r,response,2500,accept,&peer)==Result::Ok);assert(peer.checks==1);assert(response.state==State::Ready);
+ r.id=2;r.op=Op::Shutdown;assert(Exchange(child.dwProcessId,r,response)==Result::Ok);
+ assert(WaitForSingleObject(child.hProcess,6000)==WAIT_OBJECT_0);code=1;assert(GetExitCodeProcess(child.hProcess,&code)&&code==0);
+ CloseHandle(child.hThread);CloseHandle(child.hProcess);
+ std::cout<<"PASS Windows: single-connection PID discovery/rejection, inherited capability, response receipt and cooperative separate-process exit (SIMULATED engine)"<<std::endl;
  SetEnvironmentVariableA("XMP_CONTROL_TOKEN",nullptr);SetEnvironmentVariableA("XMP_CONTROL_SESSION",nullptr);SecureZeroMemory(secret,sizeof(secret));
  std::cout<<"SIMULATED engine; real Windows pipe auth/replay/version/invalid/timeout/identity/disconnected-peer assertions succeeded\n";
 }

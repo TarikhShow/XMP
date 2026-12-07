@@ -38,7 +38,7 @@ int main(){
  test(validator.check(r,sizeof(r))==Result::Ok);test(validator.check(r,sizeof(r))==Result::Replay);
  r.id=2;r.op=Op::Connect;r.port=22003;r.bytes=11;std::memcpy(r.payload,"example.org",11);test(validator.check(r,sizeof(r))==Result::Ok);
  for(const char* host:{"a;b","a/b","a b","a:b",".ab","-ab","ab.","a\nb"}){Request m{};m.token=key;m.id=3;m.op=Op::Connect;m.port=22003;m.bytes=static_cast<unsigned short>(std::strlen(host));std::memcpy(m.payload,host,m.bytes);test(validator.check(m,sizeof(m))==Result::Invalid);}
- for(unsigned op=1;op<=6;++op){Request m{};m.token=key;m.id=10+op;m.op=static_cast<Op>(op);if(m.op==Op::Connect){m.port=1;m.bytes=1;m.payload[0]='a';}test(validator.check(m,sizeof(m))==Result::Ok);}
+ for(unsigned op=1;op<=8;++op){Request m{};m.token=key;m.id=10+op;m.op=static_cast<Op>(op);if(m.op==Op::Connect){m.port=1;m.bytes=1;m.payload[0]='a';}test(validator.check(m,sizeof(m))==Result::Ok);}
  unsigned char bytes[2]{};test(Hex("a50f",2,bytes));test(bytes[0]==0xa5&&bytes[1]==0x0f);test(!Hex("A50f",2,bytes));test(!Hex("a50fx",2,bytes));
  test(SafeText("[colour]name\n")==" colour name ");test(SafeText(std::string(255,'a')+"\xd8\xa8").size()==255);
  test(SafeText("\xc0\x80")=="??");test(SafeText("\xed\xa0\x80")=="???");test(SafeText("\xd8\xa8")=="\xd8\xa8");

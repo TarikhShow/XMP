@@ -23,8 +23,8 @@ int main(int argc,char** argv) {
     }
     if(argc<4||!number(argv[2],id))return 2;
     Request request{};request.id=id;
-    const char* operations[]={"status","connect","disconnect","settings","menu","shutdown"};
-    bool found=false;for(unsigned i=0;i<6;++i)if(std::strcmp(argv[3],operations[i])==0){request.op=static_cast<Op>(i+1);found=true;}
+    const char* operations[]={"status","connect","disconnect","settings","menu","shutdown","browser","show-settings"};
+    bool found=false;for(unsigned i=0;i<8;++i)if(std::strcmp(argv[3],operations[i])==0){request.op=static_cast<Op>(i+1);found=true;}
     if(!found)return 2;
     if(request.op==Op::Connect){
         unsigned long long port=0;if(argc!=6||!number(argv[5],port)||port>65535||std::strlen(argv[4])>253)return 2;

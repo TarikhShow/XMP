@@ -16,11 +16,12 @@ inline bool ClientTransfer(HANDLE pipe, void* data,DWORD size,bool writing,DWORD
     }
     CloseHandle(ov.hEvent);return ok&&count==size;
 }
-inline Result Exchange(DWORD expectedPid,Request request,Response& response,DWORD timeout=2500) {
+using VerifyPeer = bool (*)(DWORD, void*);
+inline Result Exchange(DWORD expectedPid,Request request,Response& response,DWORD timeout=2500, VerifyPeer verify=nullptr, void* context=nullptr) {
     char session[33]{},secret[65]{};unsigned char ignored[16]{};
     DWORD a=GetEnvironmentVariableA("XMP_CONTROL_SESSION",session,sizeof(session)),b=GetEnvironmentVariableA("XMP_CONTROL_TOKEN",secret,sizeof(secret));
     bool valid=a==32&&b==64&&Hex(session,16,ignored)&&Hex(secret,32,request.token.data());SecureZeroMemory(secret,sizeof(secret));
-    if(!valid||!expectedPid)return Result::Unauthorized;
+    if(!valid||(!expectedPid&&!verify))return Result::Unauthorized;
     std::wstring name=L"\\\\.\\pipe\\xmp-control-";for(char c:std::string(session))name+=static_cast<wchar_t>(c);
     const auto recreationDeadline=ClockMs()+100;
     while(!WaitNamedPipeW(name.c_str(),timeout)) {
@@ -31,7 +32,7 @@ inline Result Exchange(DWORD expectedPid,Request request,Response& response,DWOR
     HANDLE pipe=CreateFileW(name.c_str(),GENERIC_READ|GENERIC_WRITE,0,nullptr,OPEN_EXISTING,FILE_FLAG_OVERLAPPED,nullptr);
     if(pipe==INVALID_HANDLE_VALUE)return Result::PeerLost;
     ULONG pid=0;Result result=Result::PeerLost;bool responseValidated=false;
-    if(!GetNamedPipeServerProcessId(pipe,&pid)||pid!=expectedPid)result=Result::Unauthorized;
+    if(!GetNamedPipeServerProcessId(pipe,&pid)||(expectedPid&&pid!=expectedPid)||(verify&&!verify(pid,context)))result=Result::Unauthorized;
     else {
         DWORD mode=PIPE_READMODE_MESSAGE;
         bool timedOut=false;
