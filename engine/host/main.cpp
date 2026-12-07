@@ -46,14 +46,14 @@ void Worker(){
  SetEnvironmentVariableW(L"XMP_CONTROL_SESSION",session.c_str());SetEnvironmentVariableW(L"XMP_CONTROL_TOKEN",token.c_str());
  auto block=Environment(session,token);SecureZeroMemory(token.data(),token.size()*sizeof(wchar_t));
  const std::wstring endpoint=L"\\\\.\\pipe\\xmp-control-"+session;
- HANDLE game=nullptr;DWORD gamePid=0;bool launched=false,quitRequested=false;std::uint64_t id=0;ULONGLONG lastPoll=0,startAt=0;
+ HANDLE game=nullptr,bootstrap=nullptr;DWORD gamePid=0;bool launched=false,quitRequested=false;std::uint64_t id=0;ULONGLONG lastPoll=0,startAt=0;
  while(running.load()){
   int op=command.exchange(0);
   if(op==1&&!launched){
    std::wstring executable=directory+L"\\Multi Theft Auto.exe",cmd=L"\""+executable+L"\"";
    STARTUPINFOW si{};si.cb=sizeof(si);PROCESS_INFORMATION pi{};
    if(block.empty()||!CreateProcessW(executable.c_str(),cmd.data(),nullptr,nullptr,FALSE,CREATE_UNICODE_ENVIRONMENT,block.data(),directory.c_str(),&si,&pi))Show(L"Bootstrap could not start. Repair the complete XMP runtime; GTA files are user-provided.");
-   else{CloseHandle(pi.hThread);CloseHandle(pi.hProcess);launched=true;startAt=GetTickCount64();Show(L"Bootstrap started; waiting for authenticated native engine. No gameplay asserted.");}
+   else{CloseHandle(pi.hThread);bootstrap=pi.hProcess;launched=true;startAt=GetTickCount64();Show(L"Bootstrap started; waiting for authenticated native engine. No gameplay asserted.");}
   }
   if(launched&&!game){
    // Discover and authenticate on ONE pipe connection. Opening an access-zero
@@ -72,10 +72,14 @@ void Worker(){
     if(result==Result::Ok){game=discovered.process;gamePid=discovered.pid;Show(L"Authenticated engine discovered in process "+std::to_wstring(gamePid));}
     else CloseHandle(discovered.process);
    }
-   if(!game&&GetTickCount64()-startAt>30000)Show(L"Engine not observed. Check normal GTA selection/compatibility prompts. Session remains unverified; no automatic relaunch.");
+   if(!game&&bootstrap&&WaitForSingleObject(bootstrap,0)==WAIT_OBJECT_0){
+    DWORD code=0;GetExitCodeProcess(bootstrap,&code);CloseHandle(bootstrap);bootstrap=nullptr;launched=false;
+    Show(L"Bootstrap exited without an authenticated engine (exit "+std::to_wstring(code)+L"). Resolve GTA selection/compatibility errors, then Start XMP to retry.");
+   }
+   if(launched&&!game&&GetTickCount64()-startAt>30000)Show(L"Engine not observed. Check normal GTA selection/compatibility prompts. Session remains unverified; no automatic relaunch.");
   }
   if(game){
-   if(WaitForSingleObject(game,0)==WAIT_OBJECT_0){Show(quitRequested?L"Game process stopped after acknowledged shutdown.":L"Game process exited. No crash cause inferred.");CloseHandle(game);game=nullptr;gamePid=0;launched=false;quitRequested=false;}
+   if(WaitForSingleObject(game,0)==WAIT_OBJECT_0){Show(quitRequested?L"Game process stopped after acknowledged shutdown.":L"Game process exited. No crash cause inferred.");CloseHandle(game);game=nullptr;gamePid=0;launched=false;quitRequested=false;if(bootstrap){CloseHandle(bootstrap);bootstrap=nullptr;}}
    else if(op==2||op==3||op==4||op==5||GetTickCount64()-lastPoll>=500){
     Request request{};request.id=++id;request.op=op==2?Op::Disconnect:op==3?Op::Shutdown:op==4?Op::Browser:op==5?Op::ShowSettings:Op::Status;Response response{};
     auto result=Exchange(gamePid,request,response);lastPoll=GetTickCount64();
@@ -88,6 +92,7 @@ void Worker(){
   Sleep(100); // Owner UI worker only, never engine/render thread.
  }
  if(game)CloseHandle(game);
+ if(bootstrap)CloseHandle(bootstrap);
  SecureZeroMemory(block.data(),block.size()*sizeof(wchar_t));SetEnvironmentVariableW(L"XMP_CONTROL_SESSION",nullptr);SetEnvironmentVariableW(L"XMP_CONTROL_TOKEN",nullptr);
 }
 LRESULT CALLBACK Procedure(HWND h,UINT msg,WPARAM wp,LPARAM lp){

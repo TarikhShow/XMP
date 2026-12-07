@@ -73,7 +73,12 @@ void RequestDisconnect() {
 }
 void Pulse() {
     if(crashObserved.exchange(false,std::memory_order_relaxed))Observe(Event::Crash);
-    if(!started){started=true;cooperativeShutdown=control.start();}
+    if(!started){
+        started=true;cooperativeShutdown=control.start();
+        // The server owns its copied capability now. Later resource/CEF child
+        // processes must not inherit the owner's control secret from GTA.
+        if(cooperativeShutdown){SetEnvironmentVariableW(L"XMP_CONTROL_TOKEN",nullptr);SetEnvironmentVariableW(L"XMP_CONTROL_SESSION",nullptr);}
+    }
     control.pulse(Dispatch);
     RefreshMenu();
     // Prefer an observed response receipt. A lost receipt has a bounded fallback;
