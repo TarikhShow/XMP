@@ -20,7 +20,7 @@ struct FakeConnect{
 };
 struct FakeMod{
  bool loaded=false,available=false,emitDuringQuery=false;unsigned queries=0;
- bool IsLoaded(){return loaded;}void RequestUnload();
+ bool IsLoaded(){return loaded;}bool IsClientRunning(){return loaded&&running;}bool running=true;void RequestUnload();
  bool TriggerCommand(const char*,size_t,const void*,size_t);
 };
 struct CCore{

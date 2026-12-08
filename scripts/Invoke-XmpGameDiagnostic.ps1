@@ -12,7 +12,7 @@ if(!$OutputRoot){$OutputRoot=Join-Path $env:LOCALAPPDATA ('XMP\Diagnostics\'+[Gu
 if(Test-Path -LiteralPath $OutputRoot){throw 'Diagnostic output must be a new directory'}
 New-Item -ItemType Directory -Path $OutputRoot -Force | Out-Null
 $checks=[ordered]@{package='BLOCKED';architecture='BLOCKED';gtaFiles='BLOCKED';gameVersion='BLOCKED';directX='BLOCKED';gameProcess='BLOCKED';engineIPC='BLOCKED';engineReady='BLOCKED';connection='BLOCKED';resources='BLOCKED';gameplayState='BLOCKED';menuVisibilityEvents='BLOCKED';inputOwnershipEvents='BLOCKED';physicalInput='BLOCKED';rendering='BLOCKED';chatSendReceive='BLOCKED';serverScoreboard='BLOCKED';disconnect='BLOCKED';shutdown='BLOCKED';eventCoverage='BLOCKED'}
-$report=[ordered]@{schema=2;classification='GAMEPLAY-UNVERIFIED';issues=@();sourceCommit=$null;checks=$checks;scope='Actual observations only. Menu visibility is not rendered pixels; gameplay state is not completed gameplay acceptance.';failure=$null;ownerExitCode=$null}
+$report=[ordered]@{schema=3;classification='GAMEPLAY-UNVERIFIED';issues=@();sourceCommit=$null;checks=$checks;scope='Actual observations only. Menu visibility is not rendered pixels; gameplay state is not completed gameplay acceptance.';failure=$null;ownerExitCode=$null}
 function Xmp-GameVersion([string]$Path){
  # Read the pinned engine's version signature through PE sections, not an assumed raw offset.
  $b=[IO.File]::ReadAllBytes($Path);$pe=[BitConverter]::ToInt32($b,60);$optional=$pe+24
@@ -31,6 +31,8 @@ try {
  $runtime=[IO.Path]::GetFullPath($RuntimeRoot)
  & (Join-Path $runtime 'Manage-XmpRuntime.ps1') -Action Verify -Destination $runtime | Out-Null
  $manifest=Get-Content -LiteralPath (Join-Path $runtime 'runtime-manifest.json') -Raw | ConvertFrom-Json
+ if($manifest.upstreamCommit -ne '1872235d9331ad74ba7f57de49e8346a55580be6' -or $manifest.engineArchitecture -ne 'x86' -or $manifest.gameIncluded -ne $false -or !$manifest.fullComposeOutput -or $manifest.sourceCommit -notmatch '^[0-9a-f]{40}$'){throw 'Runtime version or composition does not match the supported pinned XMP engine'}
+ $report.runtimeVersion=@{sourceCommit=$manifest.sourceCommit;upstreamCommit=$manifest.upstreamCommit;engineArchitecture=$manifest.engineArchitecture;controlProtocol=2;windowsVersion=[Environment]::OSVersion.VersionString}
  $report.sourceCommit=$manifest.sourceCommit;$checks.package='PASS'
  $component='runtime-architecture';$recovery='Use the complete x86 native runtime, not mixed binaries.'
  $checks.architecture='FAIL'
@@ -77,15 +79,10 @@ try {
  $log=Join-Path $OutputRoot 'events.jsonl'
  if(Test-Path $log){
   $events=@(Get-Content -LiteralPath $log | ForEach-Object {$_ | ConvertFrom-Json})
-  if(@($events | Where-Object {$_.event -eq 'engine' -and $_.b -eq 1 -and $_.c -eq 1}).Count){$checks.gameProcess='PASS'}
-  if($checks.gameProcess -eq 'PASS' -and @($events | Where-Object {$_.event -eq 'ipc' -and $_.b -eq 0}).Count){$checks.engineIPC='PASS'}
   $report.nativeObservations=Read-XmpAcceptanceEvidence $events
   foreach($key in $report.nativeObservations.checks.Keys){$checks[$key]=$report.nativeObservations.checks[$key]}
   $life=@($events | Where-Object {$_.event -eq 'lifecycle'})
-  foreach($pair in @(@('engineReady',2),@('connection',4),@('resources',7),@('gameplayState',8),@('disconnect',10))){if(@($life | Where-Object {$_.b -eq $pair[1]}).Count){$checks[$pair[0]]='PASS'}}
-  if(@($events | Where-Object {$_.event -eq 'menu' -and $_.a -gt 0 -and $_.b -gt 0}).Count){$checks.menuVisibilityEvents='PASS'}
-  if(@($events | Where-Object {$_.event -eq 'input' -and $_.a -gt 0 -and $_.b -gt 0}).Count){$checks.inputOwnershipEvents='PASS'}
-  if(@($events | Where-Object {$_.event -eq 'gameExit' -and $_.a -eq 0 -and $_.b -eq 1 -and $_.c -eq 0}).Count){$checks.shutdown='PASS'}
+  $checks.gameProcess=$checks.processIdentity;$checks.engineIPC=$checks.authenticatedIPC
   if(@($events | Where-Object {$_.event -eq 'gap'}).Count){$checks.eventCoverage='FAIL'}elseif($life.Count){$checks.eventCoverage='PASS'}
   $report.observedStates=@($events|Where-Object {$_.event -eq 'ipc'}|Select-Object -ExpandProperty c -Unique)
   $report.observedCrashEvents=@($life | Where-Object {$_.b -eq 16}).Count

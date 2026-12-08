@@ -29,6 +29,7 @@ int main(){
  std::thread callback([]{XmpNativeObserve(Version,unsigned(Event::ResourcesStarted));XmpNativeObserve(Version,unsigned(Event::Accepted));});callback.join();
  assert(guiCalls==before&&Lifecycle().state()==State::Connecting);Pulse();assert(Lifecycle().state()==State::LoadingResources);
  XmpNativeObserve(Version,unsigned(Event::ResourcesCompleted));XmpNativeObserve(Version,unsigned(Event::GameplayVerified));Pulse();assert(Lifecycle().state()==State::InGame);
+ core.mod.running=false;Request unavailable{};unavailable.op=Op::Diagnostics;auto queries=core.mod.queries;Dispatch(unavailable);assert(core.mod.queries==queries);core.mod.running=true;
  core.mod.emitDuringQuery=true;Request request{};request.op=Op::Diagnostics;
  before=guiCalls;auto response=Dispatch(request);assert(response.state==State::InGame&&Lifecycle().state()==State::InGame&&guiCalls==before);
  core.mod.emitDuringQuery=false;Pulse();assert(Lifecycle().state()==State::Ready);

@@ -65,6 +65,9 @@ PATCHES = {
   ('                    case RID_INVALID_PASSWORD:', '                    case RID_INVALID_PASSWORD:\n                        XmpNative::Observe(XmpNative::Event::Rejected);'),
   ('                    case RID_NO_FREE_INCOMING_CONNECTIONS:', '                    case RID_NO_FREE_INCOMING_CONNECTIONS:\n                        XmpNative::Observe(XmpNative::Event::Rejected);'),
  ],
+ 'Client/core/CModManager.h': [(
+  '    bool         IsLoaded() const override { return m_library != nullptr; }',
+  '    bool         IsLoaded() const override { return m_library != nullptr; }\n    bool IsClientRunning() const { return m_state == State::Idle && m_client != nullptr; }')],
  'Client/core/CModManager.cpp': [CORE_INCLUDE,
   ('    m_library = {};', '    m_library = {};\n    XmpNative::Observe(XmpNative::Event::Disconnected);'),
  ],
