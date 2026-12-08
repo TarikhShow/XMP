@@ -16,9 +16,11 @@ $out=Join-Path $empty 'report'
 & "$PSScriptRoot/Invoke-XmpGameDiagnostic.ps1" -RuntimeRoot $empty -OutputRoot $out -CheckOnly -Language en
 $report=Get-Content (Join-Path $out 'report.json') -Raw|ConvertFrom-Json
 if($report.checks.package -ne 'FAIL' -or $report.checks.gameProcess -ne 'BLOCKED' -or $report.classification -ne 'GAMEPLAY-UNVERIFIED' -or !$report.issues[0].recovery){throw 'Missing-runtime actual diagnostic did not fail safely/actionably'}
+# SIMULATED prerequisite row tests HTML presentation only, not dependency detection.
+$report|Add-Member -NotePropertyName prerequisites -NotePropertyValue ([pscustomobject]@{missing=@('d3dx9_43.dll');invalidArchitecture=@('example-invalid.dll')}) -Force
 Show-XmpAcceptanceReport $report $out en @() -NoOpen
 $html=Get-Content (Join-Path $out 'REPORT.html') -Raw
-if($html -notmatch 'lang="en" dir="ltr"' -or $html -notmatch 'GAMEPLAY-UNVERIFIED'){throw 'English local report incomplete'}
+if($html -notmatch 'lang="en" dir="ltr"' -or $html -notmatch 'GAMEPLAY-UNVERIFIED' -or $html -notmatch 'd3dx9_43.dll' -or $html -notmatch 'id=8109'){throw 'English local report incomplete'}
 Show-XmpAcceptanceReport $report $out fa @() -NoOpen
 $html=Get-Content (Join-Path $out 'REPORT.html') -Raw
 if($html -notmatch 'lang="fa" dir="rtl"' -or $html -match '<script|https?://.*[.]js'){throw 'Persian local report unsafe/incomplete'}

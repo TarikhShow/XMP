@@ -22,7 +22,10 @@ function Show-XmpAcceptanceReport($Report,[string]$OutputRoot,[string]$Language,
 
  $eventNames=@('Start','Initialize','EngineReady','ConnectRequested','Accepted','Rejected','ResourcesStarted','ResourcesCompleted','GameplayStateObserved','DisconnectRequested','Disconnected','ShutdownRequested','CoreStopped','Timeout','EngineError','UnexpectedExit','Crash')
  $timeline=foreach($e in $Events){$description=if($e.event -eq 'lifecycle' -and $e.b -ge 0 -and $e.b -lt $eventNames.Count){$eventNames[$e.b]}else{$e.event};'<tr><td>'+ (Esc $e.ms)+'</td><td>'+(Esc $description)+'</td><td>'+(Esc $e.a)+'</td><td>'+(Esc $e.b)+'</td><td>'+(Esc $e.c)+'</td></tr>'}
+ $prerequisites=''
+ if($Report.prerequisites){$p=$Report.prerequisites;$prerequisites='<h2>'+$(if($fa){'پیش‌نیازهای رسمی؛ پس از نصب همین آزمون را دوباره اجرا کنید'}else{'Official prerequisites: rerun this action after installation'})+'</h2><p>'+$(if($fa){'DLLهای x86 یافت‌نشده: '}else{'Missing x86 DLLs: '})+(Esc ($p.missing -join ', '))+'</p><p>'+$(if($fa){'معماری نادرست یا فایل نامعتبر: '}else{'Wrong architecture or invalid: '})+(Esc ($p.invalidArchitecture -join ', '))+'</p><p><a href="https://www.microsoft.com/en-us/download/details.aspx?id=8109">Microsoft DirectX June 2010 (offline)</a></p>'}
  $observations=''
+
  if($Report.nativeObservations){$n=$Report.nativeObservations;$moduleRows=foreach($name in $n.modules.Keys){'<tr><td dir="ltr">'+(Esc $name)+'</td><td>'+(Esc $n.modules[$name])+'</td></tr>'};$observations='<h2>'+$(if($fa){'مشاهدات عددی؛ بیشینهٔ همین اجرا، نه وضعیت زنده'}else{'Numeric observations: maxima in this run, not live status'})+'</h2><p>Download bytes: '+(Esc $n.maxDownloadedBytes)+' / '+(Esc $n.maxDownloadTotalBytes)+'; Roster: '+(Esc $n.maxObservedRoster)+'</p><table>'+($moduleRows -join '')+'</table>'}
  $feedback=''
  if($Report.ownerObservations){$feedbackRows=foreach($key in $Report.ownerObservations.checks.Keys){$value=$Report.ownerObservations.checks[$key];$label=if($fa -and $labels.ContainsKey($key)){$labels[$key]}else{$key};if($fa){$value=switch($value){'NOT-EXERCISED'{'آزمایش نشد'}'OWNER-REPORTED-WORKING'{'کارکرد صحیح؛ گزارش شخص مالک'}'OWNER-REPORTED-FAILURE'{'اشکال؛ گزارش شخص مالک'}}};'<tr><td>'+(Esc $label)+'</td><td>'+(Esc $value)+'</td></tr>'};$feedback='<h2>OWNER-REPORTED / '+$(if($fa){'مشاهدات شخص مالک؛ جدا از شواهد موتور'}else{'Separate from engine evidence'})+'</h2><table>'+($feedbackRows -join '')+'</table>'}
@@ -32,6 +35,7 @@ function Show-XmpAcceptanceReport($Report,[string]$OutputRoot,[string]$Language,
 <!doctype html><html lang="$Language" dir="$direction"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>$(Esc $title)</title>
 <style>body{font:16px/1.7 'Segoe UI',Tahoma,sans-serif;background:#f5f4f0;color:#202a30;max-width:960px;margin:32px auto;padding:16px}h1{font-size:28px}.notice{border:2px solid #8c5c11;padding:18px;background:#fff4dc}table{border-collapse:collapse;width:100%;background:white}td,th{padding:8px;border:1px solid #d6d6d6;text-align:start}.PASS{color:#176336}.FAIL{color:#a12424}.BLOCKED{color:#72510d}small{color:#59656b}code{direction:ltr;unicode-bidi:isolate}details{margin:24px 0}li{margin:16px 0}</style>
 <h1>$(Esc $title)</h1><p class="notice">$(Esc $notice)</p><p>$(Esc $guide)</p><p>Source: <code>$(Esc $Report.sourceCommit)</code></p><table>$($rows -join '')</table>
+$prerequisites
 $observations
 $feedback
 <details open><summary>$(if($fa){'علت‌ها و بازیابی / Component & recovery'}else{'Component, reason & recovery'})</summary><ul>$($issues -join '')</ul></details>
