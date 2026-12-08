@@ -1,5 +1,5 @@
-# Actual Win32 native owner window smoke. Never clicks Start; never launches GTA.
-param([Parameter(Mandatory=$true)][string]$Executable,[Parameter(Mandatory=$true)][string]$Output)
+# Actual Win32 owner smoke. Optional Start test ONLY with observed missing prerequisites; never launches GTA.
+param([Parameter(Mandatory=$true)][string]$Executable,[Parameter(Mandatory=$true)][string]$Output,[switch]$TestMissingPrerequisites)
 $ErrorActionPreference='Stop'
 New-Item -ItemType Directory -Path $Output -Force | Out-Null
 Add-Type -AssemblyName System.Drawing
@@ -8,6 +8,8 @@ using System;
 using System.Runtime.InteropServices;
 public static class XmpOwnerUI {
  [StructLayout(LayoutKind.Sequential)] public struct Rect {public int L,T,R,B;}
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr parent,IntPtr after,string cls,string title);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h,System.Text.StringBuilder text,int size);
  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h,out Rect r);
  [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h,IntPtr dc,uint flags);
  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);
@@ -33,6 +35,20 @@ try {
  if(!$process.WaitForInputIdle(10000)){throw 'Native owner did not become input-idle'}
  $process.Refresh();$handle=$process.MainWindowHandle
  if($handle -eq [IntPtr]::Zero -or $process.MainWindowTitle -notmatch '^XMP'){throw 'Actual native owner window not observed'}
+ if($TestMissingPrerequisites){
+  $root=Split-Path ([IO.Path]::GetFullPath($Executable))
+  $prereq=& (Join-Path $root 'Test-XmpPrerequisites.ps1') -RuntimeRoot $root
+  if($prereq.status -ne 'FAIL'){throw 'Start-block test requires genuinely missing prerequisites; refusing possible game launch'}
+  $null=[XmpOwnerUI]::PostMessage($handle,0x111,[IntPtr]1,[IntPtr]::Zero)
+  $deadline=[DateTime]::UtcNow.AddSeconds(70);$blocked=$false
+  do{
+   $label=[XmpOwnerUI]::FindWindowEx($handle,[IntPtr]::Zero,'STATIC',$null)
+   $text=New-Object Text.StringBuilder 2048;$null=[XmpOwnerUI]::GetWindowText($label,$text,2048)
+   if($text.ToString().StartsWith('Launch blocked by prerequisite/integrity preflight')){$blocked=$true;break}
+   Start-Sleep -Milliseconds 100
+  }while([DateTime]::UtcNow -lt $deadline)
+  if(!$blocked){throw 'Native missing-prerequisite launch gate not observed'}
+ }
  $r=New-Object XmpOwnerUI+Rect
  if(![XmpOwnerUI]::GetWindowRect($handle,[ref]$r)){throw 'Window dimensions unavailable'}
  $bitmap=New-Object Drawing.Bitmap ($r.R-$r.L),($r.B-$r.T)
@@ -46,7 +62,7 @@ try {
   if($dialog -ne [IntPtr]::Zero){[uint32]$dialogPid=0;$null=[XmpOwnerUI]::GetWindowThreadProcessId($dialog,[ref]$dialogPid);if($dialogPid -eq $process.Id){$null=[XmpOwnerUI]::PostMessage($dialog,0x111,[IntPtr]1,[IntPtr]::Zero);$answered=$true}}
  }
  if(!$process.HasExited -or $process.ExitCode -ne 0 -or !$answered){throw 'Native owner normal close confirmation failed'}
- $record=@{classification='PASS';scope='Actual native Win32 owner window startup/capture/confirmed close; no Start button clicked';gameplay='BLOCKED';gtaLaunched=$false}
+ $record=@{classification='PASS';scope='Actual native Win32 owner window startup/capture/confirmed close; optional Start blocked by genuine missing prerequisites, never game acceptance';prerequisiteStartBlockTest=[bool]$TestMissingPrerequisites;gameplay='BLOCKED';gtaLaunched=$false}
  $record | ConvertTo-Json | Set-Content (Join-Path $Output 'native-owner-ui.json')
  Write-Host ('::notice title=native-owner-window::'+($record|ConvertTo-Json -Compress))
  # Mirror only this CI-owned product window PNG, never a desktop/game screenshot.

@@ -47,7 +47,10 @@ if($diagnosticExit -ne 0){throw 'Installed Windows PowerShell diagnostic did not
 $diagnosis=Get-Content (Join-Path $diagnostic 'report.json') -Raw | ConvertFrom-Json
 $diagnosis | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $Directory 'installer-diagnostic-test.json')
 if($diagnosis.checks.package -ne 'PASS' -or $diagnosis.checks.architecture -ne 'PASS' -or $diagnosis.checks.engineIPC -ne 'BLOCKED'){throw ('Installed diagnostic gating failed: '+($diagnosis | ConvertTo-Json -Depth 8 -Compress))}
-$extra=Join-Path $version 'owner-unrelated.txt' ;Set-Content $extra 'retain'
+if($diagnosis.checks.directX -eq 'FAIL'){
+ & "$PSScriptRoot/test-native-owner-ui.ps1" -Executable (Join-Path $version 'XMP.exe') -Output (Join-Path $Directory 'blocked-start-ui') -TestMissingPrerequisites
+}
+$extra=Join-Path $version 'owner-unrelated.txt'  ;Set-Content $extra 'retain'
 $settings=Join-Path $version 'mta/config/owner-test.xml';Set-Content $settings '<retain/>'
 # Repair uses the actual executable and verifies all payload entries again.
 [IO.File]::WriteAllBytes((Join-Path $version 'XMP.exe'),[byte[]]@(0,1,2))
