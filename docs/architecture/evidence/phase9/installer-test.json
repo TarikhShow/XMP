@@ -1,0 +1,8 @@
+{
+  "classification": "PASS actual Windows NSIS install, binary repair, verify and safe uninstall",
+  "sourceCommit": "f0dcd7ec692cca468defbba812e379a778b5b2a4",
+  "preservedUnrelated": true,
+  "preservedSettings": true,
+  "installedDiagnostic": "PASS Windows PowerShell integrity/architecture; no game launched",
+  "gameplay": "BLOCKED"
+}

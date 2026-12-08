@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "sourceCommit": "f0dcd7ec692cca468defbba812e379a778b5b2a4",
+  "checks": {
+    "package": "PASS",
+    "architecture": "PASS",
+    "gtaFiles": "BLOCKED",
+    "directX": "FAIL",
+    "gameProcess": "BLOCKED",
+    "engineIPC": "BLOCKED",
+    "engineReady": "BLOCKED",
+    "connection": "BLOCKED",
+    "resources": "BLOCKED",
+    "gameplayState": "BLOCKED",
+    "menuVisibilityEvents": "BLOCKED",
+    "inputOwnershipEvents": "BLOCKED",
+    "physicalInput": "BLOCKED",
+    "rendering": "BLOCKED",
+    "chatSendReceive": "BLOCKED",
+    "serverScoreboard": "BLOCKED",
+    "disconnect": "BLOCKED",
+    "shutdown": "BLOCKED",
+    "eventCoverage": "BLOCKED"
+  },
+  "scope": "Actual observations only. Menu visibility is not rendered pixels; gameplay state is not completed gameplay acceptance.",
+  "failure": "Legacy DirectX runtime is missing. Run the bundled redist/dxwebsetup.exe (Microsoft installer), then retry. Windows DirectX 12 alone is not sufficient.",
+  "ownerExitCode": null
+}
