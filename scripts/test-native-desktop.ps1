@@ -24,6 +24,7 @@ public static class XmpDesktopTest {
  [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint id,ref GuiInfo info);
  public static IntPtr ThreadFocus(IntPtr h){uint pid;var thread=GetWindowThreadProcessId(h,out pid);var info=new GuiInfo();info.Size=Marshal.SizeOf(info);if(!GetGUIThreadInfo(thread,ref info))throw new Exception("Cannot query actual UI thread focus");return info.Focus;}
 
+ [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
  [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h,int id);
  [DllImport("user32.dll",EntryPoint="SendMessageTimeoutW",CharSet=CharSet.Unicode,SetLastError=true)] private static extern IntPtr SendText(IntPtr h,uint m,IntPtr w,string text,uint flags,uint timeout,out IntPtr result);
  public static bool SetWindowText(IntPtr h,string text){IntPtr result;if(SendText(h,0xC,IntPtr.Zero,text,2,4000,out result)==IntPtr.Zero)throw new Exception("Desktop text message timed out");return result!=IntPtr.Zero;}
@@ -73,8 +74,11 @@ try{
  $afterRect=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect([XmpDesktopTest]::GetDlgItem($h,104),[ref]$afterRect)
  if($afterRect.L -le $beforeRect.L){throw 'RTL did not mirror the edit position'}
  # Exercise Windows dialog keyboard traversal; not physical-key certification.
- $prior=[IntPtr]::Zero
- foreach($step in 1..3){$null=[XmpDesktopTest]::PostMessage($h,0x100,[IntPtr]9,[IntPtr]::Zero);Start-Sleep -Milliseconds 100;$focus=[XmpDesktopTest]::ThreadFocus($h);if($focus -eq [IntPtr]::Zero -or $focus -eq $prior){throw 'Actual dialog TAB message did not move focus'};$prior=$focus}
+ $null=[XmpDesktopTest]::SetForegroundWindow($h)
+ $searchControl=[XmpDesktopTest]::GetDlgItem($h,101);$null=[XmpDesktopTest]::SendMessage($h,0x28,$searchControl,[IntPtr]1)
+ $prior=[XmpDesktopTest]::ThreadFocus($h)
+ if($prior -ne $searchControl){throw ("Could not establish actual window focus for keyboard test: "+$prior+" expected="+$searchControl)}
+ foreach($step in 1..3){$null=[XmpDesktopTest]::PostMessage($h,0x100,[IntPtr]9,[IntPtr]::Zero);Start-Sleep -Milliseconds 100;$focus=[XmpDesktopTest]::ThreadFocus($h);if($focus -eq [IntPtr]::Zero -or $focus -eq $prior){throw ("Actual dialog TAB did not move focus: step="+$step+" previous="+$prior+" actual="+$focus)};$prior=$focus}
  Write-Host 'Desktop smoke: resize'
  $null=[XmpDesktopTest]::SetWindowPos($h,[IntPtr]::Zero,0,0,640,480,6)
  $bounds=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetClientRect($h,[ref]$bounds)
