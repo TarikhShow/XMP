@@ -4,6 +4,7 @@
 #include <cassert>
 #include <iostream>
 #include <fstream>
+#include "real-gui/StdInc.h"
 #include <dbghelp.h>
 #include "../native/Menu.cpp"
 namespace XmpNative {
