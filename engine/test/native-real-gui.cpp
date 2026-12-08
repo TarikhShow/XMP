@@ -57,7 +57,7 @@ int RunActualGUI(){
   assert(menu.rtl==fa);assert(menu.status->GetHorizontalAlign()==(fa?CGUI_ALIGN_RIGHT:CGUI_ALIGN_LEFT));
   for(auto* e:{static_cast<CGUIElement*>(menu.status),static_cast<CGUIElement*>(menu.players),static_cast<CGUIElement*>(menu.languageButton),static_cast<CGUIElement*>(menu.quit)})contained(e);
   for(auto* b:{menu.settingsButton,menu.chatButton,menu.back,menu.prev,menu.leave,menu.nextButton,menu.browse,menu.quit,menu.languageButton}){
-   contained(b);assert(core.gui->GetTextExtent(b->GetText().c_str())+8<=b->GetSize().fX);
+   contained(b);assert(core.gui->GetTextExtent(b->GetText().c_str(),b->GetFont().c_str())+8<=b->GetSize().fX);
   }
  }
  // Verify actual non-background render-target pixels when the device supports readback.
@@ -95,6 +95,9 @@ int RunActualGUI(){
  authority.observe(Event::ConnectRequested);RefreshMenu();core.mod.loaded=true;
  authority.observe(Event::Accepted);authority.observe(Event::ResourcesStarted);core.mod.transferring=true;core.mod.downloaded=7;core.mod.downloadTotal=9;menu.refresh();draw();assert(menu.progress->GetText().find("7 / 9")!=std::string::npos);
  RequestDisconnect();RefreshMenu();assert(!MenuVisible());authority.observe(Event::Disconnected);core.mod.loaded=false;assert(OpenMenu());assert(menu.progress->GetText().empty());assert(menu.offset==0);
+ authority.observe(Event::ConnectRequested);authority.observe(Event::Accepted);authority.observe(Event::ResourcesStarted);core.mod.loaded=true;core.mod.transferring=true;menu.refresh();
+ authority.observe(Event::EngineError);menu.refresh();assert(menu.progress->GetText().empty());assert(menu.players->GetText()==Text_unavailable(menu.rtl));
+ authority.observe(Event::Disconnected);core.mod.loaded=false;assert(OpenMenu());
  authority.observe(Event::ConnectRequested);authority.observe(Event::Rejected);menu.refresh();draw();assert(menu.browse->IsEnabled());
  authority.observe(Event::ConnectRequested);authority.observe(Event::Accepted);authority.observe(Event::GameplayVerified);core.mod.loaded=true;
  core.mod.client.names={"Latin","\xd8\xa8\xd8\xa7\xd8\xb2\xdb\x8c\xda\xa9\xd9\x86 Latin 42"};menu.refresh();draw();assert(menu.players->GetText().find("Latin")!=std::string::npos);
@@ -104,6 +107,7 @@ int RunActualGUI(){
  RequestShutdown();DestroyMenu();RefreshMenu();assert(!MenuVisible());
  FreeLibrary(dll);device->Release();d3d->Release();DestroyWindow(window);
  std::cout<<"PASS actual pinned cgui.dll/CEGUI widgets, SDK callbacks, bilingual bounds/font extents, device draw API ("<<deviceKind<<"), production Menu.cpp. STUB engine/browser/network/roster. NOT GTA or pixels/input/delivery acceptance.\n";
+ return 0;
 }
 
 int main(){
