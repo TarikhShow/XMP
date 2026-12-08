@@ -57,7 +57,7 @@ static Response Dispatch(const Request& request) {
     case Op::SetNickname: {
         if(coordinator.shutdownRequested()||(coordinator.state()!=State::Ready&&coordinator.state()!=State::Error)){response.result=Result::InvalidState;break;}
         if(!core.IsValidNick(request.payload)){response.result=Result::Invalid;break;}
-        CVARS_SET("nick",SString(request.payload));core.SaveConfig();break;
+        CVARS_SET("nick",static_cast<const char*>(request.payload));core.SaveConfig();break;
     }
     case Op::Connect: {
         if(coordinator.shutdownRequested() || (coordinator.state()!=State::Ready&&coordinator.state()!=State::Error)){response.result=Result::InvalidState;break;}

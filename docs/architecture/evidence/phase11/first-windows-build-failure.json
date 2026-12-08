@@ -1,0 +1,74 @@
+{
+  "sourceRun": {
+    "conclusion": "failure",
+    "headBranch": "arena/9b9dce2f-xmp",
+    "headSha": "1ecfaac8d9466522e97c5d2b3a82d5654ebd35b9",
+    "status": "completed",
+    "url": "https://github.com/TarikhShow/XMP/actions/runs/48133004113"
+  },
+  "binaries": [
+    {
+      "scope": "baseline",
+      "file": "Multi Theft Auto.exe",
+      "machine": 332,
+      "optionalMagic": 267,
+      "sha256": "27C1A56D42A8A0A89799DCD4317A1116F189A979C71BDFBC2A4AC20A07A0EBE2"
+    },
+    {
+      "scope": "baseline",
+      "file": "client.dll",
+      "machine": 332,
+      "optionalMagic": 267,
+      "sha256": "66960B051040363E74DA01C7231E358125198B2C9BC1581A3DA51BB1A67A77E2"
+    },
+    {
+      "scope": "baseline",
+      "file": "cgui.dll",
+      "machine": 332,
+      "optionalMagic": 267,
+      "sha256": "B2F46A8E03E4DCC788C98C89470EFAF93520BA38BB595B60521459C89B76BC73"
+    },
+    {
+      "scope": "baseline",
+      "file": "core.dll",
+      "machine": 332,
+      "optionalMagic": 267,
+      "sha256": "5DA377FB00D17F8E91F0132ED2042669193638772074CD5789B844ECF91A07BE"
+    },
+    {
+      "scope": "baseline",
+      "file": "game_sa.dll",
+      "machine": 332,
+      "optionalMagic": 267,
+      "sha256": "BDB174B3F7E53AF97F8E0364B5822200101A6AE8C15ED9DBCF0939E41C277CF2"
+    },
+    {
+      "scope": "baseline",
+      "file": "multiplayer_sa.dll",
+      "machine": 332,
+      "optionalMagic": 267,
+      "sha256": "AEC60DE87BBFC82E9F608DFA4B78409B4FC81D892B48FDF4A9DC7B715D204938"
+    },
+    {
+      "scope": "independent-ipc",
+      "file": "control.exe",
+      "machine": 332,
+      "optionalMagic": 267,
+      "sha256": "1B376FFA1B4DA0766198321B4517AAD83C6F120F0AB9266D7FF7201906F12D6E"
+    },
+    {
+      "scope": "independent-ipc",
+      "file": "pipe.exe",
+      "machine": 332,
+      "optionalMagic": 267,
+      "sha256": "93F2BCB36F1D8E3ADA19E08B70ECCE0FF1159FE15C64F47212EAE1BC1E0A1B2C"
+    }
+  ],
+  "logs": [
+    {
+      "scope": "failed-build",
+      "file": "failed-job-errors.log",
+      "text": "native-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:35.5299316Z              see declaration of 'CEntitySA::SetupLighting'\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:39.8766006Z     18>D:\\a\\XMP\\XMP\\upstream\\Client\\game_sa\\CBuildingSA.h(22,7): warning C4250: 'CBuildingSA': inherits 'CEntitySA::CEntitySA::SetupLighting' via dominance [D:\\a\\XMP\\XMP\\upstream\\Build\\Client Deathmatch.vcxproj]\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:39.8782406Z              see declaration of 'CEntitySA::SetupLighting'\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:40.2159073Z     18>D:\\a\\XMP\\XMP\\upstream\\Client\\game_sa\\CPedSA.h(357,7): warning C4250: 'CPedSA': inherits 'CEntitySA::CEntitySA::SetupLighting' via dominance [D:\\a\\XMP\\XMP\\upstream\\Build\\Client Deathmatch.vcxproj]\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:40.2166064Z              see declaration of 'CEntitySA::SetupLighting'\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:40.2643467Z     18>D:\\a\\XMP\\XMP\\upstream\\Client\\game_sa\\CVehicleSA.h(419,7): warning C4250: 'CVehicleSA': inherits 'CEntitySA::CEntitySA::SetupLighting' via dominance [D:\\a\\XMP\\XMP\\upstream\\Build\\Client Deathmatch.vcxproj]\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:40.2646669Z              see declaration of 'CEntitySA::SetupLighting'\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:40.3275231Z     10>D:\\a\\XMP\\XMP\\upstream\\Client\\core\\XmpNative\\Runtime.cpp(60,33): error C2440: '<function-style-cast>': cannot convert from 'const char [256]' to 'SString' [D:\\a\\XMP\\XMP\\upstream\\Build\\Client Core.vcxproj]\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:40.3306421Z     10>D:\\a\\XMP\\XMP\\upstream\\Client\\core\\XmpNative\\Runtime.cpp(60,9): error C2661: 'CClientVariables::Set': no overloaded function takes 1 arguments [D:\\a\\XMP\\XMP\\upstream\\Build\\Client Core.vcxproj]\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:40.4182482Z          C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX64\\x86\\CL.exe /c /I..\\utils\\DXFiles\\Include /I..\\Shared\\sdk /I..\\Client\\sdk /I..\\vendor /I..\\vendor\\detours\\4.0.1\\src /Zi /nologo /W3 /WX- /diagnostics:column /MP /O2 /Oi /Oy- /D _CRT_SECURE_NO_WARNINGS /D _SCL_SECURE_NO_WARNINGS /D _CRT_NONSTDC_NO_DEPRECATE /D NOMINMAX /D _TIMESPEC_DEFINED /D MTA_RELEASE /D CI_BUILD=1 /D WIN32 /D _WIN32 /D _WIN32_WINNT=0x601 /D _MSC_PLATFORM_TOOLSET=145 /D _WINDLL /D _MBCS /GF /Gm- /EHsc /MT /GS /Gy /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++23 /Yu\"StdInc.h\" /Fp\"D:\\a\\XMP\\XMP\\upstream\\Build\\obj\\x86\\Release\\Loader\\loader.pch\" /Fo\"D:\\a\\XMP\\XMP\\upstream\\Build\\obj\\x86\\Release\\Loader\\\\\" /Fd\"D:\\a\\XMP\\XMP\\upstream\\Build\\obj\\x86\\Release\\Loader\\vc145.pdb\" /external:W3 /Gd /TP /wd4996 /FIStdInc.h /analyze- /FC /errorReport:queue /Zc:__cplusplus /permissive- ..\\Client\\core\\FastFailCrashHandler\\WerCrashHandler.cpp ..\\Client\\loader\\CInstallManager.cpp ..\\Client\\loader\\D3DStuff.cpp ..\\Client\\loader\\Dialogs.cpp ..\\Client\\loader\\FileGenerator.cpp ..\\Client\\loader\\FileHash.cpp ..\\Client\\loader\\FileSystem.cpp ..\\Client\\loader\\GameExecutablePatcher.cpp ..\\Client\\loader\\Install.Manifest.cpp ..\\Client\\loader\\Install.cpp ..\\Client\\loader\\Main.cpp ..\\Client\\loader\\MainFunctions.cpp ..\\Client\\loader\\SplashWindow.cpp ..\\Client\\loader\\Utils.cpp\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:40.4185905Z          CInstallManager.cpp\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:40.4249010Z          Install.Manifest.cpp\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:40.4249733Z          Install.cpp\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:40.4285321Z          D:\\a\\XMP\\XMP\\upstream\\Build\\obj\\x86\\Release\\Loader\\CInstallManager.obj\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:40.4303365Z          D:\\a\\XMP\\XMP\\upstream\\Build\\obj\\x86\\Release\\Loader\\Install.Manifest.obj\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:40.4305035Z          D:\\a\\XMP\\XMP\\upstream\\Build\\obj\\x86\\Release\\Loader\\Install.obj\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:41.0190503Z          D:\\a\\XMP\\XMP\\upstream\\Shared\\sdk\\SharedUtil.MemAccess.hpp(21,10): warning C4273: 'SharedUtil::ismemset': inconsistent dll linkage [D:\\a\\XMP\\XMP\\upstream\\Build\\Game SA.vcxproj]\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:41.0192165Z          D:\\a\\XMP\\XMP\\upstream\\Shared\\sdk\\SharedUtil.MemAccess.hpp(32,10): warning C4273: 'SharedUtil::SetInitialVirtualProtect': inconsistent dll linkage [D:\\a\\XMP\\XMP\\upstream\\Build\\Game SA.vcxproj]\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:41.0194062Z          D:\\a\\XMP\\XMP\\upstream\\Shared\\sdk\\SharedUtil.MemAccess.hpp(58,10): warning C4273: 'SharedUtil::IsSlowMem': inconsistent dll linkage [D:\\a\\XMP\\XMP\\upstream\\Build\\Game SA.vcxproj]\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:41.0196080Z          D:\\a\\XMP\\XMP\\upstream\\Shared\\sdk\\SharedUtil.MemAccess.hpp(85,15): warning C4273: 'SharedUtil::OpenMemWrite': inconsistent dll linkage [D:\\a\\XMP\\XMP\\upstream\\Build\\Game SA.vcxproj]\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:41.0197671Z          D:\\a\\XMP\\XMP\\upstream\\Shared\\sdk\\SharedUtil.MemAccess.hpp(149,10): warning C4273: 'SharedUtil::CloseMemWrite': inconsistent dll linkage [D:\\a\\XMP\\XMP\\upstream\\Build\\Game SA.vcxproj]\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:41.0307169Z          D:\\a\\XMP\\XMP\\upstream\\Client\\game_sa\\CPhysicalSA.h(120,7): warning C4250: 'CPhysicalSA': inherits 'CEntitySA::CEntitySA::SetupLighting' via dominance [D:\\a\\XMP\\XMP\\upstream\\Build\\Client Deathmatch.vcxproj]\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:41.0435564Z          D:\\a\\XMP\\XMP\\upstream\\Client\\game_sa\\CObjectSA.h(121,7): warning C4250: 'CObjectSA': inherits 'CEntitySA::CEntitySA::SetupLighting' via dominance [D:\\a\\XMP\\XMP\\upstream\\Build\\Client Deathmatch.vcxproj]\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:41.0635145Z          D:\\a\\XMP\\XMP\\upstream\\Client\\game_sa\\CBuildingSA.h(22,7): warning C4250: 'CBuildingSA': inherits 'CEntitySA::CEntitySA::SetupLighting' via dominance [D:\\a\\XMP\\XMP\\upstream\\Build\\Client Deathmatch.vcxproj]\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:41.0721768Z          D:\\a\\XMP\\XMP\\upstream\\Client\\game_sa\\CPedSA.h(357,7): warning C4250: 'CPedSA': inherits 'CEntitySA::CEntitySA::SetupLighting' via dominance [D:\\a\\XMP\\XMP\\upstream\\Build\\Client Deathmatch.vcxproj]\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:41.0841556Z          D:\\a\\XMP\\XMP\\upstream\\Client\\game_sa\\CVehicleSA.h(419,7): warning C4250: 'CVehicleSA': inherits 'CEntitySA::CEntitySA::SetupLighting' via dominance [D:\\a\\XMP\\XMP\\upstream\\Build\\Client Deathmatch.vcxproj]\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:41.0996738Z          D:\\a\\XMP\\XMP\\upstream\\Client\\core\\XmpNative\\Runtime.cpp(60,33): error C2440: '<function-style-cast>': cannot convert from 'const char [256]' to 'SString' [D:\\a\\XMP\\XMP\\upstream\\Build\\Client Core.vcxproj]\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:41.0997983Z          D:\\a\\XMP\\XMP\\upstream\\Client\\core\\XmpNative\\Runtime.cpp(60,9): error C2661: 'CClientVariables::Set': no overloaded function takes 1 arguments [D:\\a\\XMP\\XMP\\upstream\\Build\\Client Core.vcxproj]\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:41.2278412Z ^[[31;1mException: ^[[0mD:\\a\\XMP\\XMP\\scripts\\windows-native-validation.ps1:18^[[0m\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\tdist/native-runtime/*Setup*.exe\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\tdist/native-runtime/installer-result.json\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\tdist/native-runtime/installer-test.json\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\tdist/native-runtime/installer-diagnostic-test.json\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\tdist/native-runtime/*Setup*.exe\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\tdist/native-runtime/installer-result.json\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\tdist/native-runtime/installer-test.json\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\tdist/native-runtime/installer-diagnostic-test.json\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:42.1414571Z ##[notice]Exception: D:\\a\\XMP\\XMP\\scripts\\windows-native-validation.ps1:18\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\tupstream/InstallFiles/mta/core.dll\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\tupstream/InstallFiles/mods/deathmatch/client.dll\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\tupstream/InstallFiles/mta/cgui.dll\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\tupstream/InstallFiles/mta/game_sa.dll\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\tupstream/InstallFiles/mta/multiplayer_sa.dll\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\tupstream/InstallFiles/Multi Theft Auto.exe\nnative-validation / MSVC x86 patched (no GTA evidence)\tUNKNOWN STEP\t2026-12-08T18:55:47.8516379Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830, actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    }
+  ]
+}
