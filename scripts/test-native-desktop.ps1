@@ -24,6 +24,7 @@ public static class XmpDesktopTest {
  [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint id,ref GuiInfo info);
  public static IntPtr ThreadFocus(IntPtr h){uint pid;var thread=GetWindowThreadProcessId(h,out pid);var info=new GuiInfo();info.Size=Marshal.SizeOf(info);if(!GetGUIThreadInfo(thread,ref info))throw new Exception("Cannot query actual UI thread focus");return info.Focus;}
 
+ [DllImport("user32.dll",EntryPoint="GetWindowLongPtrW")] public static extern IntPtr WindowStyle(IntPtr h,int index);
  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
  [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h,int id);
  [DllImport("user32.dll",EntryPoint="SendMessageTimeoutW",CharSet=CharSet.Unicode,SetLastError=true)] private static extern IntPtr SendText(IntPtr h,uint m,IntPtr w,string text,uint flags,uint timeout,out IntPtr result);
@@ -72,6 +73,8 @@ try{
  $null=[XmpDesktopTest]::SendMessage($h,0x111,[IntPtr]115,[IntPtr]::Zero)
  if([XmpDesktopTest]::Text([XmpDesktopTest]::GetDlgItem($h,1)) -notmatch '[\u0600-\u06ff]'){throw 'Persian caption absent'}
  $afterRect=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect([XmpDesktopTest]::GetDlgItem($h,104),[ref]$afterRect)
+ if(([XmpDesktopTest]::WindowStyle([XmpDesktopTest]::GetDlgItem($h,101),-16).ToInt64() -band 2) -eq 0){throw 'Persian search edit is not right aligned'}
+ if(([XmpDesktopTest]::WindowStyle([XmpDesktopTest]::GetDlgItem($h,104),-20).ToInt64() -band 0x2000) -ne 0){throw 'Technical direct address was incorrectly forced to RTL'}
  if($afterRect.L -le $beforeRect.L){throw 'RTL did not mirror the edit position'}
  # Exercise Windows dialog keyboard traversal; not physical-key certification.
  $null=[XmpDesktopTest]::SetForegroundWindow($h)

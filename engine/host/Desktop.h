@@ -24,7 +24,7 @@ bool Persist(){
 }
 void Refresh(){
  visible=book.filter(Utf8(Text(search)),int(SendMessageW(filter,CB_GETCURSEL,0,0)));SendMessageW(servers,LB_RESETCONTENT,0,0);
- for(auto i:visible){const auto& r=book.rows[i];auto line=(r.favorite?L"[Favorite] ":L"")+Wide(r.endpoint.text())+(r.recent?L"  | previously accepted":L"  | saved, not checked");SendMessageW(servers,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(XmpLocale::Translate(line).c_str()));}
+ for(auto i:visible){const auto& r=book.rows[i];auto line=(r.favorite?L"[Favorite] ":L"")+L"\u2066"+Wide(r.endpoint.text())+L"\u2069"+(r.recent?L"  | previously accepted":L"  | saved, not checked");SendMessageW(servers,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(XmpLocale::Translate(line).c_str()));}
 }
 void Select(){auto index=SendMessageW(servers,LB_GETCURSEL,0,0);if(index>=0&&size_t(index)<visible.size())SetWindowTextW(address,Wide(book.rows[visible[size_t(index)]].endpoint.text()).c_str());}
 bool Target(XmpDesktop::Endpoint& out){return XmpDesktop::Parse(Utf8(Text(address)),out);}
@@ -76,11 +76,12 @@ void Localize(HWND parent){
  for(const auto& p:placements){
   if(!p.original.empty())SetWindowTextW(p.h,XmpLocale::Translate(p.original).c_str());
   wchar_t cls[32]{};GetClassNameW(p.h,cls,32);
-  bool technical=p.h==address||p.h==nickname||p.h==servers;
+  bool technical=p.h==address||p.h==nickname;
   auto ex=GetWindowLongPtrW(p.h,GWL_EXSTYLE);
   ex&=~(WS_EX_RTLREADING|WS_EX_RIGHT|WS_EX_LEFTSCROLLBAR);
   if(XmpLocale::persian&&!technical)ex|=WS_EX_RTLREADING|WS_EX_RIGHT|WS_EX_LEFTSCROLLBAR;
   SetWindowLongPtrW(p.h,GWL_EXSTYLE,ex);
+  if(p.h==search){auto style=GetWindowLongPtrW(p.h,GWL_STYLE);style&=~LONG_PTR(ES_CENTER|ES_RIGHT);if(XmpLocale::persian)style|=ES_RIGHT;SetWindowLongPtrW(p.h,GWL_STYLE,style); }
   if(wcscmp(cls,L"STATIC")==0){auto style=GetWindowLongPtrW(p.h,GWL_STYLE);style&=~SS_TYPEMASK;style|=XmpLocale::persian?SS_RIGHT:SS_LEFT;SetWindowLongPtrW(p.h,GWL_STYLE,style);}
  }
  int selection=int(SendMessageW(filter,CB_GETCURSEL,0,0));SendMessageW(filter,CB_RESETCONTENT,0,0);
