@@ -85,7 +85,7 @@ void Worker(){
  HANDLE game=nullptr,bootstrap=nullptr;DWORD gamePid=0;bool launched=false,quitRequested=false,attachedThisRun=false,crashReported=false;std::uint64_t id=0,lastRevision=0;unsigned polls=0;int pending=0;Intent work,pendingIntent;XmpDesktop::Endpoint attemptedTarget;std::uint64_t attemptAfter=0,seenRevision=0;State observed=State::Idle;bool awaitingAcceptance=false;ULONGLONG lastPoll=0,startAt=0;
  while(running.load()){
   int op=command.exchange(0);
-  if(op==7||op==8){std::lock_guard<std::mutex> lock(intentMutex);work=queuedIntent;}
+  if(op==4||op==7||op==8){std::lock_guard<std::mutex> lock(intentMutex);work=queuedIntent;}
   if(op==4||op==5||op==7){if(!game){pending=op;pendingIntent=work;op=1;}}
   if(op==8&&!game){PostMessageW(window,WM_APP+4,2,0);Show(L"Profile saved locally. It will be applied when you Connect address; engine settings remain authoritative.");op=0;}
   if(game&&pending&&(observed==State::Ready||observed==State::Error)&&!op){op=pending;work=pendingIntent;pending=0;}
@@ -136,11 +136,11 @@ void Worker(){
     if(!launched&&bootstrap){CloseHandle(bootstrap);bootstrap=nullptr;}
    }
    else if(op==2||op==3||op==4||op==5||op==6||op==7||op==8||GetTickCount64()-lastPoll>=500){
-    if((op==7||op==8)&&!work.nick.empty()){
+    if((op==4||op==7||op==8)&&!work.nick.empty()){
      Request nick{};nick.id=++id;nick.op=Op::SetNickname;nick.bytes=static_cast<unsigned short>(work.nick.size());std::memcpy(nick.payload,work.nick.data(),work.nick.size());Response ack{};
      const auto result=Exchange(gamePid,nick,ack);
      PostMessageW(window,WM_APP+4,result==Result::Ok?1:0,0);
-     if(result!=Result::Ok){Show(L"Nickname was not applied. Disconnect first or check the MTA nickname restrictions; no connection started. Local draft is retained.");continue;}
+     if(result!=Result::Ok){Show(L"Nickname was not applied. Disconnect first or check the MTA nickname restrictions; no engine action started. Local draft is retained.");continue;}
     }
     if(op==8){if(work.nick.empty())PostMessageW(window,WM_APP+4,2,0);continue;}
     Request request{};request.id=++id;request.op=op==7?Op::Connect:op==2?Op::Disconnect:op==3?Op::Shutdown:op==4?Op::Browser:op==5?Op::ShowSettings:op==6?Op::OpenMenu:(diagnostic&&++polls%2==0)?Op::Diagnostics:Op::Status;Response response{};
@@ -187,7 +187,7 @@ LRESULT CALLBACK Procedure(HWND h,UINT msg,WPARAM wp,LPARAM lp){
   if(op==110){XmpDesktop::Endpoint e;if(!Desktop::Target(e)){MessageBoxW(h,L"Enter hostname[:port] or mtasa://hostname:port. IPv6, passwords, spaces and query strings are not accepted.",L"XMP",MB_OK|MB_ICONINFORMATION);return 0;}bool favorite=true;for(const auto& r:Desktop::book.rows)if(r.endpoint.text()==e.text())favorite=!r.favorite;if(!Desktop::book.save(e,favorite)||!Desktop::Persist())MessageBoxW(h,L"Address book could not be saved (limit 64 destinations).",L"XMP",MB_OK);Desktop::Refresh();return 0;}
   if(op==111){auto index=SendMessageW(Desktop::servers,LB_GETCURSEL,0,0);if(index>=0&&size_t(index)<Desktop::visible.size()){Desktop::book.rows.erase(Desktop::book.rows.begin()+Desktop::visible[size_t(index)]);if(!Desktop::Persist())MessageBoxW(h,L"Could not save address-book changes.",L"XMP",MB_OK);Desktop::Refresh();}return 0;}
   if(op==113){wchar_t windows[MAX_PATH]{};GetWindowsDirectoryW(windows,MAX_PATH);std::wstring exe=std::wstring(windows)+L"\\Sysnative\\WindowsPowerShell\\v1.0\\powershell.exe";std::wstring args=L"-NoProfile -STA -ExecutionPolicy Bypass -File \""+directory+L"\\Invoke-XmpGameDiagnostic.ps1\" -RuntimeRoot \""+directory+L"\" -CheckOnly";if(reinterpret_cast<INT_PTR>(ShellExecuteW(h,L"open",exe.c_str(),args.c_str(),directory.c_str(),SW_SHOWNORMAL))<=32)Show(L"Diagnostics could not start. Run Invoke-XmpGameDiagnostic.ps1 from the installed version folder.");else Show(L"Preflight report generated under LOCALAPPDATA/XMP/Diagnostics. Close this owner before running the full game diagnostic from Start menu.");return 0;}
-  if(op==7||op==112){
+  if(op==4||op==7||op==112){
    Intent next;next.nick=Desktop::Utf8(Desktop::Text(Desktop::nickname));
    if(next.nick.size()>22||std::any_of(next.nick.begin(),next.nick.end(),[](unsigned char c){return c<33||c>126;})){MessageBoxW(h,L"MTA nicknames accept 1-22 printable ASCII characters without spaces. Persian chat/UI remains engine-owned; do not use a Persian nickname here.",L"XMP",MB_OK|MB_ICONINFORMATION);return 0;}
    if(op==7&&!Desktop::Target(next.target)){MessageBoxW(h,L"Enter a real hostname or IPv4 address, optionally :port. No passwords or query strings.",L"XMP",MB_OK);return 0;}

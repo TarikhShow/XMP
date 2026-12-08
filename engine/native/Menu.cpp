@@ -22,7 +22,7 @@ public:
     bool rtl=false,mainAtOpen=false,quitArmed=false;
     unsigned offset=0,total=0;
     unsigned long long confirmUntil=0,requestedUntil=0;
-    float width=0,height=0;
+    float width=0,height=0,screenWidth=-1,screenHeight=-1;bool layoutRtl=false;
     bool close(CGUIElement*){hide();return true;}
     bool settings(CGUIElement*){hide();OpenSettings();return true;}
     bool servers(CGUIElement*){hide();OpenBrowser();return true;}
@@ -60,6 +60,8 @@ public:
     }
     void layout(){
         auto& core=CCore::GetSingleton();const auto screen=core.GetGUI()->GetResolution();
+        if(screenWidth==screen.fX&&screenHeight==screen.fY&&layoutRtl==rtl)return;
+        screenWidth=screen.fX;screenHeight=screen.fY;layoutRtl=rtl;
         // All controls remain inside a 640x480 viewport; recompute after a video
         // mode/device change rather than retaining stale creation coordinates.
         width=std::max(280.0f,std::min(580.0f,screen.fX-24));height=std::max(340.0f,std::min(560.0f,screen.fY-24));
@@ -89,7 +91,7 @@ public:
         settingsButton->SetText(Text_settings(rtl));chatButton->SetText(Text_chat(rtl));back->SetText(Text_close(rtl));
         prev->SetText(Text_previous(rtl));nextButton->SetText(Text_next(rtl));leave->SetText(Text_disconnect(rtl));browse->SetText(Text_servers(rtl));
         if(quitArmed&&ClockMs()>=confirmUntil)quitArmed=false;
-        quit->SetText(quitArmed?Text_confirm(rtl):Text_quit(rtl));hint->SetText("XMP | F10 / Escape");
+        quit->SetText(quitArmed?Text_confirm(rtl):Text_quit(rtl));hint->SetText(Text_navigationHint(rtl));
         chatButton->SetEnabled(state==State::InGame);browse->SetEnabled(state==State::Ready||state==State::Error);
         leave->SetEnabled(state==State::Connecting||SessionState(state));
         std::string description="XMP | ";description+=Text_state(rtl,state);

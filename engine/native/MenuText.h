@@ -2,6 +2,7 @@
 #pragma once
 #include "Coordinator.h"
 namespace XmpNative {
+inline const char* Text_navigationHint(bool rtl){return rtl?"\x46\x31\x30\x20\x2f\x20\x45\x73\x63\x61\x70\x65\x20\x7c\x20\xda\xaf\xd9\x81\xd8\xaa\xda\xaf\xd9\x88\x3a\x20\x54":"F10 / Escape | Chat: T | Close menu for server scoreboard";}
 inline const char* Text_settings(bool rtl){return rtl?"\xd8\xaa\xd9\x86\xd8\xb8\xdb\x8c\xd9\x85\xd8\xa7\xd8\xaa":"Settings";}
 inline const char* Text_chat(bool rtl){return rtl?"\xda\xaf\xd9\x81\xd8\xaa\xda\xaf\xd9\x88":"Chat";}
 inline const char* Text_close(bool rtl){return rtl?"\xd8\xa8\xd8\xb3\xd8\xaa\xd9\x86":"Close";}
