@@ -15,11 +15,13 @@ public static class XmpDesktopTest {
 }
 '@
 $local=Join-Path $env:TEMP ('XMP-desktop-'+[Guid]::NewGuid().ToString('N'));New-Item -ItemType Directory $local | Out-Null
-$old=$env:LOCALAPPDATA;$process=$null
+$old=$env:LOCALAPPDATA;$process=$null;$startupSamples=New-Object System.Collections.Generic.List[double]
 function Launch {
+ $watch=[Diagnostics.Stopwatch]::StartNew()
  $env:LOCALAPPDATA=$local
  try{$script:process=Start-Process -FilePath ([IO.Path]::GetFullPath($Executable)) -PassThru}finally{$env:LOCALAPPDATA=$old}
  if(!$process.WaitForInputIdle(10000)){throw 'Actual desktop did not become input idle'}
+ $watch.Stop();$startupSamples.Add($watch.Elapsed.TotalMilliseconds)
  $process.Refresh();if(!$process.MainWindowHandle){throw 'Actual XMP window absent'}
  return $process.MainWindowHandle
 }
@@ -32,6 +34,7 @@ function CloseOwner([IntPtr]$h){
 }
 try{
  $h=Launch
+ $before=$process.TotalProcessorTime;$idle=[Diagnostics.Stopwatch]::StartNew();Start-Sleep -Milliseconds 1000;$process.Refresh();$idle.Stop();$cpuMs=($process.TotalProcessorTime-$before).TotalMilliseconds;$workingSet=$process.WorkingSet64
  $null=[XmpDesktopTest]::SetWindowText([XmpDesktopTest]::GetDlgItem($h,104),'mtasa://127.0.0.1:22003')
  $null=[XmpDesktopTest]::SendMessage($h,0x111,[IntPtr]110,[IntPtr]::Zero)
  $list=[XmpDesktopTest]::GetDlgItem($h,103)
@@ -48,7 +51,7 @@ try{
  $h=Launch;$list=[XmpDesktopTest]::GetDlgItem($h,103)
  if([XmpDesktopTest]::SendMessage($list,0x18B,[IntPtr]::Zero,[IntPtr]::Zero).ToInt32() -ne 1){throw 'Favorite not restored across actual process restart'}
  CloseOwner $h
- $record=@{classification='PASS';scope='Actual Win32 XMP favorite/search/profile persistence and normal close/restart';gta='BLOCKED';liveServerQueried=$false;connectClicked=$false}
+ $record=@{classification='PASS';scope='Actual Win32 XMP favorite/search/profile persistence and normal close/restart';gta='BLOCKED';liveServerQueried=$false;connectClicked=$false;ownerStartupMs=@($startupSamples);idleSampleWallMs=$idle.Elapsed.TotalMilliseconds;idleCpuMs=$cpuMs;workingSetBytes=$workingSet}
  $record | ConvertTo-Json | Set-Content (Join-Path $Output 'native-desktop.json')
  Write-Host ('::notice title=native-desktop::'+($record | ConvertTo-Json -Compress))
 }finally{if($process -and !$process.HasExited){$process.Kill();$process.WaitForExit()};$env:LOCALAPPDATA=$old}
