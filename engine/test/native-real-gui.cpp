@@ -95,7 +95,7 @@ int RunActualGUI(){
  }
  if(readback)readback->Release();if(target)target->Release();
  std::cout<<(pixelEvidence?"PASS":"BLOCKED")<<" standalone render-target pixel readback; NOT GTA composition/readability.\n";
- std::cout<<"language request/rebuild starting\n";menu.language(nullptr);assert(core.local.requestedLocale=="en_US");
+ std::cout<<"language request/rebuild starting\n";menu.language(nullptr);assert(!menu.rtl);assert(menu.settingsButton->GetText()==Text_settings(false));
  DestroyMenu();core.gui->Cleanup();std::cout<<"old menu destroyed; native GUI cleanup complete\n";XmpNative::CreateMenu();std::cout<<"new menu created\n";RefreshMenu();assert(MenuVisible());draw();
  std::cout<<"menu rebuilt\n";
  // Real CEGUI callback dispatch: no direct invocation of the button handler.
@@ -123,6 +123,7 @@ int RunActualGUI(){
  authority.observe(Event::ConnectRequested);authority.observe(Event::Rejected);menu.refresh();draw();assert(menu.browse->IsEnabled());
  authority.observe(Event::ConnectRequested);authority.observe(Event::Accepted);authority.observe(Event::GameplayVerified);core.mod.loaded=true;
  core.mod.client.names={"Latin","\xd8\xa8\xd8\xa7\xd8\xb2\xdb\x8c\xda\xa9\xd9\x86 Latin 42"};menu.refresh();draw();assert(menu.players->GetText().find("Latin")!=std::string::npos);
+ menu.language(nullptr);assert(menu.rtl);draw();menu.language(nullptr);assert(!menu.rtl);draw();
  for(int i=0;i<20;++i){assert(HandleMenuInput(WM_KEYDOWN,VK_ESCAPE,0));
   assert(HandleMenuInput(WM_KEYDOWN,VK_ESCAPE,0x40000000));assert(HandleMenuInput(WM_CHAR,VK_ESCAPE,0));assert(HandleMenuInput(WM_KEYUP,VK_ESCAPE,0));assert(!core.multiplayer.disabled);assert(OpenMenu());assert(core.multiplayer.disabled);draw();}
  core.focused=false;RefreshMenu();assert(!MenuVisible());assert(!core.multiplayer.disabled);core.focused=true;

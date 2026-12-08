@@ -11,7 +11,8 @@ namespace XmpNative {
 namespace {
 MenuAudit audit;
 // Survives only CLocalGUI skin/locale window rebuilds, not process sessions.
-bool reopenAfterRebuild=false,localeRequested=false;
+bool reopenAfterRebuild=false;
+int hubLanguage=-1; // Session preference for XMP widgets only; never rebuild server GUI in-game.
 bool handoff=false,handoffMain=false;
 std::uint64_t handoffRevision=0;
 bool SessionState(State s){return s==State::Connected||s==State::LoadingResources||s==State::InGame;}
@@ -41,17 +42,10 @@ public:
     bool settings(CGUIElement*){beginHandoff();if(!OpenSettings())handoff=false;return true;}
     bool servers(CGUIElement*){beginHandoff();if(!OpenBrowser())handoff=false;return true;}
     bool language(CGUIElement*){
-        auto& core=CCore::GetSingleton();
-        // Native MTA locale changes rebuild every core GUI window. Respect its
-        // disconnected-only restriction and queue, never rebuild in a click callback.
-        if(Lifecycle().state()!=State::Ready||core.GetModManager()->IsLoaded())return true;
-        localeRequested=true;
-        SString target;target=rtl?"en_US":"fa_IR";
-        core.GetLocalGUI()->RequestLocaleChange(target);
-        return true;
+        hubLanguage=rtl?0:1;refresh();return true;
     }
     bool chat(CGUIElement*) {
-        if(Lifecycle().state()!=State::InGame)return true;
+        if(Lifecycle().state()!=State::InGame||!CCore::GetSingleton().IsModClientRunning())return true;
         ++audit.chatRequests;hide();char command[]="chatboxsay";CCore::GetSingleton().EnableChatInput(command,0xFFFFFFFF);return true;
     }
     bool previous(CGUIElement*){resetScroll=true;offset=offset>=SnapshotPlayers?offset-SnapshotPlayers:0;refresh();return true;}
@@ -112,14 +106,14 @@ public:
     void refresh(){
         if(!window||!window->IsVisible())return;
         auto& core=CCore::GetSingleton();const auto state=Lifecycle().state();
-        SString locale;core.GetCVars()->Get("locale",locale);rtl=locale.substr(0,2)=="fa";
+        SString locale;core.GetCVars()->Get("locale",locale);rtl=hubLanguage<0?locale.substr(0,2)=="fa":hubLanguage!=0;
         layout(); // Window positions, locale and text follow the actual engine settings.
-        languageButton->SetText("FA / EN");languageButton->SetEnabled(state==State::Ready&&!core.GetModManager()->IsLoaded());
+        languageButton->SetText("FA / EN");languageButton->SetEnabled(true);
         settingsButton->SetText(Text_settings(rtl));chatButton->SetText(Text_chat(rtl));back->SetText(Text_close(rtl));
         prev->SetText(Text_previous(rtl));nextButton->SetText(Text_next(rtl));leave->SetText(Text_disconnect(rtl));browse->SetText(Text_servers(rtl));
         if(quitArmed&&ClockMs()>=confirmUntil)quitArmed=false;
         quit->SetText(quitArmed?Text_confirm(rtl):Text_quit(rtl));hint->SetText(Text_navigationHint(rtl));
-        chatButton->SetEnabled(state==State::InGame);browse->SetEnabled(state==State::Ready||state==State::Error);
+        chatButton->SetEnabled(state==State::InGame&&core.IsModClientRunning());browse->SetEnabled(state==State::Ready||state==State::Error);
         leave->SetEnabled(state==State::Connecting||SessionState(state));
         std::string description="XMP | ";description+=Text_state(rtl,state);
         if(Lifecycle().hasFailure()){description+=" | ";description+=Text_failure(rtl,Lifecycle().failure());}
@@ -151,10 +145,10 @@ public:
 bool SubWindow(){auto* main=CCore::GetSingleton().GetLocalGUI()->GetMainMenu();return main&&(main->GetServerBrowser()->IsVisible()||main->GetSettingsWindow()->IsVisible());}
 }
 const MenuAudit& MenuDiagnostics(){return audit;}
-void CreateMenu(){if(!menu.window){menu.create();localeRequested=false;if(menu.window)++audit.created;}}
+void CreateMenu(){if(!menu.window){menu.create();if(menu.window)++audit.created;}}
 void DestroyMenu(){
     if(menu.window){
-        reopenAfterRebuild=(reopenAfterRebuild||MenuVisible()||localeRequested)&&!Lifecycle().shutdownRequested();
+        reopenAfterRebuild=(reopenAfterRebuild||MenuVisible())&&!Lifecycle().shutdownRequested();
         menu.hide();
         // Own SDK wrappers explicitly: skin windows also contain CEGUI-only
         // children. Do not recursively walk those implementation internals.
@@ -219,7 +213,7 @@ void RefreshMenu(){
         }
     }
     sessionRevision=Lifecycle().revision();
-    if(Lifecycle().shutdownRequested()){handoff=false;reopenAfterRebuild=false;localeRequested=false;}
+    if(Lifecycle().shutdownRequested()){handoff=false;reopenAfterRebuild=false;}
     if(handoff){
         if(!HubState(Lifecycle().state()))handoff=false; // A resource-group transition is still the same session.
         else if(!SubWindow()&&CCore::GetSingleton().IsFocused()&&!CCore::GetSingleton().IsMessageBoxVisible()){
