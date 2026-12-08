@@ -1,0 +1,668 @@
+{
+  "sourceCommit": "86ce88a3e793b1b53768bbf6b56fc773e25d4782",
+  "run": 48182157613,
+  "jobs": {
+    "conclusion": "success",
+    "jobs": [
+      {
+        "completedAt": "2026-12-08T22:59:39Z",
+        "conclusion": "success",
+        "databaseId": 147887715561,
+        "name": "native-validation / Independent MSVC x86 control and Windows IPC",
+        "startedAt": "2026-12-08T22:59:41Z",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 2,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Compile control and execute Windows IPC independently of engine build",
+            "number": 3,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Mirror IPC output and hashes into check annotations",
+            "number": 4,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Preserve IPC evidence even on failure",
+            "number": 5,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 10,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 11,
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/TarikhShow/XMP/actions/runs/48182157613/job/147887715561"
+      },
+      {
+        "completedAt": "2026-12-08T22:59:39Z",
+        "conclusion": "success",
+        "databaseId": 147887715738,
+        "name": "native-validation / Actual CEGUI DLL and production hub (stub engine services, NOT GTA)",
+        "startedAt": "2026-12-08T22:59:41Z",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 2,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 3,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Retrieve previous validated GUI implementation (same pinned renderer, not GTA)",
+            "number": 4,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Exercise production hub with actual pinned SDK, CEGUI widgets and D3D9",
+            "number": 5,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Preserve real GUI results including blockers",
+            "number": 6,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "number": 7,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 13,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 14,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 15,
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/TarikhShow/XMP/actions/runs/48182157613/job/147887715738"
+      },
+      {
+        "completedAt": "2026-12-08T22:59:39Z",
+        "conclusion": "success",
+        "databaseId": 147887715877,
+        "name": "native-validation / MSVC x86 patched (no GTA evidence)",
+        "startedAt": "2026-12-08T22:59:42Z",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 2,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 3,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "number": 4,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Existing branding build dependency",
+            "number": 5,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Cache legacy DirectX SDK (upstream build prerequisite)",
+            "number": 6,
+            "status": "completed"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Provision legacy SDK on cache miss",
+            "number": 7,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Build real source, verify PE and exports, execute native tests",
+            "number": 8,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Package complete XMP-owned native runtime (never GTA)",
+            "number": 9,
+            "status": "completed"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Real Windows install repair and safe uninstall",
+            "number": 10,
+            "status": "completed"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Compile proper per-user native candidate installer",
+            "number": 11,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Preserve COMPLETE composed native runtime and manifests",
+            "number": 12,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Mirror selected evidence into readable check annotations",
+            "number": 13,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Preserve failures, toolchain logs, hashes and validation binaries",
+            "number": 14,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Cache legacy DirectX SDK (upstream build prerequisite)",
+            "number": 25,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "number": 26,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 27,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 28,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 29,
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/TarikhShow/XMP/actions/runs/48182157613/job/147887715877"
+      },
+      {
+        "completedAt": "2026-12-08T22:59:39Z",
+        "conclusion": "success",
+        "databaseId": 147887715887,
+        "name": "native-validation / MSVC x86 baseline (no GTA evidence)",
+        "startedAt": "2026-12-08T22:59:41Z",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 2,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 3,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "number": 4,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Existing branding build dependency",
+            "number": 5,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Cache legacy DirectX SDK (upstream build prerequisite)",
+            "number": 6,
+            "status": "completed"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Provision legacy SDK on cache miss",
+            "number": 7,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Build real source, verify PE and exports, execute native tests",
+            "number": 8,
+            "status": "completed"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Package complete XMP-owned native runtime (never GTA)",
+            "number": 9,
+            "status": "completed"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Real Windows install repair and safe uninstall",
+            "number": 10,
+            "status": "completed"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Compile proper per-user native candidate installer",
+            "number": 11,
+            "status": "completed"
+          },
+          {
+            "conclusion": "skipped",
+            "name": "Preserve COMPLETE composed native runtime and manifests",
+            "number": 12,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Mirror selected evidence into readable check annotations",
+            "number": 13,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Preserve failures, toolchain logs, hashes and validation binaries",
+            "number": 14,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Cache legacy DirectX SDK (upstream build prerequisite)",
+            "number": 25,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "number": 26,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 27,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 28,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 29,
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/TarikhShow/XMP/actions/runs/48182157613/job/147887715887"
+      },
+      {
+        "completedAt": "2026-12-08T22:59:39Z",
+        "conclusion": "skipped",
+        "databaseId": 147887717305,
+        "name": "native-installer",
+        "startedAt": "2026-12-08T22:59:39Z",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/TarikhShow/XMP/actions/runs/48182157613/job/147887717305"
+      },
+      {
+        "completedAt": "2026-12-08T22:59:39Z",
+        "conclusion": "skipped",
+        "databaseId": 147887717900,
+        "name": "publish-verified-beta",
+        "startedAt": "2026-12-08T22:59:40Z",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/TarikhShow/XMP/actions/runs/48182157613/job/147887717900"
+      },
+      {
+        "completedAt": "2026-12-08T22:59:39Z",
+        "conclusion": "skipped",
+        "databaseId": 147887771724,
+        "name": "XMP Desktop + bundled engine",
+        "startedAt": "2026-12-08T22:59:45Z",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/TarikhShow/XMP/actions/runs/48182157613/job/147887771724"
+      },
+      {
+        "completedAt": "2026-12-08T22:59:39Z",
+        "conclusion": "skipped",
+        "databaseId": 147887784656,
+        "name": "collect-native-evidence",
+        "startedAt": "2026-12-08T22:59:47Z",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/TarikhShow/XMP/actions/runs/48182157613/job/147887784656"
+      }
+    ],
+    "status": "completed"
+  },
+  "patchedAnnotations": [
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 8,
+      "start_column": null,
+      "end_line": 8,
+      "end_column": null,
+      "annotation_level": "warning",
+      "title": "",
+      "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830, actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 312,
+      "start_column": null,
+      "end_line": 312,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "real-gui-dependency.json",
+      "message": "{\r\n  \"signer\": \"CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US\",\r\n  \"packageSha256\": \"EAD0906AE8A26C18A7525DA7490127A2110F7C58F18293738283E30E97C6EA4B\",\r\n  \"origin\": \"Official Microsoft.DXSDK.D3DX 9.29.952.8 NuGet; test-only process PATH, not runtime payload\",\r\n  \"dllSha256\": \"2FEA401698DB2764EC5943DE6634BF0EB5DBE191A963B1EF3620A027730B83E9\"\r\n}\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 269,
+      "start_column": null,
+      "end_line": 269,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "CEGUI.log",
+      "message": "08/12/2026 23:16:28 (InfL1)\t+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+\r\n08/12/2026 23:16:28 (InfL1)\t+                     Crazy Eddie's GUI System - Event log                    +\r\n08/12/2026 23:16:28 (InfL1)\t+                          (http://www.cegui.org.uk/)                         +\r\n08/12/2026 23:16:28 (InfL1)\t+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+\r\n\r\n08/12/2026 23:16:28 (InfL1)\tCEGUI::Logger singleton created.\r\n08/12/2026 23:16:28 (InfL1)\t---- Begining CEGUI System initialisation ----\r\n08/12/2026 23:16:28 (InfL1)\tCEGUI::ImagesetManager singleton created\r\n08/12/2026 23:16:28 (InfL1)\tCEGUI::FontManager singleton created.\r\n08/12/2026 23:16:28 (InfL1)\tCEGUI::WindowFactoryManager singleton created\r\n08/12/2026 23:16:28 (InfL1)\tCEGUI::WindowManager singleton created\r\n08/12/2026 23:16:28 (InfL1)\tCEGUI::SchemeManager singleton created.\r\n08/12/2026 23:16:28 (InfL1)\tCEGUI::MouseCursor singleton created.\r\n08/12/2026 23:16:28 (InfL1)\tCEGUI::GlobalEventSet singleton created.\r\n08/12/2026 23:16:28 (InfL1)\tCEGUI::WidgetLookManager singleton created.\r\n08/12/2026 23:16:28 (InfL1)\tWindowFactory for 'DefaultWindow' windows added.\r\n08/12/2026 23:16:28 (InfL1)\tWindowFactory for 'DragContainer' windows added.\r\n08/12/2026 23:16:28 (InfL1)\tWindowFactory for 'ScrolledContainer' windows added.\r\n08/12/2026 23:16:28 (InfL1)\tWindow type alias named 'DefaultGUISheet' added for window type 'DefaultWindow'.\r\n08/12/2026 23:16:28 (InfL1)\tCEGUI::System singleton created.\r\n08/12/2026 23:16:28 (InfL1)\t---- CEGUI System initialisation completed ----\r\n08/12/2026 23:16:28 (InfL1)\t---- Version 0.4.1 ----\r\n08/12/2026 23:16:28 (InfL1)\t---- Renderer module is: CEGUI::DirectX81Renderer - Official Direct3D 9 based renderer module for CEGUI ----\r\n08/12/2026 23:16:28 (InfL1)\t---- XML Parser module is: CEGUI::TinyXMLParser - Official tinyXML based parser module for CEGUI ----\r\n08/12/2026 23:16:28 (InfL1)\t---- Scripting module is: None ----\r\n08/12/2026 23:16:28 (InfL1)\tAttempting to create Font 'unifont' using the font file 'cgui/unifont.ttf' and a size of 9.\r\n08/12/2026 23:16:28 (InfL1)\tAttempting to create Imageset 'unifont_auto_glyph_images_default' with texture only.\r\n08/12/2026 23:16:28 (InfL1)\tAttempting to create Font 'default-normal' using the font file 'C:\\Windows\\fonts\\tahoma.ttf' and a size of 9.\r\n08/12/2026 23:16:29 (InfL1)\tAttempting to create Imageset 'default-normal_auto_glyph_images_default' with texture only.\r\n08/12/2026 23:16:29 (InfL1)\tAttempting to create Font 'default-small' using the font file 'C:\\Windows\\fonts\\tahoma.ttf' and a size of 7.\r\n08/12/2026 23:16:29 (InfL1)\tAttempting to create Imageset 'default-small_auto_glyph_images_default' with texture only.\r\n08/12/2026 23:16:29 (InfL1)\tAttempting to create Font 'default-bold-small' using the font file 'C:\\Windows\\fonts\\tahomabd.ttf' and a size of 8.\r\n08/12/2026 23:16:29 (InfL1)\tAttempting to create Imageset 'default-bold-small_auto_glyph_images_default' with texture only.\r\n08/12/2026 23:16:29 (InfL1)\tAttempting to create Font 'clear-normal' using the font file 'C:\\Windows\\fonts\\verdana.ttf' and a size of 9.\r\n08/12/2026 23:16:29 (InfL1)\tAttempting to create Imageset 'clear-normal_auto_glyph_images_default' with texture only.\r\n08/12/2026 23:16:29 (InfL1)\tAttempting to create Font 'sa-header' using the font file 'cgui/saheader.ttf' and a size of 26.\r\n08/12/2026 23:16:29 (InfL1)\tAttempting to create Imageset 'sa-header_auto_glyph_images_default' with texture only.\r\n08/12/2026 23:16:29 (InfL1)\tAttempting to create Font 'sa-gothic' using the font file 'cgui/sagothic.ttf' and a size of 47.\r\n08/12/2026 23:16:29 (InfL1)\tAttempting to create Imageset 'sa-gothic_auto_glyph_images_default' with texture only.\r\n08/12/2026 23:16:29 (InfL1)\tAttempting to create Font 'sans' using the font file 'cgui/sans.ttf' and a size of 9.\r\n08/12/2026 23:16:29 (InfL1)\tAttempting to create Imageset 'sans_auto_glyph_images_default' with texture only.\r\n08/12/2026 23:16:29 (InfL1)\tAttempting to load Scheme from file 'CGUI.xml'.\r\n08/12/2026 23:16:29 (I",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 171,
+      "start_column": null,
+      "end_line": 171,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "validation.json",
+      "message": "{\r\n  \"schema\": 1,\r\n  \"mode\": \"patched\",\r\n  \"sourceCommit\": \"86ce88a3e793b1b53768bbf6b56fc773e25d4782\",\r\n  \"upstreamCommit\": \"1872235d9331ad74ba7f57de49e8346a55580be6\",\r\n  \"build\": \"PASS\",\r\n  \"nativeTests\": \"SIMULATED\",\r\n  \"windowsIPC\": \"PASS\",\r\n  \"gameplay\": \"BLOCKED\",\r\n  \"publicServer\": \"BLOCKED\",\r\n  \"controlBuild\": \"PASS\",\r\n  \"actualEngineIPC\": \"BLOCKED\",\r\n  \"windowsIPCScope\": \"Real Windows pipe APIs with SIMULATED engine handler; not GTA IPC\",\r\n  \"runnerImage\": \"20261129.326.1\",\r\n  \"binaries\": [\r\n    {\r\n      \"file\": \"core\",\r\n      \"bytes\": 3203584,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"9c49cc588b82e90e57d473e32fa818d02442f9b487fbb55469e4ecae86b68ce2\"\r\n    },\r\n    {\r\n      \"file\": \"client\",\r\n      \"bytes\": 4959232,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"201a85b97a77736c58c74ef6d964728bc2c41b6c92401dbd1aef26efceb5fb3c\"\r\n    },\r\n    {\r\n      \"file\": \"cgui\",\r\n      \"bytes\": 2275840,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"589d42c311c134ee3ac05605315b2451f9998c8d553e1c529d5f8994bece8992\"\r\n    },\r\n    {\r\n      \"file\": \"game_sa\",\r\n      \"bytes\": 1158144,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"284f537bd4020c4cb3fdc3aaa30dc7e8d9c6f0d501e44f990fe0ee752ddf6ce3\"\r\n    },\r\n    {\r\n      \"file\": \"multiplayer_sa\",\r\n      \"bytes\": 476672,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"c77fd8f22a60ac228e941f194fa6152b63f60a84d54f7b67bcf9ee3ac1101ff0\"\r\n    },\r\n    {\r\n      \"file\": \"engine-bootstrap\",\r\n      \"bytes\": 603648,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"f9485e753c03ea96fa22d2f6ac6a25592922ad7ecc3f42128f83b0b7d7a08d30\"\r\n    },\r\n    {\r\n      \"file\": \"native-coordinator\",\r\n      \"bytes\": 254464,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"9305c825e3c3069ad5f08174ae5f385b2da72f561d8c7b8c5664f22509bc3f12\"\r\n    },\r\n    {\r\n      \"file\": \"native-menu-fixture\",\r\n      \"bytes\": 296960,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"10d1cf61d697e8d3d7130056c2694519b9b231490461f6f61ed2003eeb1a550f\"\r\n    },\r\n    {\r\n      \"file\": \"native-desktop-model\",\r\n      \"bytes\": 241664,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"270dc32e6f467be6c6a65dcbc1e08c973a93631d20e4dc41235476d4bd29bdc5\"\r\n    },\r\n    {\r\n      \"file\": \"native-pipe-windows\",\r\n      \"bytes\": 328192,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"822d422ab88d1c9d39be3bd5d2eb2b3172be49cddf1e022dd78b6fc2506be767\"\r\n    },\r\n    {\r\n      \"file\": \"native-runtime-fixture\",\r\n      \"bytes\": 266752,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"11169cedf1c9086869073727305d35e9da8091cbb1a8019dca65f1860f4dab42\"\r\n    },\r\n    {\r\n      \"file\": \"xmp-control\",\r\n      \"bytes\": 133120,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"01a6a78c1c1a29d93bf95d820bc5c0e6b33047594e5db490a3cf3e6657e653c2\"\r\n    },\r\n    {\r\n      \"file\": \"native-owner\",\r\n      \"bytes\": 306176,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"afc61756bdf53cd95914c7c81c1f871a904fef2f7b8c4e48f98e36505a66b16d\"\r\n    }\r\n  ],\r\n  \"failure\": null,\r\n  \"realGUI\": \"PASS\"\r\n}\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 169,
+      "start_column": null,
+      "end_line": 169,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "toolchain.log",
+      "message": "18.12.3.55912\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 31,
+      "start_column": null,
+      "end_line": 31,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "runtime-binaries.json",
+      "message": "[\r\n  {\r\n    \"file\": \"Multi Theft Auto.exe\",\r\n    \"bytes\": 603648,\r\n    \"sha256\": \"f9485e753c03ea96fa22d2f6ac6a25592922ad7ecc3f42128f83b0b7d7a08d30\"\r\n  },\r\n  {\r\n    \"file\": \"mods\\\\deathmatch\\\\client.dll\",\r\n    \"bytes\": 4959232,\r\n    \"sha256\": \"201a85b97a77736c58c74ef6d964728bc2c41b6c92401dbd1aef26efceb5fb3c\"\r\n  },\r\n  {\r\n    \"file\": \"mods\\\\deathmatch\\\\lua5.1c.dll\",\r\n    \"bytes\": 487936,\r\n    \"sha256\": \"db65d8828cf0e7dd0e0084599c56019a53703299ebcc1dbbf8a620ea6b541e2b\"\r\n  },\r\n  {\r\n    \"file\": \"mods\\\\deathmatch\\\\pcre2.dll\",\r\n    \"bytes\": 440832,\r\n    \"sha256\": \"42245bfc981db434088cc6c6951affd0d4291948e7380d69f093cb00f3250aff\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bass_aac.dll\",\r\n    \"bytes\": 266104,\r\n    \"sha256\": \"0ae5b3def2bab0180df9c2ed33bff6ffe76878f543d48a5c7d93a0120644fb52\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bass_ac3.dll\",\r\n    \"bytes\": 39288,\r\n    \"sha256\": \"b9825e0a24766c6d95aa0e0d6417c4d9e58bc0970e171148125358be4b608528\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bass_fx.dll\",\r\n    \"bytes\": 79736,\r\n    \"sha256\": \"3fec6f58f1e4c82d70694e267283c81a7aa785df1573e1411a0b13a77ddd2ca6\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bass.dll\",\r\n    \"bytes\": 143648,\r\n    \"sha256\": \"5ff519ad6347e7df1bb14e2bc15d72f4b26290da2e642c8a65fb8d4736f23022\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bassflac.dll\",\r\n    \"bytes\": 39296,\r\n    \"sha256\": \"5dd109efac832dbfb9152ce8d3121719a6864ef2d5be997de73237c6139bd42c\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bassmidi.dll\",\r\n    \"bytes\": 73600,\r\n    \"sha256\": \"f24c6db5cfddd93b2f1e0cde1f5a5add98cda93acb0169c4e9613466d4d14f65\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bassmix.dll\",\r\n    \"bytes\": 33440,\r\n    \"sha256\": \"c5548f3d9bf0b01aa124fac531c1ab01c1788a269a880d3a0191077c4feff301\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bassopus.dll\",\r\n    \"bytes\": 79296,\r\n    \"sha256\": \"009df08a6772b5f8073c6d7d67c2768b64b4d6b76ac6cd10e26487341be310e5\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\basswebm.dll\",\r\n    \"bytes\": 33424,\r\n    \"sha256\": \"d324f5697e3b7540c3fdd9e593b0df4e4d237e725a4c669c45616c58624a65ae\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\basswma.dll\",\r\n    \"bytes\": 26016,\r\n    \"sha256\": \"161c9522cd452c7f48408459b83e3c56b05a770120ed9bc3921381d703fe7980\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bootstrap.exe\",\r\n    \"bytes\": 2689536,\r\n    \"sha256\": \"bb656d4b436c52513d6a6eb5d25396238cde83a651729d8747c2dd29912e9282\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bootstrapc.exe\",\r\n    \"bytes\": 2690560,\r\n    \"sha256\": \"9c338da9003cc1134199afc79ea1beac806e80f3067fa46bd50ff6bc8875271b\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\cefweb.dll\",\r\n    \"bytes\": 1080832,\r\n    \"sha256\": \"e8091b861fa6511eca3c2ad32c3adfa572db54de4a0e46647068930b7b82e743\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\cgui.dll\",\r\n    \"bytes\": 2275840,\r\n    \"sha256\": \"589d42c311c134ee3ac05605315b2451f9998c8d553e1c529d5f8994bece8992\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\chrome_elf.dll\",\r\n    \"bytes\": 1686016,\r\n    \"sha256\": \"0517159791b2512262a2a23116457cba4d2ba72e2571f2e1ae71cd12cd6c409a\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\core.dll\",\r\n    \"bytes\": 3203584,\r\n    \"sha256\": \"9c49cc588b82e90e57d473e32fa818d02442f9b487fbb55469e4ecae86b68ce2\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\D3DCompiler_42.dll\",\r\n    \"bytes\": 1974616,\r\n    \"sha256\": \"6c976311406c23aa71018d274da0ecdef43b6e3a3b0b01e941a5e8e4e974386c\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\d3dcompiler_43.dll\",\r\n    \"bytes\": 2109336,\r\n    \"sha256\": \"aaca0bac2e1e94966f4546b6234333f9cdc1a4599024e30cd20aef4c1fd1b4f1\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\d3dcompiler_47.dll\",\r\n    \"bytes\": 4109368,\r\n    \"sha256\": \"f2f01b184808cce14b85cc854295dc8ac8fd1f0b2e2617a213505b5dc7853a61\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\d3dcompiler_47.maetro.dll\",\r\n    \"bytes\": 4108752,\r\n    \"sha256\": \"c2c7ca6505ad10826e6b92319ce7aa355392b0cbd092a0fb8d4381c2d31268bf\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\D3DX9_42.dll\",\r\n    \"bytes\": 1892184,\r\n    \"sha256\": \"f8b9cfab7fffbc8f98e41aa439d72921dc180634a1febca2a9d41a0df35d3472\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\game_sa.dll\",\r\n    \"bytes\": 1158144,\r\n    \"sha256\": \"284f537bd4020c4cb3fdc3aaa30dc7e8d9c6f0d501e44f990fe0ee752ddf6ce3\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\libcef.dll\",\r\n    \"bytes\": 238179328,\r\n    \"sha256\": \"87a31a3dbb4c92b4cee9a40012b951cb9e5b30d954b889b7a8c9c64f21557e10\"\r\n  },\r\n  {\r\n    \"",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 29,
+      "start_column": null,
+      "end_line": 29,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "native-runtime-fixture-run.log",
+      "message": "SIMULATED MTA facade: actual Runtime.cpp cross-thread inbox, frame-bound GUI, nested callbacks, reconnect ordering, unavailable actions, overflow and stop lifetime PASS; no GTA/server\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 19,
+      "start_column": null,
+      "end_line": 19,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "native-pipe-windows-run.log",
+      "message": "PASS Windows: delayed reader consumes version rejection before pipe disconnect (100ms race regression)\r\nPASS Windows: authenticated request/response and matching server-observed receipt\r\nPASS Windows: duplicate request, invalid version and opcode rejected\r\nPASS Windows: malformed payload, short/oversized frame, client disconnect without dispatch\r\nPASS Windows: invalid token, server PID mismatch and separate wrong-token child rejected\r\nPASS Windows: missing engine pulse times out; stale work not executed; next request succeeds\r\nPASS Windows: server shutdown cancels attached idle client within bound\r\nPASS Windows: single-connection PID discovery/rejection, inherited capability, response receipt and cooperative separate-process exit (SIMULATED engine)\r\nSIMULATED engine; real Windows pipe auth/replay/version/invalid/timeout/identity/disconnected-peer assertions succeeded\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 17,
+      "start_column": null,
+      "end_line": 17,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "native-menu-fixture-run.log",
+      "message": "SIMULATED: native hub states, input channels, modal focus, live settings/RTL, 640x480 layout, roster pagination/unavailable, chat/browser/disconnect and confirmed shutdown callbacks passed\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 15,
+      "start_column": null,
+      "end_line": 15,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "native-desktop-model-run.log",
+      "message": "SIMULATED destination parsing, filtering, favorite/recent semantics; no live server data\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 13,
+      "start_column": null,
+      "end_line": 13,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "native-coordinator-run.log",
+      "message": "SIMULATED: 2130 coordinator/protocol assertions succeeded; no GTA or Windows IPC execution\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 13,
+      "start_column": null,
+      "end_line": 13,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "complete-runtime-package",
+      "message": "{\"classification\":\"PASS (complete compose packaging/static import and integrity checks only)\",\"sourceCommit\":\"86ce88a3e793b1b53768bbf6b56fc773e25d4782\",\"files\":956,\"bytes\":225810745,\"sha256\":\"bc2682376cf26e254ee83a7bef4dc606f935f77e0ff7dc1c86afa574b94dcf65\",\"archive\":\"XMP-Native-86ce88a3e793-UNVALIDATED-GAMEPLAY.zip\",\"gameplay\":\"BLOCKED\"}",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 11329,
+      "start_column": null,
+      "end_line": 11329,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "native-desktop",
+      "message": "{\"workingSetBytes\":15806464,\"idleSampleWallMs\":1012.7599,\"scope\":\"Actual Win32 XMP favorite/search/profile persistence and normal close/restart\",\"ownerStartupMs\":[510.5291,113.5258],\"liveServerQueried\":false,\"classification\":\"PASS\",\"language\":\"PASS actual fa/en captions, RTL mirroring, persistence, caption text extents and dialog traversal\",\"idleCpuMs\":0.0,\"connectClicked\":false,\"gta\":\"BLOCKED\",\"desktopResize\":\"PASS actual controls remain inside 640x480 window\"}",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 10871,
+      "start_column": null,
+      "end_line": 10871,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "",
+      "message": "MSVC=14.52.37025 WindowsSDK=10.0.26100.0",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 14,
+      "start_column": null,
+      "end_line": 14,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "",
+      "message": "MSVC=14.52.37025 WindowsSDK=10.0.26100.0",
+      "raw_details": ""
+    }
+  ],
+  "baselineAnnotations": [
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 8,
+      "start_column": null,
+      "end_line": 8,
+      "end_column": null,
+      "annotation_level": "warning",
+      "title": "",
+      "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830, actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 153,
+      "start_column": null,
+      "end_line": 153,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "validation.json",
+      "message": "{\r\n  \"schema\": 1,\r\n  \"mode\": \"baseline\",\r\n  \"sourceCommit\": \"86ce88a3e793b1b53768bbf6b56fc773e25d4782\",\r\n  \"upstreamCommit\": \"1872235d9331ad74ba7f57de49e8346a55580be6\",\r\n  \"build\": \"PASS\",\r\n  \"nativeTests\": \"BLOCKED\",\r\n  \"windowsIPC\": \"BLOCKED\",\r\n  \"gameplay\": \"BLOCKED\",\r\n  \"publicServer\": \"BLOCKED\",\r\n  \"controlBuild\": \"BLOCKED\",\r\n  \"actualEngineIPC\": \"BLOCKED\",\r\n  \"windowsIPCScope\": \"Real Windows pipe APIs with SIMULATED engine handler; not GTA IPC\",\r\n  \"runnerImage\": \"20261129.326.1\",\r\n  \"binaries\": [\r\n    {\r\n      \"file\": \"core\",\r\n      \"bytes\": 3202560,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"8fd23db92b7ed36b89a1de1ac075a77d44278648ee4f12c6821bbefa4425c6a4\"\r\n    },\r\n    {\r\n      \"file\": \"client\",\r\n      \"bytes\": 4957184,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"520e237a89a41aefbdbc51db635c3a9723283ec9deac321e7a830d96e692098b\"\r\n    },\r\n    {\r\n      \"file\": \"cgui\",\r\n      \"bytes\": 2275840,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"7236d95ca3a08c8aa5b276d9cf0e22dbd17791f408e69cb1e2c8510235b52e1d\"\r\n    },\r\n    {\r\n      \"file\": \"game_sa\",\r\n      \"bytes\": 1158144,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"18e629d3b6a0fb6a776b23e4e910fb9c9747701aca1b69c8c61b899cb2043826\"\r\n    },\r\n    {\r\n      \"file\": \"multiplayer_sa\",\r\n      \"bytes\": 476672,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"5027a0148a55f5085b810f14a7d177ac7a096ae04a4d6c89b2d8f57830cedf4a\"\r\n    },\r\n    {\r\n      \"file\": \"engine-bootstrap\",\r\n      \"bytes\": 678400,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"31f448ecea9e9c1b5a0f7a680fa3eed285c7bcd668aca76bbc062115a8d74b05\"\r\n    }\r\n  ],\r\n  \"failure\": null\r\n}\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 151,
+      "start_column": null,
+      "end_line": 151,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "toolchain.log",
+      "message": "18.12.3.55912\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 13,
+      "start_column": null,
+      "end_line": 13,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "runtime-binaries.json",
+      "message": "[\r\n  {\r\n    \"file\": \"Multi Theft Auto.exe\",\r\n    \"bytes\": 678400,\r\n    \"sha256\": \"31f448ecea9e9c1b5a0f7a680fa3eed285c7bcd668aca76bbc062115a8d74b05\"\r\n  },\r\n  {\r\n    \"file\": \"mods\\\\deathmatch\\\\client.dll\",\r\n    \"bytes\": 4957184,\r\n    \"sha256\": \"520e237a89a41aefbdbc51db635c3a9723283ec9deac321e7a830d96e692098b\"\r\n  },\r\n  {\r\n    \"file\": \"mods\\\\deathmatch\\\\lua5.1c.dll\",\r\n    \"bytes\": 487936,\r\n    \"sha256\": \"a0ea43316b65c5b627a3f599e7a7dbdf036e4dce5e37fe7bfbe61ae9f75fea20\"\r\n  },\r\n  {\r\n    \"file\": \"mods\\\\deathmatch\\\\pcre2.dll\",\r\n    \"bytes\": 440832,\r\n    \"sha256\": \"1b81d2214058421e07f24134e6ec7ed90559af06a3b54e247a5cfec8c1b0960d\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bass_aac.dll\",\r\n    \"bytes\": 266104,\r\n    \"sha256\": \"0ae5b3def2bab0180df9c2ed33bff6ffe76878f543d48a5c7d93a0120644fb52\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bass_ac3.dll\",\r\n    \"bytes\": 39288,\r\n    \"sha256\": \"b9825e0a24766c6d95aa0e0d6417c4d9e58bc0970e171148125358be4b608528\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bass_fx.dll\",\r\n    \"bytes\": 79736,\r\n    \"sha256\": \"3fec6f58f1e4c82d70694e267283c81a7aa785df1573e1411a0b13a77ddd2ca6\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bass.dll\",\r\n    \"bytes\": 143648,\r\n    \"sha256\": \"5ff519ad6347e7df1bb14e2bc15d72f4b26290da2e642c8a65fb8d4736f23022\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bassflac.dll\",\r\n    \"bytes\": 39296,\r\n    \"sha256\": \"5dd109efac832dbfb9152ce8d3121719a6864ef2d5be997de73237c6139bd42c\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bassmidi.dll\",\r\n    \"bytes\": 73600,\r\n    \"sha256\": \"f24c6db5cfddd93b2f1e0cde1f5a5add98cda93acb0169c4e9613466d4d14f65\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bassmix.dll\",\r\n    \"bytes\": 33440,\r\n    \"sha256\": \"c5548f3d9bf0b01aa124fac531c1ab01c1788a269a880d3a0191077c4feff301\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bassopus.dll\",\r\n    \"bytes\": 79296,\r\n    \"sha256\": \"009df08a6772b5f8073c6d7d67c2768b64b4d6b76ac6cd10e26487341be310e5\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\basswebm.dll\",\r\n    \"bytes\": 33424,\r\n    \"sha256\": \"d324f5697e3b7540c3fdd9e593b0df4e4d237e725a4c669c45616c58624a65ae\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\basswma.dll\",\r\n    \"bytes\": 26016,\r\n    \"sha256\": \"161c9522cd452c7f48408459b83e3c56b05a770120ed9bc3921381d703fe7980\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bootstrap.exe\",\r\n    \"bytes\": 2689536,\r\n    \"sha256\": \"bb656d4b436c52513d6a6eb5d25396238cde83a651729d8747c2dd29912e9282\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\bootstrapc.exe\",\r\n    \"bytes\": 2690560,\r\n    \"sha256\": \"9c338da9003cc1134199afc79ea1beac806e80f3067fa46bd50ff6bc8875271b\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\cefweb.dll\",\r\n    \"bytes\": 1080832,\r\n    \"sha256\": \"90ceb5d55eec59d6e9584de2be89c89237d0c4e8b4be48839d3e6bb8026384cd\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\cgui.dll\",\r\n    \"bytes\": 2275840,\r\n    \"sha256\": \"7236d95ca3a08c8aa5b276d9cf0e22dbd17791f408e69cb1e2c8510235b52e1d\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\chrome_elf.dll\",\r\n    \"bytes\": 1686016,\r\n    \"sha256\": \"0517159791b2512262a2a23116457cba4d2ba72e2571f2e1ae71cd12cd6c409a\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\core.dll\",\r\n    \"bytes\": 3202560,\r\n    \"sha256\": \"8fd23db92b7ed36b89a1de1ac075a77d44278648ee4f12c6821bbefa4425c6a4\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\D3DCompiler_42.dll\",\r\n    \"bytes\": 1974616,\r\n    \"sha256\": \"6c976311406c23aa71018d274da0ecdef43b6e3a3b0b01e941a5e8e4e974386c\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\d3dcompiler_43.dll\",\r\n    \"bytes\": 2109336,\r\n    \"sha256\": \"aaca0bac2e1e94966f4546b6234333f9cdc1a4599024e30cd20aef4c1fd1b4f1\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\d3dcompiler_47.dll\",\r\n    \"bytes\": 4109368,\r\n    \"sha256\": \"f2f01b184808cce14b85cc854295dc8ac8fd1f0b2e2617a213505b5dc7853a61\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\d3dcompiler_47.maetro.dll\",\r\n    \"bytes\": 4108752,\r\n    \"sha256\": \"c2c7ca6505ad10826e6b92319ce7aa355392b0cbd092a0fb8d4381c2d31268bf\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\D3DX9_42.dll\",\r\n    \"bytes\": 1892184,\r\n    \"sha256\": \"f8b9cfab7fffbc8f98e41aa439d72921dc180634a1febca2a9d41a0df35d3472\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\game_sa.dll\",\r\n    \"bytes\": 1158144,\r\n    \"sha256\": \"18e629d3b6a0fb6a776b23e4e910fb9c9747701aca1b69c8c61b899cb2043826\"\r\n  },\r\n  {\r\n    \"file\": \"MTA\\\\libcef.dll\",\r\n    \"bytes\": 238179328,\r\n    \"sha256\": \"87a31a3dbb4c92b4cee9a40012b951cb9e5b30d954b889b7a8c9c64f21557e10\"\r\n  },\r\n  {\r\n    \"",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/86ce88a3e793b1b53768bbf6b56fc773e25d4782/.github",
+      "start_line": 14,
+      "start_column": null,
+      "end_line": 14,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "",
+      "message": "MSVC=14.52.37025 WindowsSDK=10.0.26100.0",
+      "raw_details": ""
+    }
+  ]
+}

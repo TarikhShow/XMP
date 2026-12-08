@@ -126,3 +126,33 @@ server-defined scoreboard still require independently attributed real-game
 observation. Package preflight also checks the exact pinned upstream revision,
 x86 engine architecture, full-compose manifest and absence of included GTA.
 The Phase13 runtime is not included in the previously accepted installer.
+
+## Phase14 native hub checks
+
+The in-game **FA / EN** action switches the actual XMP hub captions and mirrored
+layout immediately, including during gameplay, without rebuilding server GUI.
+This hub-only preference lasts until the game exits. Use native Settings for the
+whole engine language; MTA permits that locale rebuild only while disconnected.
+The hub is restored after native core GUI rebuilds. Desktop and engine language
+remain separate preferences.
+Use native **Settings** for the engine's nickname validation and saved nickname;
+verify the actual accepted nickname on the next server connection.
+
+With the hub open, Tab / Shift+Tab traverse enabled buttons, Enter or Space invoke
+the focused button, and Escape closes it. Holding a key must not repeatedly invoke
+an action or confirm quit. Closing the browser/settings opened from the hub should
+return to that hub, but beginning a connection must not resurrect the old overlay.
+Multiplayer continues while the hub is open; game movement should be blocked only
+while the hub/native main menu owns input, then restored on close or focus loss.
+
+On a real server, confirm your own chat message with another participant and a
+received reply; submission and unrelated echo counters are insufficient. Compare
+the native roster with real connected players. Close the hub and use the server's
+own scoreboard binding—XMP never substitutes its roster for that resource. Exercise
+resource cancellation/failure and retry where the authorized test server permits
+it, then disconnect: the hub must not retain the old player page, target or byte
+progress. Exit normally and start a fresh session.
+
+The final owner form includes these observations separately, defaults each to
+**Not exercised**, and keeps them OWNER-REPORTED. It is not an automated PASS and
+never collects message text or player names. Unobserved game criteria stay BLOCKED.
