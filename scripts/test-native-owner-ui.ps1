@@ -1,6 +1,7 @@
 # Actual Win32 native owner window smoke. Never clicks Start; never launches GTA.
 param([Parameter(Mandatory=$true)][string]$Executable,[Parameter(Mandatory=$true)][string]$Output)
 $ErrorActionPreference='Stop'
+New-Item -ItemType Directory -Path $Output -Force | Out-Null
 Add-Type -AssemblyName System.Drawing
 Add-Type @'
 using System;
