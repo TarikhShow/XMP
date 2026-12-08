@@ -110,7 +110,7 @@ try {
             Msvc 'control-compile' "cl /nologo /Bv /EHsc /std:c++20 engine\native\control-client.cpp /Fe:`"$out/xmp-control.exe`" /Fo:`"$out/xmp-control.obj`" /link advapi32.lib"
             CheckBinary (Join-Path $out 'xmp-control.exe') 'xmp-control'
             $summary.controlBuild = 'PASS'
-            Msvc 'native-owner-compile' "cl /nologo /Bv /EHsc /std:c++20 engine\host\main.cpp /Fe:`"$out/XMP.exe`" /Fo:`"$out/native-owner.obj`" /link /subsystem:windows advapi32.lib bcrypt.lib user32.lib"
+            Msvc 'native-owner-compile' "cl /nologo /Bv /EHsc /std:c++20 engine\host\main.cpp /Fe:`"$out/XMP.exe`" /Fo:`"$out/native-owner.obj`" /link /subsystem:windows advapi32.lib bcrypt.lib user32.lib gdi32.lib"
             CheckBinary (Join-Path $out 'XMP.exe') 'native-owner'
             $ownerTest=Start-Process -FilePath (Join-Path $out 'XMP.exe') -ArgumentList '--self-test' -Wait -PassThru
             if($ownerTest.ExitCode -ne 0){throw "Native owner Windows helper self-test failed: $($ownerTest.ExitCode)"}

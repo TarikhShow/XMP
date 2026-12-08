@@ -27,5 +27,13 @@ try {
             $summary.windowsIPC='PASS'
         }else{$summary.control='PASS'}
     }
+    # Fail fast on real Win32 desktop compile/controls; independent of the full engine build.
+    $summary.desktop='FAIL'
+    $batch=Join-Path $out 'desktop.cmd'
+    @('@echo off',"call `"$vcvars`" x86 -vcvars_ver=14.5",'if errorlevel 1 exit /b 1',"cl /nologo /EHsc /std:c++20 engine\host\main.cpp /Fe:`"$out/XMP.exe`" /Fo:`"$out/desktop.obj`" /link /subsystem:windows advapi32.lib bcrypt.lib user32.lib gdi32.lib",'exit /b %errorlevel%') | Set-Content $batch -Encoding ascii
+    & cmd.exe /d /c $batch 2>&1 | Tee-Object "$out/desktop-compile.log"
+    if($LASTEXITCODE -ne 0){throw 'Native desktop compilation failed'}
+    & ./scripts/test-native-desktop.ps1 -Executable "$out/XMP.exe" -Output $out
+    $summary.desktop='PASS (actual Win32 controls, no game)'
 } catch { $summary.failure=$_.Exception.Message; throw }
 finally { $summary | ConvertTo-Json -Depth 6 | Set-Content "$out/validation.json" }
