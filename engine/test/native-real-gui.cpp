@@ -4,6 +4,7 @@
 #include <cassert>
 #include <iostream>
 #include <fstream>
+#include <dbghelp.h>
 #include "../native/Menu.cpp"
 namespace XmpNative {
 static Coordinator authority;
@@ -11,9 +12,22 @@ const Coordinator& Lifecycle(){return authority;}
 void RequestDisconnect(){authority.observe(Event::DisconnectRequested);}
 bool RequestShutdown(){return authority.observe(Event::ShutdownRequested)==Outcome::Applied;}
 }
+LONG WINAPI TestCrash(EXCEPTION_POINTERS* failure){
+ auto process=GetCurrentProcess();SymInitialize(process,nullptr,TRUE);
+ CONTEXT context=*failure->ContextRecord;STACKFRAME64 frame{};
+ frame.AddrPC={context.Eip,0,AddrModeFlat};frame.AddrFrame={context.Ebp,0,AddrModeFlat};frame.AddrStack={context.Esp,0,AddrModeFlat};
+ std::cerr<<"FAIL native test exception "<<std::hex<<failure->ExceptionRecord->ExceptionCode<<"\n";
+ for(unsigned i=0;i<16;++i){
+  char storage[sizeof(SYMBOL_INFO)+MAX_SYM_NAME]{};auto* symbol=reinterpret_cast<SYMBOL_INFO*>(storage);symbol->SizeOfStruct=sizeof(SYMBOL_INFO);symbol->MaxNameLen=MAX_SYM_NAME;DWORD64 displacement=0;
+  if(SymFromAddr(process,frame.AddrPC.Offset,&displacement,symbol))std::cerr<<symbol->Name<<"+"<<displacement<<"\n";
+  else {IMAGEHLP_MODULE64 module{};module.SizeOfStruct=sizeof(module);if(SymGetModuleInfo64(process,frame.AddrPC.Offset,&module))std::cerr<<module.ModuleName<<"+"<<frame.AddrPC.Offset-module.BaseOfImage<<"\n";}
+  if(!StackWalk64(IMAGE_FILE_MACHINE_I386,process,GetCurrentThread(),&frame,&context,nullptr,SymFunctionTableAccess64,SymGetModuleBase64,nullptr))break;
+ }
+ return EXCEPTION_EXECUTE_HANDLER;
+}
 int RunActualGUI(){
  using namespace XmpNative;
- std::cout<<std::unitbuf;SetErrorMode(SEM_FAILCRITICALERRORS|SEM_NOGPFAULTERRORBOX);
+ std::cout<<std::unitbuf;SetUnhandledExceptionFilter(TestCrash);SetErrorMode(SEM_FAILCRITICALERRORS|SEM_NOGPFAULTERRORBOX);
  auto window=CreateWindowExW(0,L"STATIC",L"XMP actual CEGUI test (NOT GTA)",WS_OVERLAPPEDWINDOW,0,0,640,480,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);
  assert(window);
  auto* d3d=Direct3DCreate9(D3D_SDK_VERSION);assert(d3d);
@@ -84,9 +98,9 @@ int RunActualGUI(){
  std::cout<<"menu rebuilt\n";
  // Real CEGUI callback dispatch: no direct invocation of the button handler.
  const auto root=menu.window->GetPosition(),pos=menu.browse->GetPosition(),size=menu.browse->GetSize();
- core.gui->ProcessMouseInput(CGUI_MI_MOUSEPOS,unsigned(root.fX+pos.fX+size.fX/2),unsigned(root.fY+pos.fY+size.fY/2));
- core.gui->ProcessMouseInput(CGUI_MI_MOUSEDOWN,0,0,LeftButton);core.gui->ProcessMouseInput(CGUI_MI_MOUSEUP,0,0,LeftButton);
- assert(core.local.main.browser.visible);assert(!MenuVisible());
+ std::cout<<"inject mouse position\n";core.gui->ProcessMouseInput(CGUI_MI_MOUSEPOS,unsigned(root.fX+pos.fX+size.fX/2),unsigned(root.fY+pos.fY+size.fY/2));
+ std::cout<<"inject mouse click\n";core.gui->ProcessMouseInput(CGUI_MI_MOUSEDOWN,0,0,LeftButton);core.gui->ProcessMouseInput(CGUI_MI_MOUSEUP,0,0,LeftButton);
+ std::cout<<"click dispatched\n";assert(core.local.main.browser.visible);assert(!MenuVisible());
  core.local.main.browser.visible=false;RefreshMenu();assert(MenuVisible());
  menu.quit->Activate();assert(HandleMenuInput(WM_KEYDOWN,VK_RETURN,0));assert(menu.quitArmed);
  for(int i=0;i<8;++i)assert(HandleMenuInput(WM_KEYDOWN,VK_RETURN,0x40000000));
