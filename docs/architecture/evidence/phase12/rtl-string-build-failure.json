@@ -1,0 +1,43 @@
+{
+  "run": 48160288768,
+  "job": 147810686842,
+  "scope": "Actual Windows failure, retained; not acceptance PASS",
+  "annotations": [
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/0ce70322b32bd87205622e1c51d6278fe54dd742/.github",
+      "start_line": 44,
+      "start_column": null,
+      "end_line": 44,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "desktop-compile.log",
+      "message": "D:\\a\\XMP\\XMP\\engine\\host\\Desktop.h(27): error C2110: '+': cannot add two pointers\nD:\\a\\XMP\\XMP\\engine\\host\\Desktop.h(27): error C3536: 'line': cannot be used before it is initialized\nD:\\a\\XMP\\XMP\\engine\\host\\Desktop.h(27): error C2660: 'SendMessageW': function does not take 3 arguments",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/0ce70322b32bd87205622e1c51d6278fe54dd742/.github",
+      "start_line": 17,
+      "start_column": null,
+      "end_line": 17,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "validation.json",
+      "message": "{\r\n  \"control\": \"PASS\",\r\n  \"windowsIPC\": \"PASS\",\r\n  \"gta\": \"BLOCKED\",\r\n  \"image\": \"20261129.326.1\",\r\n  \"os\": \"Microsoft Windows NT 10.0.26100.0\",\r\n  \"scope\": \"Real Windows pipe APIs; simulated engine handler\",\r\n  \"binaries\": [\r\n    {\r\n      \"name\": \"control\",\r\n      \"architecture\": \"x86 PE32\",\r\n      \"sha256\": \"8E0560AA009173231490178EC1DB5EB8779CD2C4870597FE7CC896FC20D37CD6\"\r\n    },\r\n    {\r\n      \"name\": \"pipe\",\r\n      \"architecture\": \"x86 PE32\",\r\n      \"sha256\": \"9B4341B874FBD794561589A4FA2C642FCFC6AC5370D042CAF1771EF2908FE424\"\r\n    }\r\n  ],\r\n  \"acceptanceFailurePath\": \"PASS Windows PowerShell; synthetic classification fixtures separately labeled\",\r\n  \"desktop\": \"FAIL\",\r\n  \"failure\": \"Native desktop compilation failed\"\r\n}\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/0ce70322b32bd87205622e1c51d6278fe54dd742/.github",
+      "start_line": 5,
+      "start_column": null,
+      "end_line": 5,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "acceptance-run.log",
+      "message": "PASS Windows PowerShell missing-runtime diagnostic and bilingual local HTML; SIMULATED numeric evidence classification. No GTA/server.\r\n",
+      "raw_details": ""
+    }
+  ]
+}

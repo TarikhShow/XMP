@@ -1,0 +1,225 @@
+{
+  "sourceRun": {
+    "conclusion": "success",
+    "headBranch": "arena/9b9dce2f-xmp",
+    "headSha": "fd0a0cc00628daf72c60cbcd65c2fe0b3c603915",
+    "status": "completed",
+    "url": "https://github.com/TarikhShow/XMP/actions/runs/48160734314"
+  },
+  "binaries": [
+    {
+      "scope": "baseline",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "5C61EC958BB8C10204828F1D797119F09A1633916DFBDDAF5B471A5EE79EA0E1",
+      "file": "Multi Theft Auto.exe"
+    },
+    {
+      "scope": "baseline",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "83EA3F4D4F02BBD387DE223C2179349718C4EF33FD710A21205322E25EEB3A34",
+      "file": "client.dll"
+    },
+    {
+      "scope": "baseline",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "8CC8B936F878951A58A0319C9130B009E100BC9C547635B53BEC6FDBF9071B35",
+      "file": "cgui.dll"
+    },
+    {
+      "scope": "baseline",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "C2C81AF7C46FDDEC32E3DAB3D08C7E2EE69654845E15158451BFFB271026B39C",
+      "file": "core.dll"
+    },
+    {
+      "scope": "baseline",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "9A80457A13C7D396642A2879726EB838C9F2CF3956E4E2F6A4254C65A7131453",
+      "file": "game_sa.dll"
+    },
+    {
+      "scope": "baseline",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "1B978A081CE1D9B8D6B8F4DE9163D906F2863981410F3E75954CF026DC169CD5",
+      "file": "multiplayer_sa.dll"
+    },
+    {
+      "scope": "patched",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "BBABA136F8F72C0382580714F41A15904371F7DB5432D8A7251EF3A1F9115608",
+      "file": "native-coordinator.exe"
+    },
+    {
+      "scope": "patched",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "FEFCA8F2D726AF379D806C817ABB836560108E279AADDE2675F9F6C04FBAAF12",
+      "file": "native-desktop-model.exe"
+    },
+    {
+      "scope": "patched",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "6266274B5B8AFF3E1209E098A2E38D3BA78A5D21DF463BA973623DC32C0D06DE",
+      "file": "native-menu-fixture.exe"
+    },
+    {
+      "scope": "patched",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "72CE52804A16A216CD5B79B87A1214E17F7DD21E013196A172702A247B47CFB9",
+      "file": "native-pipe-windows.exe"
+    },
+    {
+      "scope": "patched",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "512973F8F20AF525B5E526BB5CFAECFF831CC530A401D4E98E73BB36A888A403",
+      "file": "xmp-control.exe"
+    },
+    {
+      "scope": "patched",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "DF19201F0F0A5E6BE689AC72155433BE756DB989C9DCF7B38FA25EB97DD36AFE",
+      "file": "XMP.exe"
+    },
+    {
+      "scope": "patched",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "B4DF3F5CFDA8DAE79782586686035080CF0E57F7A6711341C0D7B2BB12AFDF2F",
+      "file": "Multi Theft Auto.exe"
+    },
+    {
+      "scope": "patched",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "A8C107242BFE216F624C5EAEB274B5CAC74F8F213781F182890668A2E6D7AB21",
+      "file": "client.dll"
+    },
+    {
+      "scope": "patched",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "5210B3E633169139764553D5D6F5C6F894DB886D21771B07DC87C6E9DA126738",
+      "file": "cgui.dll"
+    },
+    {
+      "scope": "patched",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "D9C528E8A675FD954483E890FD0021F6DAB5C359597D6D1559781D0AB6C36DC1",
+      "file": "core.dll"
+    },
+    {
+      "scope": "patched",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "6ECE9FA0F1BF5C5464C6EEDF4FF296C889B7746D7314AF3AC6AF454C903C1E2E",
+      "file": "game_sa.dll"
+    },
+    {
+      "scope": "patched",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "6361515946924F2A1ABA1A5271EF4325DBDC4677C2AD21908D1D918BC86947CB",
+      "file": "multiplayer_sa.dll"
+    },
+    {
+      "scope": "independent-ipc",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "5B70010416C2887C33311DC3A1AA76EA8B81BEFD50D0DED380532F3C46C86BCC",
+      "file": "control.exe"
+    },
+    {
+      "scope": "independent-ipc",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "5D94C8E74B726FBDBCEF2DA74F3D3AF506F5E27EE16A9BDFD3BACCAFAADF1BC4",
+      "file": "pipe.exe"
+    },
+    {
+      "scope": "independent-ipc",
+      "optionalMagic": 267,
+      "machine": 332,
+      "sha256": "3850A6769A49A30F33B1F1F178C86B01D2E861351B2DF4F6E2CEA666069D39F3",
+      "file": "XMP.exe"
+    }
+  ],
+  "logs": [
+    {
+      "scope": "baseline",
+      "text": "          21 number of functions\n          21 number of names\n         11    1 0011BAB0 InitializeCore = _InitializeCore",
+      "file": "core-exports.log"
+    },
+    {
+      "scope": "baseline",
+      "text": "             14C machine (x86)\n             10B magic # (PE32)\n           14.52 linker version",
+      "file": "core-headers.log"
+    },
+    {
+      "scope": "baseline",
+      "text": "    WS2_32.dll\n    d3dx9_43.dll\n    dbghelp.dll\n    XINPUT1_3.dll\n    SHLWAPI.dll\n    WINMM.dll\n    GDI32.dll\n    IMM32.dll\n    dwmapi.dll\n    WINTRUST.dll\n    CRYPT32.dll\n    KERNEL32.dll\n    USER32.dll\n    ADVAPI32.dll\n    SHELL32.dll\n    ole32.dll\n    OLEAUT32.dll\n    pthread.dll\n    VERSION.dll",
+      "file": "core-imports.log"
+    },
+    {
+      "scope": "baseline",
+      "text": "\n    406 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:11:25.67",
+      "file": "engine-build.log"
+    },
+    {
+      "scope": "patched",
+      "text": " C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe:        Version 19.52.37029.0\n C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\link.exe:      Version 14.52.37029.0",
+      "file": "control-compile.log"
+    },
+    {
+      "scope": "patched",
+      "text": "          22 number of functions\n          22 number of names\n         12    1 0011C770 InitializeCore = _InitializeCore\n          1    5 0018FCA0 XmpNativeObserve = _XmpNativeObserve",
+      "file": "core-exports.log"
+    },
+    {
+      "scope": "patched",
+      "text": "             14C machine (x86)\n             10B magic # (PE32)\n           14.52 linker version",
+      "file": "core-headers.log"
+    },
+    {
+      "scope": "patched",
+      "text": "    WS2_32.dll\n    d3dx9_43.dll\n    dbghelp.dll\n    XINPUT1_3.dll\n    SHLWAPI.dll\n    WINMM.dll\n    GDI32.dll\n    IMM32.dll\n    dwmapi.dll\n    WINTRUST.dll\n    CRYPT32.dll\n    KERNEL32.dll\n    USER32.dll\n    ADVAPI32.dll\n    SHELL32.dll\n    ole32.dll\n    OLEAUT32.dll\n    pthread.dll\n    VERSION.dll",
+      "file": "core-imports.log"
+    },
+    {
+      "scope": "patched",
+      "text": "\n    409 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:08:56.66",
+      "file": "engine-build.log"
+    },
+    {
+      "scope": "patched",
+      "text": "    <ClCompile Include=\"..\\Client\\core\\CMainMenu.cpp\" />\n    <ClCompile Include=\"..\\Client\\core\\XmpNative\\Menu.cpp\" />\n    <ClCompile Include=\"..\\Client\\core\\XmpNative\\Runtime.cpp\" />\n    <PlatformToolset>v145</PlatformToolset>\n    <PlatformToolset>v145</PlatformToolset>\n    <PlatformToolset>v145</PlatformToolset>\n    <PlatformToolset>v145</PlatformToolset>\n    <PlatformToolset>v145</PlatformToolset>",
+      "file": "native-core.vcxproj"
+    },
+    {
+      "scope": "independent-ipc",
+      "text": "WindowsSDKVersion=10.0.26100.0\\\nVCToolsVersion=14.52.37025\n C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe:        Version 19.52.37029.0\n C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\link.exe:      Version 14.52.37029.0",
+      "file": "control-compile.log"
+    },
+    {
+      "scope": "independent-ipc",
+      "text": "WindowsSDKVersion=10.0.26100.0\\\nVCToolsVersion=14.52.37025\n C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\cl.exe:        Version 19.52.37029.0\n C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\HostX86\\x86\\link.exe:      Version 14.52.37029.0",
+      "file": "pipe-compile.log"
+    },
+    {
+      "scope": "complete-runtime",
+      "text": "{\"filesAbsentFromOldSixBinaryUpload\":950,\"sha256\":\"81eeeffbc3bad7e9f363f632df7d0f2ca62e8e84b9735dd73df664ce31c788c5\",\"fullComposeOutput\":true,\"gameplay\":\"BLOCKED\",\"gameIncluded\":false,\"archive\":\"XMP-Native-fd0a0cc00628-UNVALIDATED-GAMEPLAY.zip\",\"archiveBytes\":225807014,\"sourceCommit\":\"fd0a0cc00628daf72c60cbcd65c2fe0b3c603915\",\"architectures\":[{\"architecture\":\"arm64\",\"count\":5},{\"architecture\":\"data\",\"count\":890},{\"architecture\":\"x64\",\"count\":5},{\"architecture\":\"x86\",\"count\":56}],\"classification\":\"PASS (actual complete ZIP payload integrity)\",\"verifiedFiles\":956}",
+      "file": "archive-integrity.json"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "run": 48160734314,
+  "job": 147812224501,
+  "source": "fd0a0cc00628daf72c60cbcd65c2fe0b3c603915",
+  "annotations": [
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/fd0a0cc00628daf72c60cbcd65c2fe0b3c603915/.github",
+      "start_line": 169,
+      "start_column": null,
+      "end_line": 169,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "validation.json",
+      "message": "{\r\n  \"schema\": 1,\r\n  \"mode\": \"patched\",\r\n  \"sourceCommit\": \"fd0a0cc00628daf72c60cbcd65c2fe0b3c603915\",\r\n  \"upstreamCommit\": \"1872235d9331ad74ba7f57de49e8346a55580be6\",\r\n  \"build\": \"PASS\",\r\n  \"nativeTests\": \"SIMULATED\",\r\n  \"windowsIPC\": \"PASS\",\r\n  \"gameplay\": \"BLOCKED\",\r\n  \"publicServer\": \"BLOCKED\",\r\n  \"controlBuild\": \"PASS\",\r\n  \"actualEngineIPC\": \"BLOCKED\",\r\n  \"windowsIPCScope\": \"Real Windows pipe APIs with SIMULATED engine handler; not GTA IPC\",\r\n  \"runnerImage\": \"20261129.326.1\",\r\n  \"binaries\": [\r\n    {\r\n      \"file\": \"core\",\r\n      \"bytes\": 3201024,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"d9c528e8a675fd954483e890fd0021f6dab5c359597d6d1559781d0ab6c36dc1\"\r\n    },\r\n    {\r\n      \"file\": \"client\",\r\n      \"bytes\": 4959232,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"a8c107242bfe216f624c5eaeb274b5cac74f8f213781f182890668a2e6d7ab21\"\r\n    },\r\n    {\r\n      \"file\": \"cgui\",\r\n      \"bytes\": 2275840,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"5210b3e633169139764553d5d6f5c6f894db886d21771b07dc87c6e9da126738\"\r\n    },\r\n    {\r\n      \"file\": \"game_sa\",\r\n      \"bytes\": 1158144,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"6ece9fa0f1bf5c5464c6eedf4ff296c889b7746d7314af3ac6af454c903c1e2e\"\r\n    },\r\n    {\r\n      \"file\": \"multiplayer_sa\",\r\n      \"bytes\": 476672,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"6361515946924f2a1aba1a5271ef4325dbdc4677c2ad21908d1d918bc86947cb\"\r\n    },\r\n    {\r\n      \"file\": \"engine-bootstrap\",\r\n      \"bytes\": 603648,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"b4df3f5cfda8dae79782586686035080cf0e57f7a6711341c0d7b2bb12afdf2f\"\r\n    },\r\n    {\r\n      \"file\": \"native-coordinator\",\r\n      \"bytes\": 254464,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"bbaba136f8f72c0382580714f41a15904371f7db5432d8a7251ef3a1f9115608\"\r\n    },\r\n    {\r\n      \"file\": \"native-menu-fixture\",\r\n      \"bytes\": 284160,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"6266274b5b8aff3e1209e098a2e38d3ba78a5d21df463ba973623dc32c0d06de\"\r\n    },\r\n    {\r\n      \"file\": \"native-desktop-model\",\r\n      \"bytes\": 241664,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"fefca8f2d726af379d806c817abb836560108e279aadde2675f9f6c04fbaaf12\"\r\n    },\r\n    {\r\n      \"file\": \"native-pipe-windows\",\r\n      \"bytes\": 328192,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"72ce52804a16a216cd5b79b87a1214e17f7dd21e013196a172702a247b47cfb9\"\r\n    },\r\n    {\r\n      \"file\": \"xmp-control\",\r\n      \"bytes\": 133120,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"512973f8f20af525b5e526bb5cfaecff831cc530a401d4e98e73bb36a888a403\"\r\n    },\r\n    {\r\n      \"file\": \"native-owner\",\r\n      \"bytes\": 305664,\r\n      \"machine\": \"0x014c\",\r\n      \"sha256\": \"df19201f0f0a5e6be689ac72155433be756db989c9dcf7b38fa25eb97dd36afe\"\r\n    }\r\n  ],\r\n  \"failure\": null\r\n}\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/fd0a0cc00628daf72c60cbcd65c2fe0b3c603915/.github",
+      "start_line": 19,
+      "start_column": null,
+      "end_line": 19,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "native-pipe-windows-run.log",
+      "message": "PASS Windows: delayed reader consumes version rejection before pipe disconnect (100ms race regression)\r\nPASS Windows: authenticated request/response and matching server-observed receipt\r\nPASS Windows: duplicate request, invalid version and opcode rejected\r\nPASS Windows: malformed payload, short/oversized frame, client disconnect without dispatch\r\nPASS Windows: invalid token, server PID mismatch and separate wrong-token child rejected\r\nPASS Windows: missing engine pulse times out; stale work not executed; next request succeeds\r\nPASS Windows: server shutdown cancels attached idle client within bound\r\nPASS Windows: single-connection PID discovery/rejection, inherited capability, response receipt and cooperative separate-process exit (SIMULATED engine)\r\nSIMULATED engine; real Windows pipe auth/replay/version/invalid/timeout/identity/disconnected-peer assertions succeeded\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/fd0a0cc00628daf72c60cbcd65c2fe0b3c603915/.github",
+      "start_line": 17,
+      "start_column": null,
+      "end_line": 17,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "native-menu-fixture-run.log",
+      "message": "SIMULATED: native hub states, input channels, modal focus, live settings/RTL, 640x480 layout, roster pagination/unavailable, chat/browser/disconnect and confirmed shutdown callbacks passed\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/fd0a0cc00628daf72c60cbcd65c2fe0b3c603915/.github",
+      "start_line": 15,
+      "start_column": null,
+      "end_line": 15,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "native-desktop-model-run.log",
+      "message": "SIMULATED destination parsing, filtering, favorite/recent semantics; no live server data\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/fd0a0cc00628daf72c60cbcd65c2fe0b3c603915/.github",
+      "start_line": 13,
+      "start_column": null,
+      "end_line": 13,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "native-coordinator-run.log",
+      "message": "SIMULATED: 2130 coordinator/protocol assertions succeeded; no GTA or Windows IPC execution\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/fd0a0cc00628daf72c60cbcd65c2fe0b3c603915/.github",
+      "start_line": 11075,
+      "start_column": null,
+      "end_line": 11075,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "native-desktop",
+      "message": "{\"idleSampleWallMs\":1003.4563,\"idleCpuMs\":0.0,\"language\":\"PASS actual fa/en captions, RTL mirroring, persistence, caption text extents and dialog traversal\",\"classification\":\"PASS\",\"ownerStartupMs\":[451.6882,68.2746],\"gta\":\"BLOCKED\",\"scope\":\"Actual Win32 XMP favorite/search/profile persistence and normal close/restart\",\"desktopResize\":\"PASS actual controls remain inside 640x480 window\",\"liveServerQueried\":false,\"connectClicked\":false,\"workingSetBytes\":15818752}",
+      "raw_details": ""
+    }
+  ]
+}

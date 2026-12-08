@@ -1,0 +1,19 @@
+{
+  "run": 48157957735,
+  "job": 147802410837,
+  "scope": "Actual Windows failure, retained; not acceptance PASS",
+  "annotations": [
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/aae3cf28bebfd40483067d07b3bfc1af606925ed/.github",
+      "start_line": 15,
+      "start_column": null,
+      "end_line": 15,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "validation.json",
+      "message": "{\r\n  \"control\": \"PASS\",\r\n  \"windowsIPC\": \"PASS\",\r\n  \"gta\": \"BLOCKED\",\r\n  \"image\": \"20261129.326.1\",\r\n  \"os\": \"Microsoft Windows NT 10.0.26100.0\",\r\n  \"scope\": \"Real Windows pipe APIs; simulated engine handler\",\r\n  \"binaries\": [\r\n    {\r\n      \"name\": \"control\",\r\n      \"architecture\": \"x86 PE32\",\r\n      \"sha256\": \"52B66FC4CE2A107192B8EF24BA2E4C57090EA23E1E880CC176ECEE695BFA9D2B\"\r\n    },\r\n    {\r\n      \"name\": \"pipe\",\r\n      \"architecture\": \"x86 PE32\",\r\n      \"sha256\": \"65330E8628CE27669B3794B7A2A706260ED11B298732FECF08750EB31F14A35F\"\r\n    }\r\n  ],\r\n  \"desktop\": \"PASS (actual Win32 controls, no game)\",\r\n  \"failure\": \"At D:\\\\a\\\\XMP\\\\XMP\\\\scripts\\\\Show-XmpAcceptanceReport.ps1:7 char:507\\r\\n+ \u2026 ces, exercise the XMP menu and Escape, chat, and the server\u2019s own sco \u2026\\r\\n+                                                               ~\\r\\nUnexpected token 's' in expression or statement.\\r\\n\\r\\nAt D:\\\\a\\\\XMP\\\\XMP\\\\scripts\\\\Show-XmpAcceptanceReport.ps1:10 char:109\\r\\n+ \u2026 <b>'+ (Esc $issue.component) +'</b>: '+(Esc $issue.status)+'<p dir=\\\"a \u2026\\r\\n+                                                               ~\\r\\nThe '<' operator is reserved for future use.\\r\\n\\r\\nAt D:\\\\a\\\\XMP\\\\XMP\\\\scripts\\\\Show-XmpAcceptanceReport.ps1:17 char:91\\r\\n+ \u2026 a){'\u0639\u0644\u062a\u200c\u0647\u0627 \u0648 \u0628\u0627\u0632\u06cc\u0627\u0628\u06cc / Component & recovery'}else{'Component, reason  \u2026\\r\\n+                                                               ~\\r\\nMissing argument in parameter list.\\r\\n\\r\\nAt D:\\\\a\\\\XMP\\\\XMP\\\\scripts\\\\Show-XmpAcceptanceReport.ps1:21 char:42\\r\\n+ \u2026 oot 'REPORT.html';$html|Set-Content -LiteralPath $path -Encoding UTF8\\r\\n+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\\r\\nThe string is missing the terminator: '.\\r\\n\\r\\nAt D:\\\\a\\\\XMP\\\\XMP\\\\scripts\\\\Show-XmpAcceptanceReport.ps1:7 char:384\\r\\n+ \u2026 \u0627\u06cc\u06a9\u0631\u0648\u0633\u0627\u0641\u062a \u0631\u0627 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0648 \u0647\u0645\u06cc\u0646 \u0622\u0632\u0645\u0648\u0646 \u0631\u0627 \u062f\u0648\u0628\u0627\u0631\u0647 \u0627\u062c\u0631\u0627 \u06a9\u0646\u06cc\u062f.'}else{'Use Liv \u2026\\r\\n+                                                               ~\\r\\nMissing closing '}' in statement block or type definition.\\r\\n\\r\\nAt D:\\\\a\\\\XMP\\\\XMP\\\\scripts\\\\Show-XmpAcceptanceReport.ps1:2 char:99\\r\\n+ \u2026 ort($Report,[string]$OutputRoot,[string]$Language,[object[]]$Events){\\r\\n+                                                                       ~\\r\\nMissing closing '}' in statement block or type definition.\"\r\n}\r\n",
+      "raw_details": ""
+    }
+  ]
+}

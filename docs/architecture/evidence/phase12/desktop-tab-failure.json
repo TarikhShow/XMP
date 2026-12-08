@@ -1,0 +1,19 @@
+{
+  "run": 48158594176,
+  "job": 147804666365,
+  "scope": "Actual Windows failure, retained; not acceptance PASS",
+  "annotations": [
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/3f0da3bcd45c3daf791626178b9227425b4c6da7/.github",
+      "start_line": 15,
+      "start_column": null,
+      "end_line": 15,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "validation.json",
+      "message": "{\r\n  \"control\": \"PASS\",\r\n  \"windowsIPC\": \"PASS\",\r\n  \"gta\": \"BLOCKED\",\r\n  \"image\": \"20261129.326.1\",\r\n  \"os\": \"Microsoft Windows NT 10.0.26100.0\",\r\n  \"scope\": \"Real Windows pipe APIs; simulated engine handler\",\r\n  \"binaries\": [\r\n    {\r\n      \"architecture\": \"x86 PE32\",\r\n      \"sha256\": \"0556FD3BABAA6130B9209E743DD57799FB05C9ACEA28CB5C793C85FA781D6FA5\",\r\n      \"name\": \"control\"\r\n    },\r\n    {\r\n      \"architecture\": \"x86 PE32\",\r\n      \"sha256\": \"5C22F68869AC51CE9CE9CFF797B7E3447CD414957F15A6F35A4CA14866FC4FDE\",\r\n      \"name\": \"pipe\"\r\n    }\r\n  ],\r\n  \"desktop\": \"FAIL\",\r\n  \"failure\": \"Actual dialog TAB message did not move focus\"\r\n}\r\n",
+      "raw_details": ""
+    }
+  ]
+}
