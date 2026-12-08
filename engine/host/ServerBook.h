@@ -20,6 +20,11 @@ struct Saved {Endpoint endpoint;bool favorite=false,recent=false;};
 class Book {
 public:
  std::vector<Saved> rows;
+ bool restore(const Endpoint& endpoint,bool favorite,bool recent){
+  for(const auto& row:rows)if(row.endpoint.text()==endpoint.text())return false;
+  if(rows.size()>=64)return false;
+  rows.push_back({endpoint,favorite,recent});return true; // Disk already records most-recent-first order.
+ }
  bool save(const Endpoint& endpoint,bool favorite,bool connected=false){
   for(size_t i=0;i<rows.size();++i)if(rows[i].endpoint.text()==endpoint.text()){auto r=rows[i];r.favorite=favorite;r.recent=r.recent||connected;if(connected){rows.erase(rows.begin()+i);rows.insert(rows.begin(),r);}else rows[i]=r;return true;}
   if(rows.size()>=64)return false;

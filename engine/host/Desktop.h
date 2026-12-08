@@ -55,7 +55,7 @@ void Create(HWND parent){
  Control(parent,L"BUTTON",L"Diagnostics / GTA check",113,584,488,178,30,WS_TABSTOP);
  Control(parent,L"STATIC",GameStatus().c_str(),0,20,557,739,24);
  Control(parent,L"STATIC",L"Chat uses the existing game chat (T). Server-defined scoreboard bindings/resources stay unchanged.",0,20,531,739,24);
- for(unsigned i=0;i<64;++i){auto key=L"server"+std::to_wstring(i);auto value=Utf8(Read(L"servers",key.c_str()));auto end=value.find('|');XmpDesktop::Endpoint e;if(end!=std::string::npos&&XmpDesktop::Parse(value.substr(0,end),e)){bool favorite=value.substr(end)=="|1|0"||value.substr(end)=="|1|1";bool recent=value.substr(end)=="|1|1"||value.substr(end)=="|0|1";book.save(e,favorite,recent);}}
+ for(unsigned i=0;i<64;++i){auto key=L"server"+std::to_wstring(i);auto value=Utf8(Read(L"servers",key.c_str()));auto end=value.find('|');XmpDesktop::Endpoint e;if(end!=std::string::npos&&XmpDesktop::Parse(value.substr(0,end),e)){bool favorite=value.substr(end)=="|1|0"||value.substr(end)=="|1|1";bool recent=value.substr(end)=="|1|1"||value.substr(end)=="|0|1";book.restore(e,favorite,recent);}}
  Refresh();
 }
 void Resize(int width,int height){
