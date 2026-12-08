@@ -192,7 +192,7 @@ LRESULT CALLBACK Procedure(HWND h,UINT msg,WPARAM wp,LPARAM lp){
    if(next.nick.size()>22||std::any_of(next.nick.begin(),next.nick.end(),[](unsigned char c){return c<33||c>126;})){MessageBoxW(h,L"MTA nicknames accept 1-22 printable ASCII characters without spaces. Persian chat/UI remains engine-owned; do not use a Persian nickname here.",L"XMP",MB_OK|MB_ICONINFORMATION);return 0;}
    if(op==7&&!Desktop::Target(next.target)){MessageBoxW(h,L"Enter a real hostname or IPv4 address, optionally :port. No passwords or query strings.",L"XMP",MB_OK);return 0;}
    if(!Desktop::Persist()){MessageBoxW(h,L"Could not save the local profile.",L"XMP",MB_OK);return 0;}
-   std::lock_guard<std::mutex> lock(intentMutex);if(command.load()){MessageBeep(MB_ICONINFORMATION);return 0;}queuedIntent=next;command=op==112?8:7;SetEvent(wake);SetWindowTextW(Desktop::profileStatus,L"Local profile saved; engine confirmation pending or waiting for a game.");return 0;
+   std::lock_guard<std::mutex> lock(intentMutex);if(command.load()){MessageBeep(MB_ICONINFORMATION);return 0;}queuedIntent=next;command=op==112?8:op;SetEvent(wake);SetWindowTextW(Desktop::profileStatus,L"Local profile saved; engine confirmation pending or waiting for a game.");return 0;
   }
   if(op>=1&&op<=6){Queue(op);return 0;}
  }

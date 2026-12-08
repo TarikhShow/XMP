@@ -21,9 +21,9 @@ class Book {
 public:
  std::vector<Saved> rows;
  bool save(const Endpoint& endpoint,bool favorite,bool connected=false){
-  for(auto& r:rows)if(r.endpoint.text()==endpoint.text()){r.favorite=favorite;r.recent=r.recent||connected;return true;}
+  for(size_t i=0;i<rows.size();++i)if(rows[i].endpoint.text()==endpoint.text()){auto r=rows[i];r.favorite=favorite;r.recent=r.recent||connected;if(connected){rows.erase(rows.begin()+i);rows.insert(rows.begin(),r);}else rows[i]=r;return true;}
   if(rows.size()>=64)return false;
-  rows.push_back({endpoint,favorite,connected});return true;
+  if(connected)rows.insert(rows.begin(),{endpoint,favorite,true});else rows.push_back({endpoint,favorite,false});return true;
  }
  std::vector<unsigned> filter(std::string search,int mode)const{
   for(char& c:search)if(c>='A'&&c<='Z')c=char(c-'A'+'a');
