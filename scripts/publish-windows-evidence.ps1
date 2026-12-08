@@ -14,7 +14,7 @@ if(Test-Path $Directory){
         Notice $f.Name $text
     }
     foreach($f in Get-ChildItem $Directory -Recurse -File | Where-Object {$_.Name -like '*compile.log' -or $_.Name -eq 'engine-build.log' -or $_.Name -eq 'failure.log'}){
-        $lines=@(Get-Content $f.FullName | Select-String 'error [A-Z]+[0-9]+|fatal error|Compiler Version|Compiler Passes|WindowsSDKVersion=|VCToolsVersion=|Windows Kits|^FAIL|Exception|Error:' | Select-Object -First 25 | ForEach-Object {$_.Line})
+        $lines=@(Get-Content $f.FullName | Select-String '\berror (?:C|LNK|MSB)[0-9]+\b|fatal error|^Compiler Version|^Compiler Passes|^WindowsSDKVersion=|^VCToolsVersion=|^FAIL|^Exception|^Error:' | Select-Object -First 25 | ForEach-Object {$_.Line})
         if($lines.Count){Notice $f.Name ($lines -join "`n")}
     }
 }
