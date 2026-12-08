@@ -45,9 +45,10 @@ public:
             auto& core=CCore::GetSingleton();auto* gui=core.GetGUI();
             // Match the upstream core/mod handler ownership; opacity alone does
             // not stop server Lua GUI handlers receiving native menu clicks.
-            gui->SelectInputHandlers(core.GetLocalGUI()->IsMainMenuVisible()?INPUT_CORE:INPUT_MOD);
-            if(!core.GetLocalGUI()->IsMainMenuVisible())++audit.modRestores;
-            if(!core.GetLocalGUI()->IsMainMenuVisible()&&!core.GetConsole()->IsVisible())
+            const bool coreInput=core.GetLocalGUI()->IsMainMenuVisible()||!core.GetModManager()->IsLoaded();
+            gui->SelectInputHandlers(coreInput?INPUT_CORE:INPUT_MOD);
+            if(!coreInput)++audit.modRestores;
+            if(!coreInput&&!core.GetConsole()->IsVisible())
                 gui->SetCursorAlpha(gui->GetCurrentServerCursorAlpha());
         }
     }
@@ -162,12 +163,14 @@ void RefreshMenu(){
     if(!HubState(Lifecycle().state())||!core.IsFocused()||core.GetConsole()->IsVisible()||core.IsChatInputEnabled()||core.IsMessageBoxVisible()||SubWindow()||(!menu.mainAtOpen&&core.GetLocalGUI()->IsMainMenuVisible())){CloseMenu();return;}
     static unsigned long long refreshed=0;const auto now=ClockMs();if(now-refreshed<500)return;refreshed=now;menu.refresh();
 }
-void OpenSettings(){
+bool OpenSettings(){
     CloseMenu();auto* local=CCore::GetSingleton().GetLocalGUI();
-    if(local&&local->GetMainMenu()){local->SetMainMenuVisible(true);local->GetMainMenu()->GetSettingsWindow()->SetVisible(true);}
+    if(local&&local->GetMainMenu()){local->SetMainMenuVisible(true);local->GetMainMenu()->GetSettingsWindow()->SetVisible(true);return true;}
+    return false;
 }
-void OpenBrowser(){
+bool OpenBrowser(){
     CloseMenu();auto* local=CCore::GetSingleton().GetLocalGUI();
-    if(local&&local->GetMainMenu()){local->SetMainMenuVisible(true);local->GetMainMenu()->GetServerBrowser()->SetVisible(true);}
+    if(local&&local->GetMainMenu()){local->SetMainMenuVisible(true);local->GetMainMenu()->GetServerBrowser()->SetVisible(true);return true;}
+    return false;
 }
 }

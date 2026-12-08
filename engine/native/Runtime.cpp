@@ -3,6 +3,7 @@
 #include "StdInc.h"
 #include "Runtime.h"
 #include "PipeServer.h"
+#include "EventInbox.h"
 #include "GameSnapshot.h"
 #include "SafeText.h"
 #include "MenuText.h"
@@ -11,6 +12,8 @@
 #include <atomic>
 namespace XmpNative {
 static Coordinator coordinator;
+static EventInbox gameEvents;
+static bool closePending=false,stopped=false;
 static std::atomic<bool> crashObserved{false};
 static std::atomic<unsigned long long> chatSubmitted{0},chatEchoed{0};
 void RecordChatSubmission(){++chatSubmitted;}
@@ -20,7 +23,18 @@ bool CooperativeShutdown(){return cooperativeShutdown;}
 static unsigned long long shutdownAt=0;
 static std::uint64_t shutdownId=0;
 const Coordinator& Lifecycle(){return coordinator;}
-void Observe(Event event){if(event==Event::Crash){coordinator.observe(event);return;}if(coordinator.observe(event)==Outcome::Applied){if(event==Event::EngineReady||event==Event::Disconnected)homePending=true;if(event==Event::Disconnected||event==Event::ShutdownRequested)CloseMenu();else RefreshMenu();}}
+static void ApplyEvent(Event event){
+    if(coordinator.observe(event)!=Outcome::Applied)return;
+    if(event==Event::EngineReady||event==Event::Disconnected)homePending=true;
+    if(event==Event::ConnectRequested)homePending=false;
+    if(event==Event::Disconnected||event==Event::ShutdownRequested)closePending=true;
+}
+void Observe(Event event){
+    // Preserve mod-before-core ordering, without calling GUI or a mod snapshot
+    // while Connect/TryStop/constructors are still on the stack.
+    gameEvents.drain(ApplyEvent);ApplyEvent(event);
+}
+
 static Response Dispatch(const Request& request) {
     Response response{};response.id=request.id;response.result=Result::Ok;
     auto& core=CCore::GetSingleton();
@@ -78,10 +92,10 @@ static Response Dispatch(const Request& request) {
         RequestDisconnect();response.result=Result::Queued;break;
     case Op::Browser:
         if(coordinator.shutdownRequested()||(coordinator.state()!=State::Ready&&coordinator.state()!=State::Error)){response.result=Result::InvalidState;break;}
-        CloseMenu();OpenBrowser();break;
+        CloseMenu();response.result=OpenBrowser()?Result::Ok:Result::Unavailable;break;
     case Op::ShowSettings:
         if(coordinator.shutdownRequested()){response.result=Result::InvalidState;break;}
-        CloseMenu();OpenSettings();break;
+        CloseMenu();response.result=OpenSettings()?Result::Ok:Result::Unavailable;break;
     case Op::OpenMenu: response.result=OpenMenu()?Result::Ok:QueueMenu()?Result::Queued:Result::Unavailable;break;
     case Op::Shutdown:
         if(!RequestShutdown()){response.result=Result::InvalidState;break;}
@@ -106,6 +120,9 @@ bool RequestShutdown(){
     CloseMenu();cooperativeShutdown=true;shutdownPending=true;shutdownAt=ClockMs();shutdownId=0;homePending=false;return true;
 }
 void Pulse() {
+    if(stopped)return;
+    gameEvents.drain(ApplyEvent);
+    if(closePending){closePending=false;CloseMenu();}
     if(crashObserved.exchange(false,std::memory_order_relaxed))Observe(Event::Crash);
     if(!started){
         started=true;cooperativeShutdown=control.start();
@@ -120,7 +137,7 @@ void Pulse() {
     // this schedules a requested action, never asserts Stopped or gameplay success.
     if(shutdownPending&&(!shutdownId||control.received(shutdownId)||ClockMs()-shutdownAt>=2500)){shutdownPending=false;CCore::GetSingleton().Quit(false);}
 }
-void Stop(){control.stop();Observe(Event::ShutdownRequested);DestroyMenu();}
+void Stop(){if(stopped)return;stopped=true;control.stop();Observe(Event::ShutdownRequested);gameEvents.close();homePending=false;closePending=false;DestroyMenu();}
 }
 // Stable same-process event ABI. Does not expose a console or arbitrary memory payload.
 // On MSVC x86 the explicit linker alias below owns this export. Combining it
@@ -137,7 +154,7 @@ void __cdecl XmpNativeObserve(unsigned version,unsigned event) {
     if(static_cast<E>(event)==E::Crash){XmpNative::crashObserved.store(true,std::memory_order_relaxed);return;}
     switch(static_cast<E>(event)) {
     case E::Accepted: case E::ResourcesStarted: case E::ResourcesCompleted: case E::GameplayVerified: case E::Disconnected: case E::EngineError: case E::Timeout:
-        XmpNative::Observe(static_cast<E>(event));break;
+        XmpNative::gameEvents.push(static_cast<E>(event));break;
     default:break;
     }
 }

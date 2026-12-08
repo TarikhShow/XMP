@@ -21,6 +21,7 @@ int main(){
  fixture.observe(Event::ConnectRequested);assert(OpenMenu());assert(menu.server->text=="test.invalid:22003");assert(!menu.browse->enabled);CloseMenu();
  fixture.observe(Event::Accepted);fixture.observe(Event::GameplayVerified);
  core.chat=true;assert(!OpenMenu());core.chat=false;core.focused=false;assert(!OpenMenu());core.focused=true;
+ core.mod.loaded=false;assert(OpenMenu());CloseMenu();assert(core.gui.channel==INPUT_CORE);core.mod.loaded=true;
  core.gui.input=true;assert(!OpenMenu());core.gui.input=false;
  assert(OpenMenu());assert(MenuVisible());assert(core.gui.alpha==1.0f);assert(OpenMenu());
  assert(menu.server->text=="fixture-server");assert(menu.nick->text=="fixture-local-player");assert(menu.players->text.find("1 players")!=std::string::npos);

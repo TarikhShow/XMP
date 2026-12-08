@@ -96,8 +96,8 @@ try {
         $summary.build = 'PASS'
         if ($Mode -eq 'patched') {
             $summary.nativeTests = 'FAIL'
-            foreach ($test in @('native-coordinator','native-menu-fixture','native-desktop-model','native-pipe-windows')) {
-                $extra = if ($test -eq 'native-menu-fixture') { '/Iengine\test\fixtures' } else { '' }
+            foreach ($test in @('native-coordinator','native-menu-fixture','native-desktop-model','native-pipe-windows','native-runtime-fixture')) {
+                $extra = if ($test -eq 'native-menu-fixture') { '/Iengine\test\fixtures' } elseif ($test -eq 'native-runtime-fixture') { '/Iengine\test\runtime-fixtures' } else { '' }
                 Msvc "$test-compile" "cl /nologo /Bv /EHsc /std:c++20 /UNDEBUG $extra engine\test\$test.cpp /Fe:`"$out/$test.exe`" /Fo:`"$out/$test.obj`" /link advapi32.lib bcrypt.lib"
                 if ($test -eq 'native-pipe-windows') { $summary.windowsIPC = 'FAIL' }
                 Run "$test-run" (Join-Path $out "$test.exe") @()

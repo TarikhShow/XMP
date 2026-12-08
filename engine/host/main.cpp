@@ -31,9 +31,10 @@ void Queue(int op){int empty=0;if(!command.compare_exchange_strong(empty,op))Mes
 
 std::atomic<bool> gameActive{false};
 bool acceptanceHandoff=false;
+unsigned long long diagnosticLaunch=0;
 bool diagnostic=false;FILE* diagnosticLog=nullptr;
 void Evidence(const char* kind,unsigned long long a=0,unsigned long long b=0,unsigned long long c=0){
- if(diagnosticLog){std::fprintf(diagnosticLog,"{\"event\":\"%s\",\"ms\":%llu,\"a\":%llu,\"b\":%llu,\"c\":%llu}\n",kind,GetTickCount64(),a,b,c);std::fflush(diagnosticLog);}
+ if(diagnosticLog){FILETIME time{};GetSystemTimeAsFileTime(&time);ULARGE_INTEGER utc{};utc.LowPart=time.dwLowDateTime;utc.HighPart=time.dwHighDateTime;std::fprintf(diagnosticLog,"{\"event\":\"%s\",\"ms\":%llu,\"utc100ns\":%llu,\"launch\":%llu,\"a\":%llu,\"b\":%llu,\"c\":%llu}\n",kind,GetTickCount64(),utc.QuadPart,diagnosticLaunch,a,b,c);std::fflush(diagnosticLog);}
 }
 bool GameImage(DWORD pid){
  HANDLE h=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid);if(!h)return false;
@@ -88,19 +89,19 @@ void Worker(){
  SetEnvironmentVariableW(L"XMP_CONTROL_SESSION",session.c_str());SetEnvironmentVariableW(L"XMP_CONTROL_TOKEN",token.c_str());
  auto block=Environment(session,token);SecureZeroMemory(token.data(),token.size()*sizeof(wchar_t));
  const std::wstring endpoint=L"\\\\.\\pipe\\xmp-control-"+session;
- HANDLE game=nullptr,bootstrap=nullptr;DWORD gamePid=0;bool launched=false,quitRequested=false,attachedThisRun=false,crashReported=false;std::uint64_t id=0,lastRevision=0;unsigned polls=0;int pending=0;Intent work,pendingIntent;XmpDesktop::Endpoint attemptedTarget;std::uint64_t attemptAfter=0,seenRevision=0;State observed=State::Idle;bool awaitingAcceptance=false;ULONGLONG lastPoll=0,startAt=0;
+ HANDLE game=nullptr,bootstrap=nullptr;DWORD gamePid=0;bool launched=false,quitRequested=false,attachedThisRun=false,crashReported=false;std::uint64_t id=0,lastRevision=0;unsigned polls=0;int pending=0;Intent work,pendingIntent;XmpDesktop::Endpoint attemptedTarget;std::uint64_t attemptAfter=0,seenRevision=0;State observed=State::Idle;bool awaitingAcceptance=false,stateKnown=false;ULONGLONG lastPoll=0,startAt=0;
  while(running.load()){
   int op=command.exchange(0);
   if(op==4||op==7||op==8){std::lock_guard<std::mutex> lock(intentMutex);work=queuedIntent;}
   if(op==2||op==3)pending=0;
   if(op==4||op==5||op==7){if(!game){pending=op;pendingIntent=work;op=1;}}
   if(op==8&&!game){PostMessageW(window,WM_APP+4,work.nick.empty()?2:3,0);Show(L"Profile saved locally. It will be applied when you Connect address; engine settings remain authoritative.");op=0;}
-  if(game&&pending&&(observed==State::Ready||observed==State::Error)&&!op){op=pending;work=pendingIntent;pending=0;}
+  if(game&&pending&&stateKnown&&(observed==State::Ready||observed==State::Error)&&!op){op=pending;work=pendingIntent;pending=0;}
 
   if(op==1&&game)FocusGame(gamePid);
   if(op==1&&!launched){
    if(!LaunchPreflight()){pending=0;Evidence("prerequisiteBlocked");Show(L"Launch blocked by prerequisite/integrity preflight. Open Real-game diagnostics for exact missing DLLs. Install Microsoft DirectX June 2010 from microsoft.com (download id 8109), then retry Start XMP. No game was started.");continue;}
-   quitRequested=false;lastRevision=0;seenRevision=0;polls=0;
+   ++diagnosticLaunch;stateKnown=false;awaitingAcceptance=false;quitRequested=false;lastRevision=0;seenRevision=0;polls=0;
    std::wstring executable=directory+L"\\Multi Theft Auto.exe",cmd=L"\""+executable+L"\"";
    STARTUPINFOW si{};si.cb=sizeof(si);PROCESS_INFORMATION pi{};
    if(block.empty()||!CreateProcessW(executable.c_str(),cmd.data(),nullptr,nullptr,FALSE,CREATE_UNICODE_ENVIRONMENT,block.data(),directory.c_str(),&si,&pi)){pending=0;Evidence("bootstrapFailure",GetLastError());Show(L"Bootstrap could not start. Repair the complete XMP runtime; GTA files are user-provided.");}
@@ -122,7 +123,7 @@ void Worker(){
    // A shorter 500ms read budget could repeatedly miss a loading/low-FPS engine.
    auto result=Exchange(0,request,response,2500,verify,&discovered);
    if(discovered.process){
-    if(result==Result::Ok){game=discovered.process;gamePid=discovered.pid;attachedThisRun=true;observed=response.state;seenRevision=response.revision;Evidence("engine",gamePid,1,GameImage(gamePid)?1:0);Show(L"Authenticated engine discovered in process "+std::to_wstring(gamePid));}
+    if(result==Result::Ok){game=discovered.process;gamePid=discovered.pid;attachedThisRun=true;stateKnown=true;observed=response.state;seenRevision=response.revision;Evidence("engine",gamePid,1,GameImage(gamePid)?1:0);Show(L"Authenticated engine discovered in process "+std::to_wstring(gamePid));}
     else CloseHandle(discovered.process);
    }
    if(!game&&bootstrap&&WaitForSingleObject(bootstrap,0)==WAIT_OBJECT_0){
@@ -157,7 +158,7 @@ void Worker(){
     auto result=Exchange(gamePid,request,response);lastPoll=GetTickCount64();
     if(diagnostic){
      Evidence("modules",gamePid,ModuleMask(gamePid),GameImage(gamePid)?1:0);
-     Evidence("ipc",static_cast<unsigned>(request.op),static_cast<unsigned>(result),static_cast<unsigned>(response.state));
+     Evidence("ipc",static_cast<unsigned>(request.op),static_cast<unsigned>(result),(result==Result::Ok||result==Result::Queued)?static_cast<unsigned>(response.state):11);
      if(result==Result::Ok||result==Result::Queued){
       for(unsigned i=0;i<response.eventCount;++i){const auto& e=response.events[i];if(e.revision>lastRevision){if(e.revision>lastRevision+1)Evidence("gap",lastRevision,e.revision);Evidence("lifecycle",e.revision,static_cast<unsigned>(e.event),static_cast<unsigned>(e.state));lastRevision=e.revision;}}
       if(request.op==Op::Diagnostics){unsigned long long a=0,b=0,c=0,d=0,e=0,f=0,g=0;if(std::sscanf(response.payload,"%llu,%llu,%llu,%llu,%llu,%llu,%llu",&a,&b,&c,&d,&e,&f,&g)==7){Evidence("menu",a,b);Evidence("input",c,d,e);Evidence("actions",f,g);unsigned long long init=0,available=0,total=0,count=0,downloaded=0,bytes=0,transferring=0,sent=0,echoed=0;
@@ -167,7 +168,8 @@ void Worker(){
     if(op==7){attemptAfter=XmpDesktop::ConnectRevision(response,attemptAfter);awaitingAcceptance=result==Result::Queued&&attemptAfter!=0;}
     if(request.op==Op::Shutdown&&result==Result::Queued)quitRequested=true;
     if(result==Result::Ok||result==Result::Queued){
-     observed=response.state;
+     stateKnown=true;observed=response.state;
+     if(awaitingAcceptance&&response.eventCount&&seenRevision&&response.events[0].revision>seenRevision+1)awaitingAcceptance=false;
      bool acceptedNow=false;
      for(unsigned i=0;i<response.eventCount;++i){const auto& e=response.events[i];
       if(awaitingAcceptance&&e.revision>attemptAfter){
@@ -183,7 +185,7 @@ void Worker(){
      if(op==4||op==5||op==6)FocusGame(gamePid);
      std::wstring text=L"Native engine: ";text+=L"{state:"+std::to_wstring(unsigned(response.state))+L"}";text+=L" | revision "+std::to_wstring(response.revision);
      if(response.bytes&&request.op!=Op::Diagnostics){int chars=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,response.payload,response.bytes,nullptr,0);if(chars>0){std::wstring detail(chars,0);MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,response.payload,response.bytes,detail.data(),chars);text+=L"\r\n\x1f"+detail;}}if(quitRequested)text+=L" | shutdown requested, awaiting process exit";Show(text);}
-    else {if(op>=2)PostMessageW(window,WM_APP+7,static_cast<WPARAM>(result),0);Show(L"Native control unavailable/rejected (code "+std::to_wstring(unsigned(result))+L"). Engine state unknown; no forced termination.");}
+    else {stateKnown=false;awaitingAcceptance=false;if(op>=2)PostMessageW(window,WM_APP+7,static_cast<WPARAM>(result),0);Show(L"Native control unavailable/rejected (code "+std::to_wstring(unsigned(result))+L"). Engine state unknown; no forced termination.");}
    }
   }else if(op>=2&&op<=6)Show(L"Start XMP and wait for an authenticated engine before using this command.");
   WaitForSingleObject(wake,launched?100:INFINITE); // No idle desktop polling; commands wake immediately.
