@@ -64,6 +64,9 @@ jobs:
             dist/native-runtime/installer-result.json
             dist/native-runtime/installer-test.json
             dist/native-runtime/installer-diagnostic-test.json
+            dist/native-runtime/installed-owner-ui/
+            dist/native-runtime/blocked-start-ui/
+            dist/native-runtime/repaired-owner-ui/
       - name: Publish installer outcome for API inspection
         if: always()
         shell: pwsh
