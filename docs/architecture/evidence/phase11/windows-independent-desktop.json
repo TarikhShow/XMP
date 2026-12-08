@@ -1,23 +1,23 @@
 {
-  "run": 48137985399,
-  "source": "19c426d",
-  "job": 147731565001,
+  "run": 48139547474,
+  "source": "7564cfc",
+  "job": 147737121491,
   "annotations": [
     {
       "path": ".github",
-      "blob_href": "https://github.com/TarikhShow/XMP/blob/19c426dc236a5a821b737f96fed8bb9a4d0e1ca6/.github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/7564cfc09ddb9e98e6c928d807cd3fe782c57838/.github",
       "start_line": 15,
       "start_column": null,
       "end_line": 15,
       "end_column": null,
       "annotation_level": "notice",
       "title": "validation.json",
-      "message": "{\r\n  \"control\": \"PASS\",\r\n  \"windowsIPC\": \"PASS\",\r\n  \"gta\": \"BLOCKED\",\r\n  \"image\": \"20261129.326.1\",\r\n  \"os\": \"Microsoft Windows NT 10.0.26100.0\",\r\n  \"scope\": \"Real Windows pipe APIs; simulated engine handler\",\r\n  \"binaries\": [\r\n    {\r\n      \"name\": \"control\",\r\n      \"sha256\": \"CB8F21066B23CF7F028D339CF008B492EA249F027BACBED0F144814B7314E9F4\",\r\n      \"architecture\": \"x86 PE32\"\r\n    },\r\n    {\r\n      \"name\": \"pipe\",\r\n      \"sha256\": \"3416904FCC1E465293C7CC5E9180ED6F93E9930DDF36458D6B34DF5CAF1CA4DF\",\r\n      \"architecture\": \"x86 PE32\"\r\n    }\r\n  ],\r\n  \"desktop\": \"PASS (actual Win32 controls, no game)\"\r\n}\r\n",
+      "message": "{\r\n  \"control\": \"PASS\",\r\n  \"windowsIPC\": \"PASS\",\r\n  \"gta\": \"BLOCKED\",\r\n  \"image\": \"20261129.326.1\",\r\n  \"os\": \"Microsoft Windows NT 10.0.26100.0\",\r\n  \"scope\": \"Real Windows pipe APIs; simulated engine handler\",\r\n  \"binaries\": [\r\n    {\r\n      \"sha256\": \"D4D6712EFF4758C587171750E0D440F773DF68A7DF0EE05E260DB409E03314B2\",\r\n      \"architecture\": \"x86 PE32\",\r\n      \"name\": \"control\"\r\n    },\r\n    {\r\n      \"sha256\": \"F69741FA64D916214574110EC6DF3D20A8B6DF9F3FE93BDB7D0CB974D7A43828\",\r\n      \"architecture\": \"x86 PE32\",\r\n      \"name\": \"pipe\"\r\n    }\r\n  ],\r\n  \"desktop\": \"PASS (actual Win32 controls, no game)\"\r\n}\r\n",
       "raw_details": ""
     },
     {
       "path": ".github",
-      "blob_href": "https://github.com/TarikhShow/XMP/blob/19c426dc236a5a821b737f96fed8bb9a4d0e1ca6/.github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/7564cfc09ddb9e98e6c928d807cd3fe782c57838/.github",
       "start_line": 5,
       "start_column": null,
       "end_line": 5,
@@ -29,14 +29,14 @@
     },
     {
       "path": ".github",
-      "blob_href": "https://github.com/TarikhShow/XMP/blob/19c426dc236a5a821b737f96fed8bb9a4d0e1ca6/.github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/7564cfc09ddb9e98e6c928d807cd3fe782c57838/.github",
       "start_line": 418,
       "start_column": null,
       "end_line": 418,
       "end_column": null,
       "annotation_level": "notice",
       "title": "native-desktop",
-      "message": "{\"workingSetBytes\":16113664,\"idleCpuMs\":0.0,\"liveServerQueried\":false,\"gta\":\"BLOCKED\",\"connectClicked\":false,\"desktopResize\":\"PASS actual controls remain inside 640x480 window\",\"ownerStartupMs\":[428.196,66.1241],\"classification\":\"PASS\",\"idleSampleWallMs\":1002.8904,\"scope\":\"Actual Win32 XMP favorite/search/profile persistence and normal close/restart\"}",
+      "message": "{\"ownerStartupMs\":[486.3061,83.905],\"idleCpuMs\":0.0,\"liveServerQueried\":false,\"desktopResize\":\"PASS actual controls remain inside 640x480 window\",\"connectClicked\":false,\"scope\":\"Actual Win32 XMP favorite/search/profile persistence and normal close/restart\",\"idleSampleWallMs\":1002.9378,\"classification\":\"PASS\",\"workingSetBytes\":16142336,\"gta\":\"BLOCKED\"}",
       "raw_details": ""
     }
   ]

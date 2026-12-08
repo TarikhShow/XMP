@@ -1,0 +1,31 @@
+{
+  "run": 48137945606,
+  "source": "ed5ae28",
+  "job": 147731419864,
+  "annotations": [
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/ed5ae28fb895dbffa0b6929d23c1693c7e66ab2a/.github",
+      "start_line": 15,
+      "start_column": null,
+      "end_line": 15,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "validation.json",
+      "message": "{\r\n  \"control\": \"PASS\",\r\n  \"windowsIPC\": \"PASS\",\r\n  \"gta\": \"BLOCKED\",\r\n  \"image\": \"20261129.326.1\",\r\n  \"os\": \"Microsoft Windows NT 10.0.26100.0\",\r\n  \"scope\": \"Real Windows pipe APIs; simulated engine handler\",\r\n  \"binaries\": [\r\n    {\r\n      \"name\": \"control\",\r\n      \"architecture\": \"x86 PE32\",\r\n      \"sha256\": \"0544A7EB93D0301A1EC27E68223B28FDE15FE55607021E86389009B9C73F1318\"\r\n    },\r\n    {\r\n      \"name\": \"pipe\",\r\n      \"architecture\": \"x86 PE32\",\r\n      \"sha256\": \"F5D263440E1A6EF2EFDA492D36727F3BBD93CE50B40CD742D472F55174ABEBCC\"\r\n    }\r\n  ],\r\n  \"desktop\": \"FAIL\",\r\n  \"failure\": \"Exception calling \\\"SendMessage\\\" with \\\"4\\\" argument(s): \\\"Desktop control message timed out: 273 id=110\\\"\"\r\n}\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/ed5ae28fb895dbffa0b6929d23c1693c7e66ab2a/.github",
+      "start_line": 5,
+      "start_column": null,
+      "end_line": 5,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "pipe-run.log",
+      "message": "PASS Windows: delayed reader consumes version rejection before pipe disconnect (100ms race regression)\r\nPASS Windows: authenticated request/response and matching server-observed receipt\r\nPASS Windows: duplicate request, invalid version and opcode rejected\r\nPASS Windows: malformed payload, short/oversized frame, client disconnect without dispatch\r\nPASS Windows: invalid token, server PID mismatch and separate wrong-token child rejected\r\nPASS Windows: missing engine pulse times out; stale work not executed; next request succeeds\r\nPASS Windows: server shutdown cancels attached idle client within bound\r\nPASS Windows: single-connection PID discovery/rejection, inherited capability, response receipt and cooperative separate-process exit (SIMULATED engine)\r\nSIMULATED engine; real Windows pipe auth/replay/version/invalid/timeout/identity/disconnected-peer assertions succeeded\r\n",
+      "raw_details": ""
+    }
+  ]
+}
