@@ -115,7 +115,10 @@ int RunActualGUI(){
  authority.observe(Event::ConnectRequested);authority.observe(Event::Accepted);authority.observe(Event::ResourcesStarted);core.mod.loaded=true;core.mod.transferring=true;menu.refresh();
  authority.observe(Event::EngineError);menu.refresh();assert(menu.progress->GetText().empty());
  std::cout<<"resource failure: reading actual memo\n";
- const std::string actualRoster=menu.players->GetText();
+ std::string actualRoster=menu.players->GetText();
+ // Native CEGUI MultiLineEditbox canonicalizes text with one terminal newline.
+ if(!actualRoster.empty()&&actualRoster.back()=='\n')actualRoster.pop_back();
+ if(!actualRoster.empty()&&actualRoster.back()=='\r')actualRoster.pop_back();
  const std::string expectedRoster=Text_unavailable(menu.rtl);
  std::cout<<"resource failure memo bytes="<<actualRoster.size()<<" expected="<<expectedRoster.size()<<"\n";
  assert(actualRoster==expectedRoster);
