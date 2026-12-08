@@ -13,7 +13,8 @@ public static class XmpDesktopTest {
  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int w,int height,uint flags);
  [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h,int id);
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern bool SetWindowText(IntPtr h,string text);
- [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h,uint m,IntPtr w,IntPtr l);
+ [DllImport("user32.dll",SetLastError=true)] private static extern IntPtr SendMessageTimeout(IntPtr h,uint m,IntPtr w,IntPtr l,uint flags,uint timeout,out IntPtr result);
+ public static IntPtr SendMessage(IntPtr h,uint m,IntPtr w,IntPtr l){IntPtr result;if(SendMessageTimeout(h,m,w,l,2,4000,out result)==IntPtr.Zero)throw new Exception("Desktop control message timed out: "+m+" id="+w);return result;}
  [DllImport("user32.dll")] public static extern IntPtr FindWindow(string cls,string title);
  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);
  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h,out uint pid);
@@ -38,21 +39,26 @@ function CloseOwner([IntPtr]$h){
  $process.Dispose();$script:process=$null
 }
 try{
+ Write-Host 'Desktop smoke: launch'
  $h=Launch
  $before=$process.TotalProcessorTime;$idle=[Diagnostics.Stopwatch]::StartNew();Start-Sleep -Milliseconds 1000;$process.Refresh();$idle.Stop();$cpuMs=($process.TotalProcessorTime-$before).TotalMilliseconds;$workingSet=$process.WorkingSet64
  $null=[XmpDesktopTest]::SetWindowText([XmpDesktopTest]::GetDlgItem($h,104),'mtasa://127.0.0.1:22003')
+ Write-Host 'Desktop smoke: favorite insert'
  $null=[XmpDesktopTest]::SendMessage($h,0x111,[IntPtr]110,[IntPtr]::Zero)
  $list=[XmpDesktopTest]::GetDlgItem($h,103)
  if([XmpDesktopTest]::SendMessage($list,0x18B,[IntPtr]::Zero,[IntPtr]::Zero).ToInt32() -ne 1){throw 'Actual favorite not inserted'}
  $null=[XmpDesktopTest]::SetWindowText([XmpDesktopTest]::GetDlgItem($h,105),'XmpOwner')
+ Write-Host 'Desktop smoke: profile save'
  $null=[XmpDesktopTest]::SendMessage($h,0x111,[IntPtr]112,[IntPtr]::Zero)
  $null=[XmpDesktopTest]::SetWindowText([XmpDesktopTest]::GetDlgItem($h,101),'not-matching')
  if([XmpDesktopTest]::SendMessage($list,0x18B,[IntPtr]::Zero,[IntPtr]::Zero).ToInt32() -ne 0){throw 'Actual saved-address search did not filter'}
+ Write-Host 'Desktop smoke: resize'
  $null=[XmpDesktopTest]::SetWindowPos($h,[IntPtr]::Zero,0,0,640,480,6)
  $bounds=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetClientRect($h,[ref]$bounds)
  foreach($id in @(1,2,3,4,5,6,7,101,102,103,104,105,110,111,112,113)){$control=[XmpDesktopTest]::GetDlgItem($h,$id);$r=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect($control,[ref]$r);$null=[XmpDesktopTest]::MapWindowPoints([IntPtr]::Zero,$h,[ref]$r,2);if(!$control -or $r.L -lt 0 -or $r.T -lt 0 -or $r.R -gt $bounds.R -or $r.B -gt $bounds.B){throw "Native control clipped after actual 640x480 resize: $id"}}
  $buttonRects=@()
  foreach($id in @(1,2,3,4,5,6,7,113)){$r=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect([XmpDesktopTest]::GetDlgItem($h,$id),[ref]$r);foreach($b in $buttonRects){if($r.L -lt $b.R -and $r.R -gt $b.L -and $r.T -lt $b.B -and $r.B -gt $b.T){throw "Native action buttons overlap: $id"}};$buttonRects+=,$r}
+ Write-Host 'Desktop smoke: normal close'
  CloseOwner $h
  $ini=Join-Path $local 'XMP/NativeProfile/desktop.ini'
  if(!(Test-Path $ini)){throw 'Per-user profile was not written'}
@@ -60,6 +66,7 @@ try{
  if($text -notmatch '127.0.0.1:22003\|1\|0' -or $text -notmatch 'XmpOwner'){throw 'Real profile/favorite persistence mismatch or fabricated recent flag'}
  $h=Launch;$list=[XmpDesktopTest]::GetDlgItem($h,103)
  if([XmpDesktopTest]::SendMessage($list,0x18B,[IntPtr]::Zero,[IntPtr]::Zero).ToInt32() -ne 1){throw 'Favorite not restored across actual process restart'}
+ Write-Host 'Desktop smoke: normal close'
  CloseOwner $h
  $record=@{classification='PASS';scope='Actual Win32 XMP favorite/search/profile persistence and normal close/restart';gta='BLOCKED';liveServerQueried=$false;connectClicked=$false;desktopResize='PASS actual controls remain inside 640x480 window';ownerStartupMs=@($startupSamples);idleSampleWallMs=$idle.Elapsed.TotalMilliseconds;idleCpuMs=$cpuMs;workingSetBytes=$workingSet}
  $record | ConvertTo-Json | Set-Content (Join-Path $Output 'native-desktop.json')
