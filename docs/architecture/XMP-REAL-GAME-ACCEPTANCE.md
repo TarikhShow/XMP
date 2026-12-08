@@ -108,3 +108,21 @@ owner observation. They are never passed by the automated parser or fixtures.
 The Phase10 installer acceptance remains intact and was not repeated merely to
 exercise this path. A future installer containing Phase12 will need targeted
 packaging/integration regression checks; this candidate is not a public release.
+
+## Phase13 evidence attribution
+
+Each owner event now has a monotonic millisecond timestamp, UTC FILETIME value
+and launch-attempt ID. The classifier uses only the latest launch, including a
+failed latest launch; prior successes remain in the timeline but cannot certify
+the retry. An authenticated process identity and successful IPC are required.
+Connection/resource/disconnect observations require causal lifecycle events and
+a subsequent matching successful state response. A detected history gap blocks
+those classifications. A cached session without observed transfer bytes cannot
+certify a download. Gameplay state remains a fact, not gameplay acceptance.
+
+Menu/chat/input/roster counters remain **facts only**, never PASS criteria.
+Physical input, pixels, mixed Persian/English shaping, message delivery and
+server-defined scoreboard still require independently attributed real-game
+observation. Package preflight also checks the exact pinned upstream revision,
+x86 engine architecture, full-compose manifest and absence of included GTA.
+The Phase13 runtime is not included in the previously accepted installer.

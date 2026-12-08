@@ -1,0 +1,115 @@
+{
+  "sourceCommit": "28bfac2f1c74e399a3122238ed72459a345f2240",
+  "run": 48169119838,
+  "check": 147841971538,
+  "annotations": [
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/28bfac2f1c74e399a3122238ed72459a345f2240/.github",
+      "start_line": 3,
+      "start_column": null,
+      "end_line": 3,
+      "end_column": null,
+      "annotation_level": "warning",
+      "title": "",
+      "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/28bfac2f1c74e399a3122238ed72459a345f2240/.github",
+      "start_line": 54,
+      "start_column": null,
+      "end_line": 54,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "runtime-compile.log",
+      "message": "WindowsSDKVersion=10.0.26100.0\\\nVCToolsVersion=14.52.37025\nCompiler Passes:",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/28bfac2f1c74e399a3122238ed72459a345f2240/.github",
+      "start_line": 51,
+      "start_column": null,
+      "end_line": 51,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "pipe-compile.log",
+      "message": "WindowsSDKVersion=10.0.26100.0\\\nVCToolsVersion=14.52.37025\nCompiler Passes:",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/28bfac2f1c74e399a3122238ed72459a345f2240/.github",
+      "start_line": 48,
+      "start_column": null,
+      "end_line": 48,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "control-compile.log",
+      "message": "WindowsSDKVersion=10.0.26100.0\\\nVCToolsVersion=14.52.37025\nCompiler Passes:",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/28bfac2f1c74e399a3122238ed72459a345f2240/.github",
+      "start_line": 19,
+      "start_column": null,
+      "end_line": 19,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "validation.json",
+      "message": "{\r\n  \"control\": \"PASS\",\r\n  \"windowsIPC\": \"PASS\",\r\n  \"gta\": \"BLOCKED\",\r\n  \"image\": \"20261129.326.1\",\r\n  \"os\": \"Microsoft Windows NT 10.0.26100.0\",\r\n  \"scope\": \"Real Windows pipe APIs; simulated engine handler\",\r\n  \"binaries\": [\r\n    {\r\n      \"architecture\": \"x86 PE32\",\r\n      \"name\": \"control\",\r\n      \"sha256\": \"39B504294876E49ABF9F71ECBBFA91B6AC0CCBC9CE8669DE8A9AE0318F6C41BF\"\r\n    },\r\n    {\r\n      \"architecture\": \"x86 PE32\",\r\n      \"name\": \"pipe\",\r\n      \"sha256\": \"7BB73C25C0AE0FB141842268D8A67BFE15407FD091404E5F4DF02CB4569DA478\"\r\n    },\r\n    {\r\n      \"architecture\": \"x86 PE32\",\r\n      \"name\": \"runtime\",\r\n      \"sha256\": \"1DA7B16660596CF2BF1212ED25A44C74998C4055B56651BE4C3D2D57BCBAD428\"\r\n    }\r\n  ],\r\n  \"runtimeFixture\": \"PASS SIMULATED MTA facade; production Runtime.cpp, not GTA\",\r\n  \"acceptanceFailurePath\": \"PASS Windows PowerShell; synthetic classification fixtures separately labeled\",\r\n  \"desktop\": \"PASS (actual Win32 controls, no game)\"\r\n}\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/28bfac2f1c74e399a3122238ed72459a345f2240/.github",
+      "start_line": 17,
+      "start_column": null,
+      "end_line": 17,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "runtime-run.log",
+      "message": "SIMULATED MTA facade: actual Runtime.cpp cross-thread inbox, frame-bound GUI, nested callbacks, reconnect ordering, unavailable actions, overflow and stop lifetime PASS; no GTA/server\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/28bfac2f1c74e399a3122238ed72459a345f2240/.github",
+      "start_line": 7,
+      "start_column": null,
+      "end_line": 7,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "pipe-run.log",
+      "message": "PASS Windows: delayed reader consumes version rejection before pipe disconnect (100ms race regression)\r\nPASS Windows: authenticated request/response and matching server-observed receipt\r\nPASS Windows: duplicate request, invalid version and opcode rejected\r\nPASS Windows: malformed payload, short/oversized frame, client disconnect without dispatch\r\nPASS Windows: invalid token, server PID mismatch and separate wrong-token child rejected\r\nPASS Windows: missing engine pulse times out; stale work not executed; next request succeeds\r\nPASS Windows: server shutdown cancels attached idle client within bound\r\nPASS Windows: single-connection PID discovery/rejection, inherited capability, response receipt and cooperative separate-process exit (SIMULATED engine)\r\nSIMULATED engine; real Windows pipe auth/replay/version/invalid/timeout/identity/disconnected-peer assertions succeeded\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/28bfac2f1c74e399a3122238ed72459a345f2240/.github",
+      "start_line": 5,
+      "start_column": null,
+      "end_line": 5,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "acceptance-run.log",
+      "message": "PASS Windows PowerShell missing-runtime diagnostic and bilingual local HTML; SIMULATED numeric evidence classification. No GTA/server.\r\n",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/TarikhShow/XMP/blob/28bfac2f1c74e399a3122238ed72459a345f2240/.github",
+      "start_line": 617,
+      "start_column": null,
+      "end_line": 617,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "native-desktop",
+      "message": "{\"idleSampleWallMs\":1001.7087,\"connectClicked\":false,\"language\":\"PASS actual fa/en captions, RTL mirroring, persistence, caption text extents and dialog traversal\",\"ownerStartupMs\":[585.0704,110.763],\"idleCpuMs\":0.0,\"gta\":\"BLOCKED\",\"desktopResize\":\"PASS actual controls remain inside 640x480 window\",\"classification\":\"PASS\",\"workingSetBytes\":16203776,\"liveServerQueried\":false,\"scope\":\"Actual Win32 XMP favorite/search/profile persistence and normal close/restart\"}",
+      "raw_details": ""
+    }
+  ]
+}
