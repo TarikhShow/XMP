@@ -35,7 +35,12 @@ function ReadManifest([string]$Path){
  }
  return $m
 }
-function HashMatches([string]$Path,[string]$Expected){return (Test-Path -LiteralPath $Path -PathType Leaf) -and (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -eq $Expected}
+function HashMatches([string]$Path,[string]$Expected){
+ if(!(Test-Path -LiteralPath $Path -PathType Leaf)){return $false}
+ # No reliance on inherited PSModulePath or PS7-only utility exports.
+ $stream=[IO.File]::OpenRead($Path);$sha=[Security.Cryptography.SHA256]::Create()
+ try{$actual=[BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','');return $actual -eq $Expected}finally{$sha.Dispose();$stream.Dispose()}
+}
 if($Action -eq 'Install' -or $Action -eq 'Repair'){
  if(!$SourceRuntime){throw 'SourceRuntime required'}
  $source=[IO.Path]::GetFullPath($SourceRuntime).TrimEnd([char[]]'\/')
