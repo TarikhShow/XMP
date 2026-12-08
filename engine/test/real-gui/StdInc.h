@@ -1,5 +1,6 @@
 // Engine services below are STUBS. GUI types and implementation are real pinned MTA.
 #pragma once
+#define NOMINMAX
 #include <windows.h>
 #include <d3d9.h>
 #include <cassert>
@@ -8,6 +9,7 @@
 #include <list>
 #include <vector>
 #include <functional>
+#include <SharedUtil.Defines.h>
 #include <SString.h>
 #include <gui/CGUI.h>
 #include "../../native/GameSnapshot.h"

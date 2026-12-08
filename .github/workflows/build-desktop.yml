@@ -12,6 +12,10 @@ on:
         description: "Collect and verify existing native validation artifacts by run ID only (no build or release)"
         type: string
         default: ""
+      gui_only:
+        description: "Run only actual CEGUI hub harness against existing pinned renderer"
+        type: boolean
+        default: false
       product_only:
         description: "Native product build/test only; preserve Phase10 installer acceptance without repeating it"
         type: boolean
@@ -75,6 +79,7 @@ jobs:
     uses: ./.github/workflows/validate-native-windows.yml
     with:
       product_only: ${{ inputs.product_only }}
+      gui_only: ${{ inputs.gui_only }}
   build-windows:
     if: ${{ !inputs.publish_existing_beta && !inputs.native_validation && !inputs.evidence_run && !inputs.installer_run }}
     name: XMP Desktop + bundled engine

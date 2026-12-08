@@ -28,7 +28,7 @@ int main(){
  authority.observe(Event::Start);authority.observe(Event::Initialize);authority.observe(Event::EngineReady);
  auto draw=[&](){assert(SUCCEEDED(device->BeginScene()));core.gui->Draw();device->EndScene();};
  auto contained=[&](CGUIElement* e){const auto p=e->GetPosition(),s=e->GetSize(),w=menu.window->GetSize();assert(p.fX>=0&&p.fY>=0&&p.fX+s.fX<=w.fX+1&&p.fY+s.fY<=w.fY+1);};
- CreateMenu();core.mod.loaded=false;assert(OpenMenu());assert(core.multiplayer.disabled);
+ XmpNative::CreateMenu();core.mod.loaded=false;assert(OpenMenu());assert(core.multiplayer.disabled);
  for(bool fa:{false,true}){
   core.vars.locale=fa?"fa_IR":"en_US";menu.refresh();draw();
   assert(menu.rtl==fa);assert(menu.status->GetHorizontalAlign()==(fa?CGUI_ALIGN_RIGHT:CGUI_ALIGN_LEFT));
@@ -38,7 +38,7 @@ int main(){
   }
  }
  menu.language(nullptr);assert(core.local.requestedLocale=="en_US");
- DestroyMenu();CreateMenu();RefreshMenu();assert(MenuVisible());draw();
+ DestroyMenu();XmpNative::CreateMenu();RefreshMenu();assert(MenuVisible());draw();
  // Real CEGUI callback dispatch: no direct invocation of the button handler.
  const auto root=menu.window->GetPosition(),pos=menu.browse->GetPosition(),size=menu.browse->GetSize();
  core.gui->ProcessMouseInput(CGUI_MI_MOUSEPOS,unsigned(root.fX+pos.fX+size.fX/2),unsigned(root.fY+pos.fY+size.fY/2));

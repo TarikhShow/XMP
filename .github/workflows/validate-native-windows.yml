@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
   workflow_call:
     inputs:
+      gui_only:
+        type: boolean
+        default: false
       product_only:
         type: boolean
         default: false
@@ -10,6 +13,7 @@ permissions:
   contents: read
 jobs:
   native:
+    if: ${{ !inputs.gui_only }}
     name: MSVC x86 ${{ matrix.mode }} (no GTA evidence)
     runs-on: windows-2025-vs2026
     timeout-minutes: 180
@@ -101,6 +105,7 @@ jobs:
             upstream/InstallFiles/mta/multiplayer_sa.dll
             upstream/InstallFiles/Multi Theft Auto.exe
   ipc:
+    if: ${{ !inputs.gui_only }}
     name: Independent MSVC x86 control and Windows IPC
     runs-on: windows-2025-vs2026
     timeout-minutes: 20

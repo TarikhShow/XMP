@@ -38,7 +38,8 @@ public:
         // disconnected-only restriction and queue, never rebuild in a click callback.
         if(Lifecycle().state()!=State::Ready||core.GetModManager()->IsLoaded())return true;
         localeRequested=true;
-        core.GetLocalGUI()->RequestLocaleChange(SString(rtl?"en_US":"fa_IR"));
+        SString target;target=rtl?"en_US":"fa_IR";
+        core.GetLocalGUI()->RequestLocaleChange(target);
         return true;
     }
     bool chat(CGUIElement*) {
