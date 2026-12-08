@@ -103,6 +103,8 @@ try {
                 Run "$test-run" (Join-Path $out "$test.exe") @()
                 CheckBinary (Join-Path $out "$test.exe") $test
             }
+            & "$PSScriptRoot/test-native-real-gui.ps1" -Runtime "$Upstream/InstallFiles" -Upstream $Upstream -Output "$Output/real-gui"
+            $summary.realGUI = (Get-Content (Join-Path $out 'real-gui/real-gui-result.json') -Raw | ConvertFrom-Json).classification
             # GUI/engine fixtures stay SIMULATED; pipe test uses real Windows APIs with a simulated engine.
             $summary.nativeTests = 'SIMULATED'
             $summary.windowsIPC = 'PASS'

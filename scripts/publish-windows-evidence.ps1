@@ -7,7 +7,7 @@ function Notice([string]$Title,[string]$Text) {
     Write-Host "::notice title=$Title::$safe"
 }
 if(Test-Path $Directory){
-    foreach($f in Get-ChildItem $Directory -Recurse -File | Where-Object {$_.Name -in @('validation.json','toolchain.log','runtime-binaries.json') -or $_.Name -like '*-run.log'}){
+    foreach($f in Get-ChildItem $Directory -Recurse -File | Where-Object {$_.Name -in @('validation.json','toolchain.log','runtime-binaries.json','real-gui-result.json') -or $_.Name -like '*-run.log'}){
         $text=Get-Content $f.FullName -Raw
         # Full inventories/logs remain artifacts; annotations are bounded copies.
         if($text.Length -gt 48000){$text=$text.Substring(0,48000)+"`n[annotation truncated; complete file in artifact]"}

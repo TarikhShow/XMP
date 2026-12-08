@@ -80,7 +80,7 @@ PATCHES = {
  ],
  'Client/core/CMessageLoopHook.cpp': [CORE_INCLUDE,
   ('                                CLocalGUI::GetSingleton().SetMainMenuVisible(!CLocalGUI::GetSingleton().IsMainMenuVisible());', '                                if (CLocalGUI::GetSingleton().IsMainMenuVisible() || !XmpNative::OpenMenu())\n                                    CLocalGUI::GetSingleton().SetMainMenuVisible(!CLocalGUI::GetSingleton().IsMainMenuVisible());'),
-  ('        // Pass escape keyup to onClientKey', '        if (XmpNative::MenuVisible() && uMsg == WM_KEYDOWN && wParam == VK_ESCAPE)\n        {\n            if (!(lParam & 0x40000000)) XmpNative::CloseMenu();\n            ms_bIgnoreNextEscapeCharacter = true;\n            return true;\n        }\n\n        // Pass escape keyup to onClientKey'),
+  ('        // Pass escape keyup to onClientKey', '        if (XmpNative::HandleMenuEscape(uMsg, wParam, lParam)) return true;\n\n        // Pass escape keyup to onClientKey'),
  ],
  'Client/core/CKeyBinds.cpp': [CORE_INCLUDE,
   ('                                                    {"F12", true, "screenshot", NULL},', '                                                    {"F12", true, "screenshot", NULL},\n                                                    {"F10", true, "xmpmenu", NULL},'),

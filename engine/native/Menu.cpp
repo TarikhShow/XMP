@@ -10,6 +10,11 @@
 namespace XmpNative {
 namespace {
 MenuAudit audit;
+// Survives only CLocalGUI skin/locale window rebuilds, not process sessions.
+bool reopenAfterRebuild=false,localeRequested=false;
+bool handoff=false,handoffMain=false;
+State handoffState=State::Idle;
+std::uint64_t handoffRevision=0;
 bool SessionState(State s){return s==State::Connected||s==State::LoadingResources||s==State::InGame;}
 bool HubState(State s){return s==State::Ready||s==State::Error||s==State::Connecting||SessionState(s);}
 class Menu {
@@ -17,15 +22,25 @@ public:
     CGUIWindow* window=nullptr;
     CGUILabel *status=nullptr,*server=nullptr,*nick=nullptr,*progress=nullptr,*hint=nullptr;
     CGUIMemo* players=nullptr;
-    CGUIButton *settingsButton=nullptr,*chatButton=nullptr,*back=nullptr,*prev=nullptr,*leave=nullptr,*nextButton=nullptr,*browse=nullptr,*quit=nullptr;
+    CGUIButton *settingsButton=nullptr,*chatButton=nullptr,*back=nullptr,*prev=nullptr,*leave=nullptr,*nextButton=nullptr,*browse=nullptr,*quit=nullptr,*languageButton=nullptr;
     std::string lastPlayers;
     bool rtl=false,mainAtOpen=false,quitArmed=false;
     unsigned offset=0,total=0;
     unsigned long long confirmUntil=0,requestedUntil=0;
     float width=0,height=0,screenWidth=-1,screenHeight=-1;bool layoutRtl=false;
     bool close(CGUIElement*){hide();return true;}
-    bool settings(CGUIElement*){hide();OpenSettings();return true;}
-    bool servers(CGUIElement*){hide();OpenBrowser();return true;}
+    void beginHandoff(){handoff=true;handoffMain=mainAtOpen;handoffState=Lifecycle().state();handoffRevision=Lifecycle().revision();hide();}
+    bool settings(CGUIElement*){beginHandoff();if(!OpenSettings())handoff=false;return true;}
+    bool servers(CGUIElement*){beginHandoff();if(!OpenBrowser())handoff=false;return true;}
+    bool language(CGUIElement*){
+        auto& core=CCore::GetSingleton();
+        // Native MTA locale changes rebuild every core GUI window. Respect its
+        // disconnected-only restriction and queue, never rebuild in a click callback.
+        if(Lifecycle().state()!=State::Ready||core.GetModManager()->IsLoaded())return true;
+        localeRequested=true;
+        core.GetLocalGUI()->RequestLocaleChange(SString(rtl?"en_US":"fa_IR"));
+        return true;
+    }
     bool chat(CGUIElement*) {
         if(Lifecycle().state()!=State::InGame)return true;
         ++audit.chatRequests;hide();char command[]="chatboxsay";CCore::GetSingleton().EnableChatInput(command,0xFFFFFFFF);return true;
@@ -47,6 +62,7 @@ public:
             // not stop server Lua GUI handlers receiving native menu clicks.
             const bool coreInput=core.GetLocalGUI()->IsMainMenuVisible()||!core.IsModClientRunning();
             gui->SelectInputHandlers(coreInput?INPUT_CORE:INPUT_MOD);
+            if(auto* multiplayer=core.GetMultiplayer())multiplayer->DisablePadHandler(core.GetLocalGUI()->IsMainMenuVisible());
             if(!coreInput)++audit.modRestores;
             if(!coreInput&&!core.GetConsole()->IsVisible())
                 gui->SetCursorAlpha(gui->GetCurrentServerCursorAlpha());
@@ -70,9 +86,9 @@ public:
         CGUILabel* labels[]={status,server,nick,progress,hint};const float ys[]={32,58,84,110,height-30};
         for(unsigned i=0;i<5;++i){labels[i]->SetPosition(CVector2D(16,ys[i]));labels[i]->SetSize(CVector2D(width-32,i==3?32:22));labels[i]->SetHorizontalAlign(rtl?CGUI_ALIGN_RIGHT:CGUI_ALIGN_LEFT);}
         players->SetPosition(CVector2D(16,150));players->SetSize(CVector2D(width-32,height-314));
-        CGUIButton* buttons[]={settingsButton,chatButton,back,prev,leave,nextButton,browse,quit};
+        CGUIButton* buttons[]={settingsButton,chatButton,back,prev,leave,nextButton,browse,quit,languageButton};
         const float cell=(width-48)/3;
-        for(unsigned i=0;i<8;++i){unsigned column=rtl?2-i%3:i%3;buttons[i]->SetPosition(CVector2D(16+column*(cell+8),height-152+(i/3)*42));buttons[i]->SetSize(CVector2D(cell,32));}
+        for(unsigned i=0;i<9;++i){unsigned column=rtl?2-i%3:i%3;buttons[i]->SetPosition(CVector2D(16+column*(cell+8),height-152+(i/3)*42));buttons[i]->SetSize(CVector2D(cell,32));}
     }
     void create(){
         auto* gui=CCore::GetSingleton().GetGUI();window=gui->CreateWnd(nullptr,"XMP");
@@ -81,7 +97,7 @@ public:
         players=gui->CreateMemo(window,"");players->SetReadOnly(true);
         settingsButton=button(&Menu::settings);chatButton=button(&Menu::chat);back=button(&Menu::close);
         prev=button(&Menu::previous);leave=button(&Menu::disconnect);nextButton=button(&Menu::next);
-        browse=button(&Menu::servers);quit=button(&Menu::shutdown);hint=label();hint->SetTextColor(201,169,106);
+        browse=button(&Menu::servers);quit=button(&Menu::shutdown);languageButton=button(&Menu::language);hint=label();hint->SetTextColor(201,169,106);
         window->SetVisible(false);layout();
     }
     void refresh(){
@@ -89,6 +105,7 @@ public:
         auto& core=CCore::GetSingleton();const auto state=Lifecycle().state();
         SString locale;core.GetCVars()->Get("locale",locale);rtl=locale.substr(0,2)=="fa";
         layout(); // Window positions, locale and text follow the actual engine settings.
+        languageButton->SetText("FA / EN");languageButton->SetEnabled(state==State::Ready&&!core.GetModManager()->IsLoaded());
         settingsButton->SetText(Text_settings(rtl));chatButton->SetText(Text_chat(rtl));back->SetText(Text_close(rtl));
         prev->SetText(Text_previous(rtl));nextButton->SetText(Text_next(rtl));leave->SetText(Text_disconnect(rtl));browse->SetText(Text_servers(rtl));
         if(quitArmed&&ClockMs()>=confirmUntil)quitArmed=false;
@@ -125,12 +142,26 @@ public:
 bool SubWindow(){auto* main=CCore::GetSingleton().GetLocalGUI()->GetMainMenu();return main&&(main->GetServerBrowser()->IsVisible()||main->GetSettingsWindow()->IsVisible());}
 }
 const MenuAudit& MenuDiagnostics(){return audit;}
-void CreateMenu(){if(!menu.window){menu.create();if(menu.window)++audit.created;}}
+void CreateMenu(){if(!menu.window){menu.create();localeRequested=false;if(menu.window)++audit.created;}}
 void DestroyMenu(){
-    if(menu.window){menu.hide();auto* window=menu.window;menu=Menu{};CCore::GetSingleton().GetGUI()->DestroyElementRecursive(window);}
+    if(menu.window){
+        reopenAfterRebuild=(reopenAfterRebuild||MenuVisible()||localeRequested)&&!Lifecycle().shutdownRequested();
+        menu.hide();auto* window=menu.window;menu=Menu{};CCore::GetSingleton().GetGUI()->DestroyElementRecursive(window);}
 }
 void CloseMenu(){menu.hide();}
 bool MenuVisible(){return menu.window&&menu.window->IsVisible();}
+bool HandleMenuEscape(unsigned message,std::uintptr_t key,std::intptr_t flags){
+    static bool captured=false;
+    if(key!=VK_ESCAPE)return false;
+    if(message==WM_KEYDOWN){
+        const bool repeat=(flags&0x40000000)!=0;
+        if(!repeat)captured=MenuVisible();
+        if(captured){if(!repeat)CloseMenu();return true;}
+    }
+    if(message==WM_CHAR&&captured)return true;
+    if(message==WM_KEYUP){const bool handled=captured;captured=false;return handled;}
+    return false;
+}
 bool CanOpenMenu(){
     if(MenuVisible())return true;
     auto& core=CCore::GetSingleton();
@@ -141,6 +172,7 @@ bool OpenMenu(){
     if(!CanOpenMenu())return false;
     auto& core=CCore::GetSingleton();menu.mainAtOpen=core.GetLocalGUI()->IsMainMenuVisible();
     core.GetGUI()->SelectInputHandlers(INPUT_CORE);++audit.coreClaims;core.GetGUI()->SetCursorAlpha(1.0f);
+    if(auto* multiplayer=core.GetMultiplayer())multiplayer->DisablePadHandler(true);
     menu.window->SetVisible(true);++audit.opens;menu.window->Activate();menu.refresh();return true;
 }
 bool QueueMenu(){
@@ -153,6 +185,24 @@ bool QueueMenu(){
 }
 bool ToggleMenu(){if(MenuVisible()){menu.hide();return true;}return OpenMenu();}
 void RefreshMenu(){
+    static std::uint64_t sessionRevision=0;
+    for(unsigned i=0;i<Lifecycle().observationCount();++i){
+        const auto& event=Lifecycle().observations()[i];
+        if(event.revision>sessionRevision&&(event.event==Event::ConnectRequested||event.event==Event::Disconnected)){
+            menu.offset=menu.total=0;menu.lastPlayers.clear();menu.quitArmed=false;if(event.revision>handoffRevision)handoff=false;
+        }
+    }
+    sessionRevision=Lifecycle().revision();
+    if(Lifecycle().shutdownRequested()){handoff=false;reopenAfterRebuild=false;localeRequested=false;}
+    if(handoff){
+        if(Lifecycle().state()!=handoffState)handoff=false; // Connect/leave: never revive the previous overlay.
+        else if(!SubWindow()&&CCore::GetSingleton().IsFocused()&&!CCore::GetSingleton().IsMessageBoxVisible()){
+            auto& core=CCore::GetSingleton();
+            if(!handoffMain)core.GetLocalGUI()->SetMainMenuVisible(false);
+            if(OpenMenu())handoff=false;
+        }
+    }
+    if(reopenAfterRebuild&&OpenMenu())reopenAfterRebuild=false;
     if(menu.requestedUntil){
         if(ClockMs()>=menu.requestedUntil||Lifecycle().shutdownRequested())menu.requestedUntil=0;
         else if(OpenMenu())menu.requestedUntil=0;

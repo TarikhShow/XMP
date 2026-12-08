@@ -1,0 +1,60 @@
+// Production Menu.cpp + actual pinned cgui.dll/SDK + real D3D9 device.
+// ONLY CCore, browser/settings/network/player services in real-gui/StdInc.h are STUBS.
+// No GTA, physical input, server or screenshot/pixel acceptance claim.
+#include <cassert>
+#include <iostream>
+#include "../native/Menu.cpp"
+namespace XmpNative {
+static Coordinator authority;
+const Coordinator& Lifecycle(){return authority;}
+void RequestDisconnect(){authority.observe(Event::DisconnectRequested);}
+bool RequestShutdown(){return authority.observe(Event::ShutdownRequested)==Outcome::Applied;}
+}
+int main(){
+ using namespace XmpNative;
+ auto window=CreateWindowExW(0,L"STATIC",L"XMP actual CEGUI test (NOT GTA)",WS_OVERLAPPEDWINDOW,0,0,640,480,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);
+ assert(window);
+ auto* d3d=Direct3DCreate9(D3D_SDK_VERSION);assert(d3d);
+ D3DPRESENT_PARAMETERS pp{};pp.Windowed=TRUE;pp.SwapEffect=D3DSWAPEFFECT_DISCARD;pp.hDeviceWindow=window;pp.BackBufferWidth=640;pp.BackBufferHeight=480;pp.BackBufferFormat=D3DFMT_UNKNOWN;
+ IDirect3DDevice9* device=nullptr;const char* deviceKind="HAL";
+ auto hr=d3d->CreateDevice(D3DADAPTER_DEFAULT,D3DDEVTYPE_HAL,window,D3DCREATE_SOFTWARE_VERTEXPROCESSING,&pp,&device);
+ if(FAILED(hr)){deviceKind="REF";hr=d3d->CreateDevice(D3DADAPTER_DEFAULT,D3DDEVTYPE_REF,window,D3DCREATE_SOFTWARE_VERTEXPROCESSING,&pp,&device);}
+ if(FAILED(hr)){deviceKind="NULLREF";hr=d3d->CreateDevice(D3DADAPTER_DEFAULT,D3DDEVTYPE_NULLREF,window,D3DCREATE_SOFTWARE_VERTEXPROCESSING,&pp,&device);}
+ if(FAILED(hr)){std::cerr<<"BLOCKED: D3D9 device unavailable HRESULT="<<std::hex<<hr<<"\n";return 2;}
+ auto dll=LoadLibraryW(L"mta\\cgui.dll");if(!dll){std::cerr<<"cgui load failed "<<GetLastError()<<"\n";return 3;}
+ using Init=CGUI* (__cdecl*)(IDirect3DDevice9*);
+ auto init=reinterpret_cast<Init>(GetProcAddress(dll,"InitGUIInterface"));assert(init);
+ auto& core=CCore::GetSingleton();core.gui=init(device);assert(core.gui);core.gui->SetSkin("Default 2023");core.gui->SetBidiEnabled(true);
+ authority.observe(Event::Start);authority.observe(Event::Initialize);authority.observe(Event::EngineReady);
+ auto draw=[&](){assert(SUCCEEDED(device->BeginScene()));core.gui->Draw();device->EndScene();};
+ auto contained=[&](CGUIElement* e){const auto p=e->GetPosition(),s=e->GetSize(),w=menu.window->GetSize();assert(p.fX>=0&&p.fY>=0&&p.fX+s.fX<=w.fX+1&&p.fY+s.fY<=w.fY+1);};
+ CreateMenu();core.mod.loaded=false;assert(OpenMenu());assert(core.multiplayer.disabled);
+ for(bool fa:{false,true}){
+  core.vars.locale=fa?"fa_IR":"en_US";menu.refresh();draw();
+  assert(menu.rtl==fa);assert(menu.status->GetHorizontalAlign()==(fa?CGUI_ALIGN_RIGHT:CGUI_ALIGN_LEFT));
+  for(auto* e:{static_cast<CGUIElement*>(menu.status),static_cast<CGUIElement*>(menu.players),static_cast<CGUIElement*>(menu.languageButton),static_cast<CGUIElement*>(menu.quit)})contained(e);
+  for(auto* b:{menu.settingsButton,menu.chatButton,menu.back,menu.prev,menu.leave,menu.nextButton,menu.browse,menu.quit,menu.languageButton}){
+   contained(b);assert(core.gui->GetTextExtent(b->GetText().c_str())+8<=b->GetSize().fX);
+  }
+ }
+ menu.language(nullptr);assert(core.local.requestedLocale=="en_US");
+ DestroyMenu();CreateMenu();RefreshMenu();assert(MenuVisible());draw();
+ // Real CEGUI callback dispatch: no direct invocation of the button handler.
+ const auto root=menu.window->GetPosition(),pos=menu.browse->GetPosition(),size=menu.browse->GetSize();
+ core.gui->ProcessMouseInput(CGUI_MI_MOUSEPOS,unsigned(root.fX+pos.fX+size.fX/2),unsigned(root.fY+pos.fY+size.fY/2));
+ core.gui->ProcessMouseInput(CGUI_MI_MOUSEDOWN,0,0,LeftButton);core.gui->ProcessMouseInput(CGUI_MI_MOUSEUP,0,0,LeftButton);
+ assert(core.local.main.browser.visible);assert(!MenuVisible());
+ core.local.main.browser.visible=false;RefreshMenu();assert(MenuVisible());
+ authority.observe(Event::ConnectRequested);RefreshMenu();core.mod.loaded=true;
+ authority.observe(Event::Accepted);authority.observe(Event::ResourcesStarted);core.mod.transferring=true;core.mod.downloaded=7;core.mod.downloadTotal=9;menu.refresh();draw();assert(menu.progress->GetText().find("7 / 9")!=std::string::npos);
+ RequestDisconnect();RefreshMenu();assert(!MenuVisible());authority.observe(Event::Disconnected);core.mod.loaded=false;assert(OpenMenu());assert(menu.progress->GetText().empty());assert(menu.offset==0);
+ authority.observe(Event::ConnectRequested);authority.observe(Event::Rejected);menu.refresh();draw();assert(menu.browse->IsEnabled());
+ authority.observe(Event::ConnectRequested);authority.observe(Event::Accepted);authority.observe(Event::GameplayVerified);core.mod.loaded=true;
+ core.mod.client.names={"Latin","\xd8\xa8\xd8\xa7\xd8\xb2\xdb\x8c\xda\xa9\xd9\x86 Latin 42"};menu.refresh();draw();assert(menu.players->GetText().find("Latin")!=std::string::npos);
+ for(int i=0;i<20;++i){assert(HandleMenuEscape(WM_KEYDOWN,VK_ESCAPE,0));
+  assert(HandleMenuEscape(WM_KEYDOWN,VK_ESCAPE,0x40000000));assert(HandleMenuEscape(WM_CHAR,VK_ESCAPE,0));assert(HandleMenuEscape(WM_KEYUP,VK_ESCAPE,0));assert(!core.multiplayer.disabled);assert(OpenMenu());assert(core.multiplayer.disabled);draw();}
+ core.focused=false;RefreshMenu();assert(!MenuVisible());assert(!core.multiplayer.disabled);core.focused=true;
+ RequestShutdown();DestroyMenu();RefreshMenu();assert(!MenuVisible());
+ FreeLibrary(dll);device->Release();d3d->Release();DestroyWindow(window);
+ std::cout<<"PASS actual pinned cgui.dll/CEGUI widgets, SDK callbacks, bilingual bounds/font extents, device draw API ("<<deviceKind<<"), production Menu.cpp. STUB engine/browser/network/roster. NOT GTA or pixels/input/delivery acceptance.\n";
+}

@@ -122,3 +122,42 @@ jobs:
           name: XMP-Windows-IPC-${{ github.run_id }}-NOT-GTA
           path: dist/windows-ipc/
           retention-days: 7
+
+  gui:
+    name: Actual CEGUI DLL and production hub (stub engine services, NOT GTA)
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: multitheftauto/mtasa-blue
+          ref: 1872235d9331ad74ba7f57de49e8346a55580be6
+          path: upstream
+          persist-credentials: false
+      - name: Retrieve previous validated GUI implementation (same pinned renderer, not GTA)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48171508294 --repo $env:GITHUB_REPOSITORY -n XMP-COMPLETE-Native-Runtime-48171508294-GAMEPLAY-UNVERIFIED -D dist/gui-input
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot retrieve exact existing GUI runtime' }
+          Expand-Archive dist/gui-input/XMP-Native-72d26d2f6721-UNVALIDATED-GAMEPLAY.zip dist/gui-runtime
+      - name: Exercise production hub with actual pinned SDK, CEGUI widgets and D3D9
+        shell: pwsh
+        run: ./scripts/test-native-real-gui.ps1 -Runtime dist/gui-runtime -Output dist/real-gui
+      - name: Preserve real GUI results including blockers
+        if: always()
+        shell: pwsh
+        run: ./scripts/publish-windows-evidence.ps1 -Directory dist/real-gui
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: XMP-actual-CEGUI-${{ github.run_id }}-STUB-ENGINE-NOT-GTA
+          path: dist/real-gui/
+          retention-days: 7

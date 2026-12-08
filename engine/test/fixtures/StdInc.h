@@ -1,5 +1,6 @@
 // SIMULATED GUI/engine API fixture. Never compiled into the real client.
 #pragma once
+constexpr unsigned WM_KEYDOWN=0x100,WM_KEYUP=0x101,WM_CHAR=0x102,VK_ESCAPE=27;
 #include <string>
 #include <vector>
 #include <functional>
@@ -49,7 +50,7 @@ public:
 class CSettings {public:bool visible=false;bool IsVisible(){return visible;}void SetVisible(bool v){visible=v;}};
 class Browser {public:bool visible=false;bool IsVisible(){return visible;}void SetVisible(bool v){visible=v;}};
 class CMainMenu {public:Browser browser;Browser* GetServerBrowser(){return &browser;}CSettings settings;CSettings* GetSettingsWindow(){return &settings;}};
-class CLocalGUI {public:bool visible=false;CMainMenu main;bool IsMainMenuVisible(){return visible;}void SetMainMenuVisible(bool v){visible=v;}CMainMenu* GetMainMenu(){return &main;}};
+class CLocalGUI {public:SString requestedLocale;void RequestLocaleChange(const SString& locale){requestedLocale=locale;}bool visible=false;CMainMenu main;bool IsMainMenuVisible(){return visible;}void SetMainMenuVisible(bool v){visible=v;}CMainMenu* GetMainMenu(){return &main;}};
 class CVars{public:SString locale="en_US",nickname="saved-player";void Get(const char* key,SString& out){out=std::string(key)=="locale"?locale:nickname;}};
 class Console {public:bool visible=false;bool IsVisible(){return visible;}};
 class Client{public:std::vector<SString> names={"actual-fixture-player"};void GetPlayerNames(std::vector<SString>& output){output=names;}};
@@ -63,9 +64,11 @@ class Mod {public:bool loaded=true,available=true,transferring=false;unsigned lo
   return true;}};
 
 class ConnectManager {public:const char* GetTargetHost(){return "test.invalid";}unsigned GetTargetPort(){return 22003;}};
+class Multiplayer {public:bool disabled=false;void DisablePadHandler(bool value){disabled=value;}};
 class CCore {
 public:
  ConnectManager connect;ConnectManager* GetConnectManager(){return &connect;}
+ Multiplayer multiplayer;Multiplayer* GetMultiplayer(){return &multiplayer;}
  CGUI gui;CLocalGUI local;CVars vars;Console console;Mod mod;bool focused=true,chat=false,modal=false;
  static CCore& GetSingleton(){static CCore core;return core;}
  CGUI* GetGUI(){return &gui;}CVars* GetCVars(){return &vars;}Mod* GetModManager(){return &mod;}bool IsModClientRunning(){return mod.IsClientRunning();}
