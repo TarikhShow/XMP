@@ -28,6 +28,8 @@ $batch=Join-Path $out 'compile.cmd'
 if($LASTEXITCODE -ne 0){throw 'Real GUI harness compilation failed against pinned SDK'}
 # Use the composed runtime as application directory; never point at a GTA install.
 $env:PATH=(Join-Path $runtimePath 'mta')+';'+$env:PATH
+# The real core creates writable log directories before initializing cgui.
+New-Item -ItemType Directory -Force (Join-Path $runtimePath 'MTA/logs') | Out-Null
 $stdout=Join-Path $out 'real-gui-run.log';$stderr=Join-Path $out 'real-gui-stderr.log'
 $test=Start-Process -FilePath $exe -WorkingDirectory $runtimePath -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
 try{

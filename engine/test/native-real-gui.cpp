@@ -11,7 +11,7 @@ const Coordinator& Lifecycle(){return authority;}
 void RequestDisconnect(){authority.observe(Event::DisconnectRequested);}
 bool RequestShutdown(){return authority.observe(Event::ShutdownRequested)==Outcome::Applied;}
 }
-int main(){
+int RunActualGUI(){
  using namespace XmpNative;
  std::cout<<std::unitbuf;SetErrorMode(SEM_FAILCRITICALERRORS|SEM_NOGPFAULTERRORBOX);
  auto window=CreateWindowExW(0,L"STATIC",L"XMP actual CEGUI test (NOT GTA)",WS_OVERLAPPEDWINDOW,0,0,640,480,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);
@@ -104,4 +104,11 @@ int main(){
  RequestShutdown();DestroyMenu();RefreshMenu();assert(!MenuVisible());
  FreeLibrary(dll);device->Release();d3d->Release();DestroyWindow(window);
  std::cout<<"PASS actual pinned cgui.dll/CEGUI widgets, SDK callbacks, bilingual bounds/font extents, device draw API ("<<deviceKind<<"), production Menu.cpp. STUB engine/browser/network/roster. NOT GTA or pixels/input/delivery acceptance.\n";
+}
+
+int main(){
+ try{return RunActualGUI();}
+ catch(const char* message){std::cerr<<"FAIL actual GUI exception: "<<message<<"\n";return 4;}
+ catch(const std::exception& error){std::cerr<<"FAIL actual GUI exception: "<<error.what()<<"\n";return 4;}
+ catch(...){std::cerr<<"FAIL unhandled actual GUI exception (see CEGUI.log)\n";return 4;}
 }
