@@ -13,6 +13,7 @@ bool RequestShutdown(){return authority.observe(Event::ShutdownRequested)==Outco
 }
 int main(){
  using namespace XmpNative;
+ std::cout<<std::unitbuf;SetErrorMode(SEM_FAILCRITICALERRORS|SEM_NOGPFAULTERRORBOX);
  auto window=CreateWindowExW(0,L"STATIC",L"XMP actual CEGUI test (NOT GTA)",WS_OVERLAPPEDWINDOW,0,0,640,480,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);
  assert(window);
  auto* d3d=Direct3DCreate9(D3D_SDK_VERSION);assert(d3d);
@@ -22,10 +23,11 @@ int main(){
  if(FAILED(hr)){deviceKind="REF";hr=d3d->CreateDevice(D3DADAPTER_DEFAULT,D3DDEVTYPE_REF,window,D3DCREATE_SOFTWARE_VERTEXPROCESSING,&pp,&device);}
  if(FAILED(hr)){deviceKind="NULLREF";hr=d3d->CreateDevice(D3DADAPTER_DEFAULT,D3DDEVTYPE_NULLREF,window,D3DCREATE_SOFTWARE_VERTEXPROCESSING,&pp,&device);}
  if(FAILED(hr)){std::cerr<<"BLOCKED: D3D9 device unavailable HRESULT="<<std::hex<<hr<<"\n";return 2;}
+ std::cout<<"D3D9 device "<<deviceKind<<" ready\n";
  auto dll=LoadLibraryW(L"mta\\cgui.dll");if(!dll){std::cerr<<"cgui load failed "<<GetLastError()<<"\n";return 3;}
  using Init=CGUI* (__cdecl*)(IDirect3DDevice9*);
  auto init=reinterpret_cast<Init>(GetProcAddress(dll,"InitGUIInterface"));assert(init);
- auto& core=CCore::GetSingleton();core.gui=init(device);assert(core.gui);core.gui->SetSkin("Default 2023");core.gui->SetBidiEnabled(true);
+ auto& core=CCore::GetSingleton();std::cout<<"cgui init starting\n";core.gui=init(device);assert(core.gui);std::cout<<"cgui init complete; skin starting\n";core.gui->SetSkin("Default 2023");std::cout<<"skin loaded\n";core.gui->SetBidiEnabled(true);
  authority.observe(Event::Start);authority.observe(Event::Initialize);authority.observe(Event::EngineReady);
  auto draw=[&](){device->Clear(0,nullptr,D3DCLEAR_TARGET,0xff102030,1.0f,0);assert(SUCCEEDED(device->BeginScene()));core.gui->Draw();device->EndScene();};
  auto contained=[&](CGUIElement* e){const auto p=e->GetPosition(),s=e->GetSize(),w=menu.window->GetSize();assert(p.fX>=0&&p.fY>=0&&p.fX+s.fX<=w.fX+1&&p.fY+s.fY<=w.fY+1);};
@@ -65,14 +67,19 @@ int main(){
  core.gui->ProcessMouseInput(CGUI_MI_MOUSEDOWN,0,0,LeftButton);core.gui->ProcessMouseInput(CGUI_MI_MOUSEUP,0,0,LeftButton);
  assert(core.local.main.browser.visible);assert(!MenuVisible());
  core.local.main.browser.visible=false;RefreshMenu();assert(MenuVisible());
+ menu.quit->Activate();assert(HandleMenuInput(WM_KEYDOWN,VK_RETURN,0));assert(menu.quitArmed);
+ for(int i=0;i<8;++i)assert(HandleMenuInput(WM_KEYDOWN,VK_RETURN,0x40000000));
+ assert(!Lifecycle().shutdownRequested());assert(HandleMenuInput(WM_KEYUP,VK_RETURN,0));CloseMenu();assert(OpenMenu());
+ assert(HandleMenuInput(WM_KEYDOWN,VK_TAB,0));assert(menu.keyboard==6);assert(HandleMenuInput(WM_KEYUP,VK_TAB,0));
+ assert(HandleMenuInput(WM_KEYDOWN,VK_RETURN,0));assert(core.local.main.browser.visible);assert(HandleMenuInput(WM_KEYUP,VK_RETURN,0));core.local.main.browser.visible=false;RefreshMenu();assert(MenuVisible());
  authority.observe(Event::ConnectRequested);RefreshMenu();core.mod.loaded=true;
  authority.observe(Event::Accepted);authority.observe(Event::ResourcesStarted);core.mod.transferring=true;core.mod.downloaded=7;core.mod.downloadTotal=9;menu.refresh();draw();assert(menu.progress->GetText().find("7 / 9")!=std::string::npos);
  RequestDisconnect();RefreshMenu();assert(!MenuVisible());authority.observe(Event::Disconnected);core.mod.loaded=false;assert(OpenMenu());assert(menu.progress->GetText().empty());assert(menu.offset==0);
  authority.observe(Event::ConnectRequested);authority.observe(Event::Rejected);menu.refresh();draw();assert(menu.browse->IsEnabled());
  authority.observe(Event::ConnectRequested);authority.observe(Event::Accepted);authority.observe(Event::GameplayVerified);core.mod.loaded=true;
  core.mod.client.names={"Latin","\xd8\xa8\xd8\xa7\xd8\xb2\xdb\x8c\xda\xa9\xd9\x86 Latin 42"};menu.refresh();draw();assert(menu.players->GetText().find("Latin")!=std::string::npos);
- for(int i=0;i<20;++i){assert(HandleMenuEscape(WM_KEYDOWN,VK_ESCAPE,0));
-  assert(HandleMenuEscape(WM_KEYDOWN,VK_ESCAPE,0x40000000));assert(HandleMenuEscape(WM_CHAR,VK_ESCAPE,0));assert(HandleMenuEscape(WM_KEYUP,VK_ESCAPE,0));assert(!core.multiplayer.disabled);assert(OpenMenu());assert(core.multiplayer.disabled);draw();}
+ for(int i=0;i<20;++i){assert(HandleMenuInput(WM_KEYDOWN,VK_ESCAPE,0));
+  assert(HandleMenuInput(WM_KEYDOWN,VK_ESCAPE,0x40000000));assert(HandleMenuInput(WM_CHAR,VK_ESCAPE,0));assert(HandleMenuInput(WM_KEYUP,VK_ESCAPE,0));assert(!core.multiplayer.disabled);assert(OpenMenu());assert(core.multiplayer.disabled);draw();}
  core.focused=false;RefreshMenu();assert(!MenuVisible());assert(!core.multiplayer.disabled);core.focused=true;
  RequestShutdown();DestroyMenu();RefreshMenu();assert(!MenuVisible());
  FreeLibrary(dll);device->Release();d3d->Release();DestroyWindow(window);

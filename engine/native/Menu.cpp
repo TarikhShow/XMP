@@ -25,7 +25,16 @@ public:
     CGUIButton *settingsButton=nullptr,*chatButton=nullptr,*back=nullptr,*prev=nullptr,*leave=nullptr,*nextButton=nullptr,*browse=nullptr,*quit=nullptr,*languageButton=nullptr;
     std::string lastPlayers;
     bool rtl=false,mainAtOpen=false,quitArmed=false;
-    unsigned offset=0,total=0;
+    unsigned offset=0,total=0,keyboard=2;
+    std::array<CGUIButton*,9> buttons(){return {settingsButton,chatButton,back,prev,leave,nextButton,browse,quit,languageButton};}
+    bool activated(CGUIElement* element){auto items=buttons();for(unsigned i=0;i<items.size();++i)if(items[i]==element)keyboard=i;return true;}
+    void stepFocus(bool reverse){auto items=buttons();for(unsigned i=0;i<items.size();++i){keyboard=(keyboard+items.size()+(reverse?-1:1))%items.size();if(items[keyboard]->IsEnabled()){items[keyboard]->Activate();return;}}}
+    void invokeFocus(){
+        auto items=buttons();if(!items[keyboard]->IsEnabled())return;
+        using Action=bool(Menu::*)(CGUIElement*);
+        const Action actions[]={&Menu::settings,&Menu::chat,&Menu::close,&Menu::previous,&Menu::disconnect,&Menu::next,&Menu::servers,&Menu::shutdown,&Menu::language};
+        (this->*actions[keyboard])(items[keyboard]);
+    }
     unsigned long long confirmUntil=0,requestedUntil=0;
     float width=0,height=0,screenWidth=-1,screenHeight=-1;bool layoutRtl=false;
     bool close(CGUIElement*){hide();return true;}
@@ -74,7 +83,7 @@ public:
         p->SetTextColor(244,239,230);return p;
     }
     CGUIButton* button(bool(Menu::*fn)(CGUIElement*)){
-        auto* p=CCore::GetSingleton().GetGUI()->CreateButton(window,"");p->SetClickHandler(GUI_CALLBACK(fn,this));return p;
+        auto* p=CCore::GetSingleton().GetGUI()->CreateButton(window,"");p->SetClickHandler(GUI_CALLBACK(fn,this));p->SetActivateHandler(GUI_CALLBACK(&Menu::activated,this));return p;
     }
     void layout(){
         auto& core=CCore::GetSingleton();const auto screen=core.GetGUI()->GetResolution();
@@ -151,16 +160,24 @@ void DestroyMenu(){
 }
 void CloseMenu(){menu.hide();}
 bool MenuVisible(){return menu.window&&menu.window->IsVisible();}
-bool HandleMenuEscape(unsigned message,std::uintptr_t key,std::intptr_t flags){
-    static bool captured=false;
-    if(key!=VK_ESCAPE)return false;
+bool HandleMenuInput(unsigned message,std::uintptr_t key,std::intptr_t flags){
+    static unsigned captured=0;
+    const unsigned bit=key==VK_ESCAPE?1:key==VK_TAB?2:key==VK_RETURN?4:key==VK_SPACE?8:0;
+    if(!bit)return false;
     if(message==WM_KEYDOWN){
         const bool repeat=(flags&0x40000000)!=0;
-        if(!repeat)captured=MenuVisible();
-        if(captured){if(!repeat)CloseMenu();return true;}
+        if(!repeat){captured&=~bit;if(MenuVisible())captured|=bit;}
+        if(captured&bit){
+            if(!repeat){
+                if(key==VK_ESCAPE)CloseMenu();
+                else if(key==VK_TAB)menu.stepFocus((GetKeyState(VK_SHIFT)&0x8000)!=0);
+                else menu.invokeFocus();
+            }
+            return true;
+        }
     }
-    if(message==WM_CHAR&&captured)return true;
-    if(message==WM_KEYUP){const bool handled=captured;captured=false;return handled;}
+    if(message==WM_CHAR&&(captured&bit))return true;
+    if(message==WM_KEYUP){const bool handled=(captured&bit)!=0;captured&=~bit;return handled;}
     return false;
 }
 bool CanOpenMenu(){
@@ -174,7 +191,7 @@ bool OpenMenu(){
     auto& core=CCore::GetSingleton();menu.mainAtOpen=core.GetLocalGUI()->IsMainMenuVisible();
     core.GetGUI()->SelectInputHandlers(INPUT_CORE);++audit.coreClaims;core.GetGUI()->SetCursorAlpha(1.0f);
     if(auto* multiplayer=core.GetMultiplayer())multiplayer->DisablePadHandler(true);
-    menu.window->SetVisible(true);++audit.opens;menu.window->Activate();menu.refresh();return true;
+    menu.window->SetVisible(true);++audit.opens;menu.window->Activate();menu.refresh();menu.keyboard=2;menu.back->Activate();return true;
 }
 bool QueueMenu(){
     auto& core=CCore::GetSingleton();

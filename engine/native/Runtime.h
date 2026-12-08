@@ -12,7 +12,7 @@ bool CooperativeShutdown();
 void CreateMenu();
 void DestroyMenu();
 bool MenuVisible();
-bool HandleMenuEscape(unsigned message,std::uintptr_t key,std::intptr_t flags);
+bool HandleMenuInput(unsigned message,std::uintptr_t key,std::intptr_t flags);
 bool ToggleMenu();
 bool OpenMenu();
 bool CanOpenMenu();

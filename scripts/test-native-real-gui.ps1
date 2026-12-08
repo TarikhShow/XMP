@@ -11,7 +11,7 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $deps=Join-Path $out 'dependencies'
 New-Item -ItemType Directory -Force $deps | Out-Null
 $package=Join-Path $deps 'Microsoft.DXSDK.D3DX.9.29.952.8.zip'
-Invoke-WebRequest 'https://api.nuget.org/v3-flatcontainer/microsoft.dxsdk.d3dx/9.29.952.8/microsoft.dxsdk.d3dx.9.29.952.8.nupkg' -OutFile $package
+Invoke-WebRequest 'https://api.nuget.org/v3-flatcontainer/microsoft.dxsdk.d3dx/9.29.952.8/microsoft.dxsdk.d3dx.9.29.952.8.nupkg' -TimeoutSec 90 -OutFile $package
 Expand-Archive $package (Join-Path $deps 'package') -Force
 $dx=@(Get-ChildItem (Join-Path $deps 'package') -Recurse -Filter 'd3dx9_43.dll' | Where-Object {$_.FullName -match '[\\/]x86[\\/]'})
 if($dx.Count -ne 1){throw 'Official Microsoft D3DX x86 dependency not found uniquely'}
@@ -28,8 +28,16 @@ $batch=Join-Path $out 'compile.cmd'
 if($LASTEXITCODE -ne 0){throw 'Real GUI harness compilation failed against pinned SDK'}
 # Use the composed runtime as application directory; never point at a GTA install.
 $env:PATH=(Join-Path $runtimePath 'mta')+';'+$env:PATH
-Push-Location $runtimePath
-try{& $exe 2>&1 | Tee-Object (Join-Path $out 'real-gui-run.log');$code=$LASTEXITCODE}finally{Pop-Location;Remove-Item $exe -Force}
+$stdout=Join-Path $out 'real-gui-run.log';$stderr=Join-Path $out 'real-gui-stderr.log'
+$test=Start-Process -FilePath $exe -WorkingDirectory $runtimePath -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+try{
+ if(!$test.WaitForExit(60000)){$test.Kill();$test.WaitForExit();$code=124;Add-Content $stdout 'FAIL: standalone GUI test timed out after 60s (only test process stopped, never GTA)'}else{$code=$test.ExitCode}
+}finally{
+ Remove-Item $exe -Force
+ if(Test-Path (Join-Path $runtimePath 'MTA/logs/CEGUI.log')){Copy-Item (Join-Path $runtimePath 'MTA/logs/CEGUI.log') (Join-Path $out 'CEGUI.log')}
+}
+if(Test-Path $stderr){Get-Content $stderr|Add-Content $stdout}
+Get-Content $stdout
 $screenshot=Join-Path $runtimePath 'real-gui-STANDALONE-NOT-GTA.bmp'
 if(Test-Path $screenshot){Move-Item $screenshot (Join-Path $out 'real-gui-STANDALONE-NOT-GTA.bmp') -Force}
 $result=[ordered]@{standalonePixels=$(if(Test-Path (Join-Path $out 'real-gui-STANDALONE-NOT-GTA.bmp')){'PASS standalone only, NOT GTA/readability'}else{'BLOCKED'});classification='FAIL';exitCode=$code;scope='Production Menu.cpp, actual pinned cgui.dll/CEGUI/D3D9 and SDK. STUB CCore/browser/settings/network/player services. NOT GTA; no pixels/physical input/server acceptance.';guiSha256=(Get-FileHash (Join-Path $runtimePath 'mta/cgui.dll')).Hash;gameplay='BLOCKED'}

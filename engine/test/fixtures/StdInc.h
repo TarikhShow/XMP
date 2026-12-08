@@ -1,6 +1,7 @@
 // SIMULATED GUI/engine API fixture. Never compiled into the real client.
 #pragma once
-constexpr unsigned WM_KEYDOWN=0x100,WM_KEYUP=0x101,WM_CHAR=0x102,VK_ESCAPE=27;
+constexpr unsigned WM_KEYDOWN=0x100,WM_KEYUP=0x101,WM_CHAR=0x102,VK_ESCAPE=27,VK_TAB=9,VK_RETURN=13,VK_SPACE=32,VK_SHIFT=16;
+inline short GetKeyState(unsigned){return 0;}
 #include <string>
 #include <vector>
 #include <functional>
@@ -22,12 +23,12 @@ class CGUIElement {
 public:
  inline static int live=0;
  CVector2D position{0,0},size{0,0};
- bool visible=false,enabled=true;std::string text;int align=0;
+ std::function<bool(CGUIElement*)> activate;bool visible=false,enabled=true;std::string text;int align=0;
  std::vector<CGUIElement*> children;std::function<bool(CGUIElement*)> callback;
  CGUIElement(){++live;}
  virtual ~CGUIElement(){for(auto* p:children)delete p;--live;}
  void SetPosition(CVector2D p){position=p;}void SetSize(CVector2D s){size=s;}void SetVisible(bool v){visible=v;}bool IsVisible(){return visible;}
- void SetEnabled(bool e){enabled=e;}void SetAlwaysOnTop(bool){}void Activate(){}
+ void SetEnabled(bool e){enabled=e;}void SetAlwaysOnTop(bool){}bool IsEnabled(){return enabled;}void SetActivateHandler(GUI_CALLBACK f){activate=std::move(f);}void Activate(){if(activate)activate(this);}
  void SetText(const char* s){text=s;}void SetClickHandler(GUI_CALLBACK f){callback=std::move(f);}
 };
 class CGUILabel:public CGUIElement{public:void SetHorizontalAlign(int a){align=a;}void SetTextColor(int,int,int){}};

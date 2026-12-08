@@ -38,10 +38,10 @@ int main(){
  assert(menu.settingsButton->position.fX>menu.back->position.fX);
  assert(menu.window->position.fY>=0);assert(menu.window->position.fY+menu.window->size.fY<=480);
  for(auto* child:menu.window->children){assert(child->position.fX>=0&&child->position.fY>=0);assert(child->position.fX+child->size.fX<=menu.window->size.fX);assert(child->position.fY+child->size.fY<=menu.window->size.fY);}
- assert(HandleMenuEscape(WM_KEYDOWN,VK_ESCAPE,0));assert(!MenuVisible());
- for(int i=0;i<10;++i)assert(HandleMenuEscape(WM_KEYDOWN,VK_ESCAPE,0x40000000));
- assert(HandleMenuEscape(WM_CHAR,VK_ESCAPE,0));assert(HandleMenuEscape(WM_KEYUP,VK_ESCAPE,0));
- assert(!HandleMenuEscape(WM_KEYDOWN,VK_ESCAPE,0));assert(!HandleMenuEscape(WM_KEYUP,VK_ESCAPE,0));
+ assert(HandleMenuInput(WM_KEYDOWN,VK_ESCAPE,0));assert(!MenuVisible());
+ for(int i=0;i<10;++i)assert(HandleMenuInput(WM_KEYDOWN,VK_ESCAPE,0x40000000));
+ assert(HandleMenuInput(WM_CHAR,VK_ESCAPE,0));assert(HandleMenuInput(WM_KEYUP,VK_ESCAPE,0));
+ assert(!HandleMenuInput(WM_KEYDOWN,VK_ESCAPE,0));assert(!HandleMenuInput(WM_KEYUP,VK_ESCAPE,0));
  assert(OpenMenu());assert(ToggleMenu());assert(!MenuVisible());assert(core.gui.alpha==0.3f);assert(core.gui.channel==INPUT_MOD);assert(!core.multiplayer.disabled);assert(ToggleMenu());
  menu.chat(nullptr);assert(core.chat);assert(!MenuVisible());core.chat=false;
  assert(OpenMenu());menu.settings(nullptr);assert(!MenuVisible());assert(core.local.visible&&core.local.main.settings.visible);
