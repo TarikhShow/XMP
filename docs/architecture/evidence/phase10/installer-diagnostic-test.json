@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "sourceCommit": "7f6af469929b1dc5bd35bcd8a9e7c6eb0305358c",
+  "checks": {
+    "package": "PASS",
+    "architecture": "PASS",
+    "gtaFiles": "BLOCKED",
+    "gameVersion": "BLOCKED",
+    "directX": "FAIL",
+    "gameProcess": "BLOCKED",
+    "engineIPC": "BLOCKED",
+    "engineReady": "BLOCKED",
+    "connection": "BLOCKED",
+    "resources": "BLOCKED",
+    "gameplayState": "BLOCKED",
+    "menuVisibilityEvents": "BLOCKED",
+    "inputOwnershipEvents": "BLOCKED",
+    "physicalInput": "BLOCKED",
+    "rendering": "BLOCKED",
+    "chatSendReceive": "BLOCKED",
+    "serverScoreboard": "BLOCKED",
+    "disconnect": "BLOCKED",
+    "shutdown": "BLOCKED",
+    "eventCoverage": "BLOCKED"
+  },
+  "scope": "Actual observations only. Menu visibility is not rendered pixels; gameplay state is not completed gameplay acceptance.",
+  "failure": "No authorized GTA folder selected; no game was launched.",
+  "ownerExitCode": null,
+  "prerequisites": {
+    "schema": 1,
+    "category": "prerequisite",
+    "status": "FAIL",
+    "missing": [
+      "d3dx9_43.dll",
+      "xinput1_3.dll"
+    ],
+    "invalidArchitecture": [],
+    "windowsX64": true,
+    "instructions": "Install Microsoft DirectX End-User Runtimes (June 2010), then re-run this check. DirectX 12 does not include these optional x86 libraries. No loose DLL downloads. No prerequisites are downloaded or executed automatically.",
+    "microsoftOffline": "https://www.microsoft.com/en-us/download/details.aspx?id=8109",
+    "microsoftWeb": "https://www.microsoft.com/en-us/download/details.aspx?id=35"
+  }
+}

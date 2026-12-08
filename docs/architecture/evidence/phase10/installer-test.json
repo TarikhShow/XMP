@@ -1,0 +1,14 @@
+{
+  "classification": "PASS actual Windows NSIS install, binary repair, verify and safe uninstall",
+  "sourceCommit": "7f6af469929b1dc5bd35bcd8a9e7c6eb0305358c",
+  "upgrade": "PASS actual previous Phase9 installer to current version; settings migrated and old version retained",
+  "retainedVersionRecovery": "PASS actual reselection of retained Phase9 build followed by current reinstall; no files downgraded in place",
+  "reinstall": "PASS",
+  "interruptedInstallRecovery": "PASS",
+  "changedPackagedConfig": "PASS explicit refusal, preserved",
+  "ownerStartupShutdown": "PASS actual Win32 before/after repair; no GTA",
+  "preservedUnrelated": true,
+  "preservedSettings": true,
+  "installedDiagnostic": "PASS Windows PowerShell integrity/architecture; no game launched",
+  "gameplay": "BLOCKED"
+}
