@@ -14,6 +14,9 @@ $dest=Join-Path $rootPath "versions\$Build"
 $pointer=Join-Path $rootPath 'current-version.txt'
 if($Action -eq 'Install'){
  if(!$Payload){throw 'Missing verified payload'}
+ $preflight=Join-Path $Payload 'Test-XmpPrerequisites.ps1'
+ $before=& $preflight -RuntimeRoot $Payload
+ Write-Output ('Prerequisites BEFORE install: '+($before | ConvertTo-Json -Compress))
  $previous='';if(Test-Path $pointer){$previous=(Get-Content $pointer -Raw).Trim();if($previous -notmatch '^[a-f0-9]{12}$'){throw 'Invalid installed-version pointer'}}
  New-Item -ItemType Directory -Path $rootPath -Force | Out-Null
  Set-Content -LiteralPath $receipt -Value 'XMP native candidate' -Encoding ASCII
@@ -30,12 +33,16 @@ if($Action -eq 'Install'){
   }
  }
  Set-Content -LiteralPath $receipt -Value 'XMP native candidate' -Encoding ASCII
- Set-Content -LiteralPath $pointer -Value $Build -Encoding ASCII
+ $next=$pointer+'.new'
+ Set-Content -LiteralPath $next -Value $Build -Encoding ASCII
+ if(Test-Path $pointer){[IO.File]::Replace($next,$pointer,$null)}else{[IO.File]::Move($next,$pointer)}
+ $after=& (Join-Path $dest 'Test-XmpPrerequisites.ps1') -RuntimeRoot $dest -Output (Join-Path $rootPath 'prerequisites.json')
+ Write-Output ('Prerequisites AFTER install: '+($after | ConvertTo-Json -Compress))
+ if($after.status -ne 'PASS'){exit 20}
 }else{
  if(!(Test-Path $receipt)){throw 'No owned candidate root'}
  $manage=Join-Path $PSScriptRoot 'Manage-XmpRuntime.ps1'
  & $manage -Action Uninstall -Destination $dest
  if((Test-Path $pointer) -and (Get-Content $pointer -Raw).Trim() -eq $Build){Remove-Item -LiteralPath $pointer}
- # Empty directories only. Modified files/configs/backups remain, never /r.
- if(Test-Path $dest){Get-ChildItem -LiteralPath $dest -Directory -Recurse | Sort-Object {$_.FullName.Length} -Descending | ForEach-Object {if(!@(Get-ChildItem -LiteralPath $_.FullName -Force).Count){Remove-Item -LiteralPath $_.FullName}};if(!@(Get-ChildItem -LiteralPath $dest -Force).Count){Remove-Item -LiteralPath $dest}}
+ # Retain directory skeleton rather than traverse unknown user-added junctions.
 }

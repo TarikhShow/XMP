@@ -66,6 +66,9 @@ if($Action -eq 'Install' -or $Action -eq 'Repair'){
    $temporary=$p+'.xmp-repair-'+[Guid]::NewGuid().ToString('N');Copy-Item -LiteralPath (SafePath $source $f.path) -Destination $temporary
    if(Test-Path -LiteralPath $p){$backup=$p+'.xmp-backup-'+[Guid]::NewGuid().ToString('N');[IO.File]::Replace($temporary,$p,$backup)}else{[IO.File]::Move($temporary,$p)}
   }
+  # A terminated install may have ownership but no public manifest yet.
+  $public=Join-Path $dest 'runtime-manifest.json'
+  if(!(Test-Path -LiteralPath $public)){Copy-Item -LiteralPath (Join-Path $source 'runtime-manifest.json') -Destination $public}
  }
  Write-Output "$Action completed; no game launch or gameplay validation asserted."
 }elseif($Action -eq 'Verify'){

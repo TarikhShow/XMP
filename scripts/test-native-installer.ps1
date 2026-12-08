@@ -1,13 +1,43 @@
-param([string]$Directory='dist/native-runtime')
+param([string]$Directory='dist/native-runtime',[string]$PreviousSetup)
 $ErrorActionPreference='Stop'
 $result=Get-Content (Join-Path $Directory 'installer-result.json') -Raw | ConvertFrom-Json
 $setup=(Resolve-Path (Join-Path $Directory $result.file)).Path
 $build=$result.sourceCommit.Substring(0,12)
 $root=Join-Path $env:TEMP ('XMP-setup-'+[Guid]::NewGuid().ToString('N'))
 function RunSetup { $p=Start-Process -FilePath $setup -ArgumentList @('/S',"/D=$root") -PassThru -Wait;if($p.ExitCode -ne 0){$log=Join-Path $env:TEMP "XMP-install-$build.log";if(Test-Path $log){Get-Content $log | Write-Host};throw 'Actual NSIS setup failed'} }
+$upgrade='BLOCKED (previous candidate not supplied)'
+if($PreviousSetup){
+ $p=Start-Process -FilePath $PreviousSetup -ArgumentList @('/S',"/D=$root") -PassThru -Wait
+ if($p.ExitCode -ne 0){throw 'Previous real candidate install failed'}
+ $oldBuild=(Get-Content (Join-Path $root 'current-version.txt') -Raw).Trim()
+ $oldVersion=Join-Path $root "versions/$oldBuild"
+ $oldSettings=Join-Path $oldVersion 'mta/config/coreconfig.xml'
+ Set-Content $oldSettings '<owner-settings language="fa" />'
+ Set-Content (Join-Path $oldVersion 'owner-upgrade.txt') 'unrelated'
+}
 RunSetup
 $version=Join-Path $root "versions\$build"
 & (Join-Path $version 'Manage-XmpRuntime.ps1') -Action Verify -Destination $version
+if($PreviousSetup){
+ if((Get-Content (Join-Path $version 'mta/config/coreconfig.xml') -Raw) -ne (Get-Content $oldSettings -Raw)){throw 'Upgrade did not preserve settings'}
+ if(!(Test-Path (Join-Path $oldVersion 'owner-upgrade.txt'))){throw 'Upgrade lost unrelated old file'}
+ $upgrade='PASS actual previous Phase9 installer to current version; settings migrated and old version retained'
+}
+# Actual installed owner startup/normal confirmed shutdown, never Start game.
+& "$PSScriptRoot/test-native-owner-ui.ps1" -Executable (Join-Path $version 'XMP.exe') -Output (Join-Path $Directory 'installed-owner-ui')
+RunSetup # clean reinstallation of identical candidate
+# Reproduce interrupted payload copy with real installed files/ownership receipt.
+Remove-Item -LiteralPath (Join-Path $version 'mta/core.dll')
+Remove-Item -LiteralPath (Join-Path $version 'runtime-manifest.json')
+RunSetup
+if(!(Test-Path (Join-Path $version 'runtime-manifest.json'))){throw 'Interrupted-install public manifest not recovered'}
+# Modified packaged configuration must cause an explicit safe repair refusal.
+$config=Join-Path $version 'mta/config/chatboxpresets.xml'
+$original=[IO.File]::ReadAllBytes($config);[IO.File]::AppendAllText($config,'<!-- owner change -->')
+$p=Start-Process -FilePath $setup -ArgumentList @('/S',"/D=$root") -PassThru -Wait
+if($p.ExitCode -eq 0 -or !(Get-Content $config -Raw).Contains('owner change')){throw 'Changed package configuration was overwritten or silently accepted'}
+[IO.File]::WriteAllBytes($config,$original)
+Remove-Item (Join-Path $env:TEMP "XMP-install-$build.log") -ErrorAction SilentlyContinue
 $diagnostic=Join-Path $env:TEMP ('XMP-diagnostic-'+[Guid]::NewGuid().ToString('N'))
 $oldModules=$env:PSModulePath
 $env:PSModulePath="$env:WINDIR\System32\WindowsPowerShell\v1.0\Modules"
@@ -23,11 +53,12 @@ $settings=Join-Path $version 'mta/config/owner-test.xml';Set-Content $settings '
 [IO.File]::WriteAllBytes((Join-Path $version 'XMP.exe'),[byte[]]@(0,1,2))
 RunSetup
 & (Join-Path $version 'Manage-XmpRuntime.ps1') -Action Verify -Destination $version
+& "$PSScriptRoot/test-native-owner-ui.ps1" -Executable (Join-Path $version 'XMP.exe') -Output (Join-Path $Directory 'repaired-owner-ui')
 $uninstaller=Join-Path $root "Uninstall-$build.exe"
 # _?= disables NSIS uninstaller copy/relaunch, allowing a synchronous wait.
 $p=Start-Process -FilePath $uninstaller -ArgumentList @('/S',"_?=$root") -PassThru -Wait
 if($p.ExitCode -ne 0){throw 'Actual NSIS uninstall failed'}
 if(!(Test-Path $extra) -or !(Test-Path $settings)){throw 'Uninstall lost user files'}
 if(Test-Path (Join-Path $version 'mta/core.dll')){throw 'Owned core not removed'}
-[ordered]@{classification='PASS actual Windows NSIS install, binary repair, verify and safe uninstall';sourceCommit=$result.sourceCommit;preservedUnrelated=$true;preservedSettings=$true;installedDiagnostic='PASS Windows PowerShell integrity/architecture; no game launched';gameplay='BLOCKED'} | ConvertTo-Json | Set-Content (Join-Path $Directory 'installer-test.json')
+[ordered]@{classification='PASS actual Windows NSIS install, binary repair, verify and safe uninstall';sourceCommit=$result.sourceCommit;upgrade=$upgrade;reinstall='PASS';interruptedInstallRecovery='PASS';changedPackagedConfig='PASS explicit refusal, preserved';ownerStartupShutdown='PASS actual Win32 before/after repair; no GTA';preservedUnrelated=$true;preservedSettings=$true;installedDiagnostic='PASS Windows PowerShell integrity/architecture; no game launched';gameplay='BLOCKED'} | ConvertTo-Json | Set-Content (Join-Path $Directory 'installer-test.json')
 # Deliberately retain repair backup/user files in this ephemeral test directory.

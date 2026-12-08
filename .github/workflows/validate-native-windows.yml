@@ -73,6 +73,7 @@ jobs:
             dist/native-runtime/*Setup*.exe
             dist/native-runtime/installer-result.json
             dist/native-runtime/installer-test.json
+            dist/native-runtime/installer-diagnostic-test.json
             dist/native-runtime/package-result.json
             dist/native-runtime/package-failure.json
             dist/native-runtime/runtime/runtime-manifest.json

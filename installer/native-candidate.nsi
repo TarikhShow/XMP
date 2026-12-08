@@ -35,7 +35,9 @@ Section "Native client"
  File "..\scripts\Manage-XmpRuntime.ps1"
  nsExec::ExecToLog '"$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\tools\Deploy-XmpCandidate.ps1" -Action Install -Root "$INSTDIR" -Build "${BUILD}" -Payload "$PLUGINSDIR\runtime" -LogPath "$TEMP\XMP-install-${BUILD}.log"'
  Pop $0
- ${If} $0 != 0
+ ${If} $0 == 20
+  MessageBox MB_ICONEXCLAMATION "XMP files installed and verified, but legacy DirectX prerequisites are missing or invalid. This is NOT an XMP install failure. See $INSTDIR\prerequisites.json for exact DLL names and official Microsoft links. Run Real-game diagnostics after installing Microsoft DirectX June 2010. Game launch is blocked until recheck passes." /SD IDOK
+ ${ElseIf} $0 != 0
   MessageBox MB_ICONSTOP "Installation/repair failed; no success was declared. Close XMP/GTA, check free space and retry. Modified settings are retained. See Details." /SD IDOK
   SetErrorLevel 1
   Abort

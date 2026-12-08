@@ -5,8 +5,21 @@ $ErrorActionPreference='Stop'
 if(!$OutputRoot){$OutputRoot=Join-Path $env:LOCALAPPDATA ('XMP\Diagnostics\'+[Guid]::NewGuid().ToString('N'))}
 if(Test-Path -LiteralPath $OutputRoot){throw 'Diagnostic output must be a new directory'}
 New-Item -ItemType Directory -Path $OutputRoot -Force | Out-Null
-$checks=[ordered]@{package='BLOCKED';architecture='BLOCKED';gtaFiles='BLOCKED';directX='BLOCKED';gameProcess='BLOCKED';engineIPC='BLOCKED';engineReady='BLOCKED';connection='BLOCKED';resources='BLOCKED';gameplayState='BLOCKED';menuVisibilityEvents='BLOCKED';inputOwnershipEvents='BLOCKED';physicalInput='BLOCKED';rendering='BLOCKED';chatSendReceive='BLOCKED';serverScoreboard='BLOCKED';disconnect='BLOCKED';shutdown='BLOCKED';eventCoverage='BLOCKED'}
+$checks=[ordered]@{package='BLOCKED';architecture='BLOCKED';gtaFiles='BLOCKED';gameVersion='BLOCKED';directX='BLOCKED';gameProcess='BLOCKED';engineIPC='BLOCKED';engineReady='BLOCKED';connection='BLOCKED';resources='BLOCKED';gameplayState='BLOCKED';menuVisibilityEvents='BLOCKED';inputOwnershipEvents='BLOCKED';physicalInput='BLOCKED';rendering='BLOCKED';chatSendReceive='BLOCKED';serverScoreboard='BLOCKED';disconnect='BLOCKED';shutdown='BLOCKED';eventCoverage='BLOCKED'}
 $report=[ordered]@{schema=1;sourceCommit=$null;checks=$checks;scope='Actual observations only. Menu visibility is not rendered pixels; gameplay state is not completed gameplay acceptance.';failure=$null;ownerExitCode=$null}
+function Xmp-GameVersion([string]$Path){
+ # Read the pinned engine's version signature through PE sections, not an assumed raw offset.
+ $b=[IO.File]::ReadAllBytes($Path);$pe=[BitConverter]::ToInt32($b,60);$optional=$pe+24
+ $imageBase=[BitConverter]::ToUInt32($b,$optional+28);$rva=0x748ADD-$imageBase
+ $sections=[BitConverter]::ToUInt16($b,$pe+6);$table=$optional+[BitConverter]::ToUInt16($b,$pe+20)
+ for($i=0;$i -lt $sections;$i++){$s=$table+40*$i;$va=[BitConverter]::ToUInt32($b,$s+12);$size=[BitConverter]::ToUInt32($b,$s+16);$raw=[BitConverter]::ToUInt32($b,$s+20)
+  if($rva -ge $va -and $rva+1 -lt $va+$size){$offset=$raw+$rva-$va;if($offset+1 -ge $b.Length){return 'Unknown'}
+   if($b[$offset] -eq 255 -and $b[$offset+1] -eq 83){return 'US-1.0'}
+   if($b[$offset] -eq 15 -and $b[$offset+1] -eq 132){return 'EU-1.0'}
+   if($b[$offset] -eq 254 -and $b[$offset+1] -eq 16){return '1.1'}
+  }
+ };return 'Unknown'
+}
 function Xmp-PeMachine([string]$Path){$b=[IO.File]::ReadAllBytes($Path);if($b.Length -lt 128 -or $b[0] -ne 77 -or $b[1] -ne 90){throw 'Invalid executable header'};$p=[BitConverter]::ToInt32($b,60);if($p -lt 0 -or $p+26 -gt $b.Length -or [BitConverter]::ToUInt32($b,$p) -ne 17744){throw 'Invalid PE signature'};return [BitConverter]::ToUInt16($b,$p+4)}
 try {
  $runtime=[IO.Path]::GetFullPath($RuntimeRoot)
@@ -15,9 +28,16 @@ try {
  $report.sourceCommit=$manifest.sourceCommit;$checks.package='PASS'
  foreach($name in @('XMP.exe','Multi Theft Auto.exe','mta/core.dll','mods/deathmatch/client.dll')){if((Xmp-PeMachine (Join-Path $runtime $name)) -ne 332){throw 'Expected x86 owner/bootstrap/engine'} }
  $checks.architecture='PASS'
- $missing=@('d3dx9_43.dll','d3dcompiler_43.dll','xinput1_3.dll') | Where-Object {!(Test-Path (Join-Path "$env:WINDIR\SysWOW64" $_)) -and !(Test-Path (Join-Path $runtime "mta/$_"))}
- if(@($missing).Count){$checks.directX='FAIL';throw 'Legacy DirectX runtime is missing. Run the bundled redist/dxwebsetup.exe (Microsoft installer), then retry. Windows DirectX 12 alone is not sufficient.'}
- $checks.directX='PASS'
+ $prereq=& (Join-Path $runtime 'Test-XmpPrerequisites.ps1') -RuntimeRoot $runtime -Output (Join-Path $OutputRoot 'prerequisites.json')
+ $checks.directX=$prereq.status
+ $report.prerequisites=$prereq
+ if(!$GtaRoot){
+  # Only locally registered game locations; never enumerate credentials or send paths.
+  foreach($key in @('HKCU:\Software\Multi Theft Auto: San Andreas All\1.7','HKLM:\SOFTWARE\WOW6432Node\Rockstar Games\GTA San Andreas\Installation','HKLM:\SOFTWARE\Rockstar Games\GTA San Andreas\Installation')){
+   $entry=Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue
+   foreach($property in @('GTA:SA Path','ExePath','InstalledPath')){if($entry -and $entry.$property){$candidate=[string]$entry.$property;if(Test-Path -LiteralPath $candidate -PathType Leaf){$candidate=Split-Path $candidate};if(Test-Path (Join-Path $candidate 'models/gta3.img')){$GtaRoot=$candidate;break}}};if($GtaRoot){break}
+  }
+ }
  if(!$GtaRoot -and !$CheckOnly){
   Add-Type -AssemblyName System.Windows.Forms
   $picker=New-Object Windows.Forms.FolderBrowserDialog;$picker.Description='Select your legitimate supported GTA: San Andreas installation (not the XMP folder).';if($picker.ShowDialog() -eq 'OK'){$GtaRoot=$picker.SelectedPath};$picker.Dispose()
@@ -28,7 +48,10 @@ try {
  $game=@('gta_sa.exe','gta-sa.exe') | Where-Object {Test-Path -LiteralPath (Join-Path $gta $_)} | Select-Object -First 1
  if(!$game -or !(Test-Path -LiteralPath (Join-Path $gta 'models/gta3.img')) -or !(Test-Path -LiteralPath (Join-Path $gta 'audio'))){$checks.gtaFiles='FAIL';throw 'Selected folder lacks the supported GTA executable/models/audio. Provide your own legitimate GTA installation. Nothing will be downloaded or bypassed.'}
  if((Xmp-PeMachine (Join-Path $gta $game)) -ne 332){$checks.gtaFiles='FAIL';throw 'GTA executable is not x86'}
- $checks.gtaFiles='PASS' # File presence/architecture only, not license/version acceptance.
+ $checks.gtaFiles='PASS'
+ $report.gameVersion=Xmp-GameVersion (Join-Path $gta $game)
+ if($report.gameVersion -in @('US-1.0','EU-1.0')){$checks.gameVersion='PASS'}else{$checks.gameVersion='BLOCKED';$report.failure='Game version is not recognized as classic US/EU 1.0 by the pinned engine signature. Use the normal engine compatibility checks; no executable conversion or bypass is provided.';return}
+ if($checks.directX -ne 'PASS'){$report.failure='Prerequisites missing or invalid. See prerequisites.json for exact DLLs and official Microsoft installation links. Re-run diagnostics after installation.';return}
  if($CheckOnly){return}
  Write-Host 'XMP will start automatically. Select this GTA installation in the normal engine prompt if asked. Use Servers, play, use the XMP menu/chat/scoreboard, disconnect and Stop game. Close the XMP owner last to finish the report. The diagnostic never force-kills GTA.'
  $old=$env:XMP_DIAGNOSTIC_DIR;$oldGame=$env:XMP_DIAGNOSTIC_GTA

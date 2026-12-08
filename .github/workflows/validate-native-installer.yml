@@ -40,13 +40,19 @@ jobs:
           $manifest=Get-Content dist/native-runtime/runtime/runtime-manifest.json -Raw | ConvertFrom-Json
           if ($manifest.sourceCommit -ne $run.headSha) { throw 'Source mismatch' }
       - name: Compile and exercise actual NSIS installation
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
           trap { Write-Output "::error::$($_.Exception.Message.Replace("`n",'%0A'))"; throw }
           choco install nsis --yes --no-progress
           if ($LASTEXITCODE) { throw 'NSIS provisioning failed' }
           ./scripts/build-native-installer.ps1
-          ./scripts/test-native-installer.ps1
+          gh run download 47953792356 --pattern 'XMP-Native-Installer-*-GAMEPLAY-UNVERIFIED' --dir dist/phase9-installer
+          if ($LASTEXITCODE) { throw 'Previous candidate retrieval failed' }
+          $previous=Get-ChildItem dist/phase9-installer -Filter '*Setup*.exe' -Recurse | Select-Object -First 1
+          if ((Get-FileHash $previous.FullName).Hash -ne '66d8dd7b2577cb1ace0f64e09d250337a0bafa1d272ebbcdba4a35607c991bc8') { throw 'Previous candidate SHA mismatch' }
+          ./scripts/test-native-installer.ps1 -PreviousSetup $previous.FullName
       - name: Preserve native candidate and exact hashes
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

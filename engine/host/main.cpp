@@ -58,6 +58,14 @@ void FocusGame(DWORD pid){
  },reinterpret_cast<LPARAM>(&search));
  if(search.found){ShowWindowAsync(search.found,SW_RESTORE);SetForegroundWindow(search.found);}
 }
+bool LaunchPreflight(){
+ wchar_t windows[MAX_PATH]{};if(!GetWindowsDirectoryW(windows,MAX_PATH))return false;
+ std::wstring powershell=std::wstring(windows)+L"\\Sysnative\\WindowsPowerShell\\v1.0\\powershell.exe";
+ std::wstring cmd=L"\""+powershell+L"\" -NoProfile -ExecutionPolicy Bypass -File \""+directory+L"\\Test-XmpPrerequisites.ps1\" -RuntimeRoot \""+directory+L"\" -RequireReady";
+ STARTUPINFOW si{};si.cb=sizeof(si);PROCESS_INFORMATION pi{};
+ if(!CreateProcessW(powershell.c_str(),cmd.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,nullptr,directory.c_str(),&si,&pi))return false;
+ CloseHandle(pi.hThread);DWORD code=1;bool ok=WaitForSingleObject(pi.hProcess,60000)==WAIT_OBJECT_0&&GetExitCodeProcess(pi.hProcess,&code)&&code==0;CloseHandle(pi.hProcess);return ok;
+}
 void Worker(){
  using namespace XmpNative;
  unsigned char random[48]{};
@@ -72,9 +80,11 @@ void Worker(){
   int op=command.exchange(0);
   if(op==1&&game)FocusGame(gamePid);
   if(op==1&&!launched){
+   if(!LaunchPreflight()){Evidence("prerequisiteBlocked");Show(L"Launch blocked by prerequisite/integrity preflight. Open Real-game diagnostics for exact missing DLLs. Install Microsoft DirectX June 2010 from microsoft.com (download id 8109), then retry Start XMP. No game was started.");continue;}
+   quitRequested=false;lastRevision=0;polls=0;
    std::wstring executable=directory+L"\\Multi Theft Auto.exe",cmd=L"\""+executable+L"\"";
    STARTUPINFOW si{};si.cb=sizeof(si);PROCESS_INFORMATION pi{};
-   if(block.empty()||!CreateProcessW(executable.c_str(),cmd.data(),nullptr,nullptr,FALSE,CREATE_UNICODE_ENVIRONMENT,block.data(),directory.c_str(),&si,&pi))Show(L"Bootstrap could not start. Repair the complete XMP runtime; GTA files are user-provided.");
+   if(block.empty()||!CreateProcessW(executable.c_str(),cmd.data(),nullptr,nullptr,FALSE,CREATE_UNICODE_ENVIRONMENT,block.data(),directory.c_str(),&si,&pi)){Evidence("bootstrapFailure",GetLastError());Show(L"Bootstrap could not start. Repair the complete XMP runtime; GTA files are user-provided.");}
    else{CloseHandle(pi.hThread);bootstrap=pi.hProcess;Evidence("bootstrap",pi.dwProcessId);launched=true;attachedThisRun=false;crashReported=false;startAt=GetTickCount64();Show(L"Bootstrap started; waiting for authenticated native engine. No gameplay asserted.");}
   }
   if(launched&&!game){
@@ -97,7 +107,7 @@ void Worker(){
     else CloseHandle(discovered.process);
    }
    if(!game&&bootstrap&&WaitForSingleObject(bootstrap,0)==WAIT_OBJECT_0){
-    DWORD code=0;GetExitCodeProcess(bootstrap,&code);CloseHandle(bootstrap);bootstrap=nullptr;launched=false;
+    DWORD code=0;GetExitCodeProcess(bootstrap,&code);Evidence("bootstrapExit",code);CloseHandle(bootstrap);bootstrap=nullptr;launched=false;
     if(!attachedThisRun)Show(L"Bootstrap exited without an authenticated engine (exit "+std::to_wstring(code)+L"). Resolve GTA selection/compatibility errors, then Start XMP to retry.");
     else Show(L"Game and bootstrap have exited. Start XMP to begin another session.");
    }
