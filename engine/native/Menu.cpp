@@ -13,7 +13,6 @@ MenuAudit audit;
 // Survives only CLocalGUI skin/locale window rebuilds, not process sessions.
 bool reopenAfterRebuild=false,localeRequested=false;
 bool handoff=false,handoffMain=false;
-State handoffState=State::Idle;
 std::uint64_t handoffRevision=0;
 bool SessionState(State s){return s==State::Connected||s==State::LoadingResources||s==State::InGame;}
 bool HubState(State s){return s==State::Ready||s==State::Error||s==State::Connecting||SessionState(s);}
@@ -24,7 +23,7 @@ public:
     CGUIMemo* players=nullptr;
     CGUIButton *settingsButton=nullptr,*chatButton=nullptr,*back=nullptr,*prev=nullptr,*leave=nullptr,*nextButton=nullptr,*browse=nullptr,*quit=nullptr,*languageButton=nullptr;
     std::string lastPlayers;
-    bool rtl=false,mainAtOpen=false,quitArmed=false;
+    bool rtl=false,mainAtOpen=false,quitArmed=false,resetScroll=true;
     unsigned offset=0,total=0,keyboard=2;
     std::array<CGUIButton*,9> buttons(){return {settingsButton,chatButton,back,prev,leave,nextButton,browse,quit,languageButton};}
     bool activated(CGUIElement* element){auto items=buttons();for(unsigned i=0;i<items.size();++i)if(items[i]==element)keyboard=i;return true;}
@@ -38,7 +37,7 @@ public:
     unsigned long long confirmUntil=0,requestedUntil=0;
     float width=0,height=0,screenWidth=-1,screenHeight=-1;bool layoutRtl=false;
     bool close(CGUIElement*){hide();return true;}
-    void beginHandoff(){handoff=true;handoffMain=mainAtOpen;handoffState=Lifecycle().state();handoffRevision=Lifecycle().revision();hide();}
+    void beginHandoff(){handoff=true;handoffMain=mainAtOpen;handoffRevision=Lifecycle().revision();hide();}
     bool settings(CGUIElement*){beginHandoff();if(!OpenSettings())handoff=false;return true;}
     bool servers(CGUIElement*){beginHandoff();if(!OpenBrowser())handoff=false;return true;}
     bool language(CGUIElement*){
@@ -55,8 +54,8 @@ public:
         if(Lifecycle().state()!=State::InGame)return true;
         ++audit.chatRequests;hide();char command[]="chatboxsay";CCore::GetSingleton().EnableChatInput(command,0xFFFFFFFF);return true;
     }
-    bool previous(CGUIElement*){offset=offset>=SnapshotPlayers?offset-SnapshotPlayers:0;refresh();return true;}
-    bool next(CGUIElement*){if(offset+SnapshotPlayers<total)offset+=SnapshotPlayers;refresh();return true;}
+    bool previous(CGUIElement*){resetScroll=true;offset=offset>=SnapshotPlayers?offset-SnapshotPlayers:0;refresh();return true;}
+    bool next(CGUIElement*){if(offset+SnapshotPlayers<total){offset+=SnapshotPlayers;resetScroll=true;}refresh();return true;}
     bool disconnect(CGUIElement*){hide();RequestDisconnect();return true;}
     bool shutdown(CGUIElement*){
         if(quitArmed&&ClockMs()<confirmUntil){hide();RequestShutdown();}
@@ -146,7 +145,7 @@ public:
         for(unsigned i=0;valid&&i<snapshot.count&&i<SnapshotPlayers;++i)
             text+="\n"+std::to_string(offset+i+1)+". "+SafeText(snapshot.players[i].nickname)+" | "+std::to_string(snapshot.players[i].ping)+" ms";
         prev->SetEnabled(valid&&offset>0);nextButton->SetEnabled(valid&&offset+SnapshotPlayers<total);
-        if(text!=lastPlayers){const float scroll=players->GetVerticalScrollPosition();players->SetText(text.c_str());players->SetVerticalScrollPosition(scroll);lastPlayers=text;}
+        if(text!=lastPlayers){const float scroll=resetScroll?0:players->GetVerticalScrollPosition();resetScroll=false;players->SetText(text.c_str());players->SetVerticalScrollPosition(scroll);lastPlayers=text;}
     }
 } menu;
 bool SubWindow(){auto* main=CCore::GetSingleton().GetLocalGUI()->GetMainMenu();return main&&(main->GetServerBrowser()->IsVisible()||main->GetSettingsWindow()->IsVisible());}
@@ -207,13 +206,13 @@ void RefreshMenu(){
     for(unsigned i=0;i<Lifecycle().observationCount();++i){
         const auto& event=Lifecycle().observations()[i];
         if(event.revision>sessionRevision&&(event.event==Event::ConnectRequested||event.event==Event::Disconnected)){
-            menu.offset=menu.total=0;menu.lastPlayers.clear();menu.quitArmed=false;if(event.revision>handoffRevision)handoff=false;
+            menu.offset=menu.total=0;menu.lastPlayers.clear();menu.resetScroll=true;menu.quitArmed=false;if(event.revision>handoffRevision)handoff=false;
         }
     }
     sessionRevision=Lifecycle().revision();
     if(Lifecycle().shutdownRequested()){handoff=false;reopenAfterRebuild=false;localeRequested=false;}
     if(handoff){
-        if(Lifecycle().state()!=handoffState)handoff=false; // Connect/leave: never revive the previous overlay.
+        if(!HubState(Lifecycle().state()))handoff=false; // A resource-group transition is still the same session.
         else if(!SubWindow()&&CCore::GetSingleton().IsFocused()&&!CCore::GetSingleton().IsMessageBoxVisible()){
             auto& core=CCore::GetSingleton();
             if(!handoffMain)core.GetLocalGUI()->SetMainMenuVisible(false);
