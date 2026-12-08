@@ -2,10 +2,14 @@
 param([Parameter(Mandatory=$true)][string]$Runtime,[string]$Upstream='upstream',[string]$Output='dist/real-gui')
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$runtimePath=[IO.Path]::GetFullPath((Join-Path $root $Runtime))
+$runtimeInput=[IO.Path]::GetFullPath((Join-Path $root $Runtime))
 $source=[IO.Path]::GetFullPath((Join-Path $root $Upstream))
 $out=[IO.Path]::GetFullPath((Join-Path $root $Output))
 New-Item -ItemType Directory -Force $out | Out-Null
+# Never mutate the composed candidate or package test output/logs into it.
+$runtimePath=Join-Path $root ('dist/gui-work/'+[Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Force $runtimePath | Out-Null
+Copy-Item (Join-Path $runtimeInput '*') $runtimePath -Recurse -Force
 & "$PSScriptRoot/windows-preflight.ps1" -UpstreamRoot $source | Out-File (Join-Path $out 'real-gui-toolchain.log')
 # Test-only official Microsoft legacy D3DX dependency; not installed or packaged.
 $deps=Join-Path $out 'dependencies'
@@ -45,6 +49,7 @@ if(Test-Path $screenshot){Move-Item $screenshot (Join-Path $out 'real-gui-STANDA
 $result=[ordered]@{standalonePixels=$(if(Test-Path (Join-Path $out 'real-gui-STANDALONE-NOT-GTA.bmp')){'PASS standalone only, NOT GTA/readability'}else{'BLOCKED'});classification='FAIL';exitCode=$code;scope='Production Menu.cpp, actual pinned cgui.dll/CEGUI/D3D9 and SDK. STUB CCore/browser/settings/network/player services. NOT GTA; no pixels/physical input/server acceptance.';guiSha256=(Get-FileHash (Join-Path $runtimePath 'mta/cgui.dll')).Hash;gameplay='BLOCKED'}
 if($code -eq 0){$result.classification='PASS'}elseif($code -in @(2,3)){$result.classification='BLOCKED';$result.reason='Graphics device or native GUI dependency unavailable; exact HRESULT/Win32 error in real-gui-run.log'}
 $result | ConvertTo-Json | Set-Content (Join-Path $out 'real-gui-result.json')
+Remove-Item -LiteralPath $runtimePath -Recurse -Force
 if($result.classification -eq 'FAIL'){throw "Actual CEGUI harness failed with code $code"}
 
 $global:LASTEXITCODE=0 # A recorded environmental BLOCKED is not an assertion PASS or script failure.

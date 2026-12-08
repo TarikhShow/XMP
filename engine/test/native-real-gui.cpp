@@ -79,8 +79,9 @@ int RunActualGUI(){
  }
  if(readback)readback->Release();if(target)target->Release();
  std::cout<<(pixelEvidence?"PASS":"BLOCKED")<<" standalone render-target pixel readback; NOT GTA composition/readability.\n";
- menu.language(nullptr);assert(core.local.requestedLocale=="en_US");
- DestroyMenu();XmpNative::CreateMenu();RefreshMenu();assert(MenuVisible());draw();
+ std::cout<<"language request/rebuild starting\n";menu.language(nullptr);assert(core.local.requestedLocale=="en_US");
+ DestroyMenu();std::cout<<"old menu destroyed\n";XmpNative::CreateMenu();std::cout<<"new menu created\n";RefreshMenu();assert(MenuVisible());draw();
+ std::cout<<"menu rebuilt\n";
  // Real CEGUI callback dispatch: no direct invocation of the button handler.
  const auto root=menu.window->GetPosition(),pos=menu.browse->GetPosition(),size=menu.browse->GetSize();
  core.gui->ProcessMouseInput(CGUI_MI_MOUSEPOS,unsigned(root.fX+pos.fX+size.fX/2),unsigned(root.fY+pos.fY+size.fY/2));

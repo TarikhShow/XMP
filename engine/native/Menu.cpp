@@ -26,7 +26,7 @@ public:
     bool rtl=false,mainAtOpen=false,quitArmed=false,resetScroll=true;
     unsigned offset=0,total=0,keyboard=2;
     std::array<CGUIButton*,9> buttons(){return {settingsButton,chatButton,back,prev,leave,nextButton,browse,quit,languageButton};}
-    bool activated(CGUIElement* element){auto items=buttons();for(unsigned i=0;i<items.size();++i)if(items[i]==element)keyboard=i;return true;}
+    bool activated(CGUIElement* element){auto items=buttons();for(unsigned i=0;i<items.size();++i)if(items[i]==dynamic_cast<CGUIButton*>(element))keyboard=i;return true;}
     void stepFocus(bool reverse){auto items=buttons();for(unsigned i=0;i<items.size();++i){keyboard=(keyboard+items.size()+(reverse?-1:1))%items.size();if(items[keyboard]->IsEnabled()){items[keyboard]->Activate();return;}}}
     void invokeFocus(){
         auto items=buttons();if(!items[keyboard]->IsEnabled())return;
@@ -155,7 +155,16 @@ void CreateMenu(){if(!menu.window){menu.create();localeRequested=false;if(menu.w
 void DestroyMenu(){
     if(menu.window){
         reopenAfterRebuild=(reopenAfterRebuild||MenuVisible()||localeRequested)&&!Lifecycle().shutdownRequested();
-        menu.hide();auto* window=menu.window;menu=Menu{};CCore::GetSingleton().GetGUI()->DestroyElementRecursive(window);}
+        menu.hide();
+        // Own SDK wrappers explicitly: skin windows also contain CEGUI-only
+        // children. Do not recursively walk those implementation internals.
+        auto buttons=menu.buttons();
+        for(auto* button:buttons){button->SetClickHandler(GUI_CALLBACK());button->SetActivateHandler(GUI_CALLBACK());}
+        menu.window->SetCloseClickHandler(GUI_CALLBACK());
+        for(auto* button:buttons)delete button;
+        delete menu.players;
+        for(auto* label:{menu.status,menu.server,menu.nick,menu.progress,menu.hint})delete label;
+        delete menu.window;menu=Menu{};}
 }
 void CloseMenu(){menu.hide();}
 bool MenuVisible(){return menu.window&&menu.window->IsVisible();}
