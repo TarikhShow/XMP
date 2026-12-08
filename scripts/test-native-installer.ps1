@@ -11,12 +11,12 @@ $version=Join-Path $root "versions\$build"
 $diagnostic=Join-Path $env:TEMP ('XMP-diagnostic-'+[Guid]::NewGuid().ToString('N'))
 $oldModules=$env:PSModulePath
 $env:PSModulePath="$env:WINDIR\System32\WindowsPowerShell\v1.0\Modules"
-& "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File (Join-Path $version 'Invoke-XmpGameDiagnostic.ps1') -CheckOnly -OutputRoot $diagnostic
+& "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File (Join-Path $version 'Invoke-XmpGameDiagnostic.ps1') -RuntimeRoot $version -CheckOnly -OutputRoot $diagnostic
 $diagnosticExit=$LASTEXITCODE;$env:PSModulePath=$oldModules
 if($diagnosticExit -ne 0){throw 'Installed Windows PowerShell diagnostic did not execute'}
 $diagnosis=Get-Content (Join-Path $diagnostic 'report.json') -Raw | ConvertFrom-Json
 $diagnosis | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $Directory 'installer-diagnostic-test.json')
-if($diagnosis.checks.package -ne 'PASS' -or $diagnosis.checks.architecture -ne 'PASS' -or $diagnosis.checks.engineIPC -ne 'BLOCKED'){throw 'Installed diagnostic integrity/architecture or honest no-game gating failed'}
+if($diagnosis.checks.package -ne 'PASS' -or $diagnosis.checks.architecture -ne 'PASS' -or $diagnosis.checks.engineIPC -ne 'BLOCKED'){throw ('Installed diagnostic gating failed: '+($diagnosis | ConvertTo-Json -Depth 8 -Compress))}
 $extra=Join-Path $version 'owner-unrelated.txt' ;Set-Content $extra 'retain'
 $settings=Join-Path $version 'mta/config/owner-test.xml';Set-Content $settings '<retain/>'
 # Repair uses the actual executable and verifies all payload entries again.
