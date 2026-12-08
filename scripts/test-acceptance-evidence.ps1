@@ -17,6 +17,9 @@ if($r.checks.connection -ne 'PASS' -or $r.checks.chatCommandSubmission -ne 'BLOC
 $trace+=@((E engine 456 1 1 2 7),(E ipc 1 0 3 2 8),(E lifecycle 1 4 5 2 9))
 $r=Read-XmpAcceptanceEvidence $trace
 if($r.checks.connection -ne 'BLOCKED' -or $r.facts.chatCommands -ne 0 -or $r.processId -ne 456){throw 'Old launch success contaminated new session'}
+$trace+=,(E bootstrapFailure 5 0 0 3 10)
+$r=Read-XmpAcceptanceEvidence $trace
+if($r.checks.processIdentity -ne 'BLOCKED' -or $r.checks.connection -ne 'BLOCKED'){throw 'Failed latest launch reused old engine success'}
 # A matching engine event without a subsequent successful IPC cannot certify a session.
 $r=Read-XmpAcceptanceEvidence @((E engine 123 1 1 1 1),(E ipc 1 8 7 1 2),(E lifecycle 1 8 7 1 3))
 if($r.checks.authenticatedIPC -ne 'BLOCKED' -or $r.checks.gameplayState -ne 'BLOCKED'){throw 'Timeout or InGame counter fabricated success'}

@@ -100,8 +100,9 @@ void Worker(){
 
   if(op==1&&game)FocusGame(gamePid);
   if(op==1&&!launched){
+   ++diagnosticLaunch;
    if(!LaunchPreflight()){pending=0;Evidence("prerequisiteBlocked");Show(L"Launch blocked by prerequisite/integrity preflight. Open Real-game diagnostics for exact missing DLLs. Install Microsoft DirectX June 2010 from microsoft.com (download id 8109), then retry Start XMP. No game was started.");continue;}
-   ++diagnosticLaunch;stateKnown=false;awaitingAcceptance=false;quitRequested=false;lastRevision=0;seenRevision=0;polls=0;
+   stateKnown=false;awaitingAcceptance=false;quitRequested=false;lastRevision=0;seenRevision=0;polls=0;
    std::wstring executable=directory+L"\\Multi Theft Auto.exe",cmd=L"\""+executable+L"\"";
    STARTUPINFOW si{};si.cb=sizeof(si);PROCESS_INFORMATION pi{};
    if(block.empty()||!CreateProcessW(executable.c_str(),cmd.data(),nullptr,nullptr,FALSE,CREATE_UNICODE_ENVIRONMENT,block.data(),directory.c_str(),&si,&pi)){pending=0;Evidence("bootstrapFailure",GetLastError());Show(L"Bootstrap could not start. Repair the complete XMP runtime; GTA files are user-provided.");}

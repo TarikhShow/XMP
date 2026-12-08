@@ -31,7 +31,7 @@ try {
  $runtime=[IO.Path]::GetFullPath($RuntimeRoot)
  & (Join-Path $runtime 'Manage-XmpRuntime.ps1') -Action Verify -Destination $runtime | Out-Null
  $manifest=Get-Content -LiteralPath (Join-Path $runtime 'runtime-manifest.json') -Raw | ConvertFrom-Json
- if($manifest.upstreamCommit -ne '1872235d9331ad74ba7f57de49e8346a55580be6' -or $manifest.engineArchitecture -ne 'x86' -or $manifest.gameIncluded -ne $false -or !$manifest.fullComposeOutput -or $manifest.sourceCommit -notmatch '^[0-9a-f]{40}$'){throw 'Runtime version or composition does not match the supported pinned XMP engine'}
+ if($manifest.schema -ne 1 -or $manifest.upstreamCommit -ne '1872235d9331ad74ba7f57de49e8346a55580be6' -or $manifest.engineArchitecture -ne 'x86' -or $manifest.gameIncluded -ne $false -or !$manifest.fullComposeOutput -or $manifest.sourceCommit -notmatch '^[0-9a-f]{40}$'){throw 'Runtime version or composition does not match the supported pinned XMP engine'}
  $report.runtimeVersion=@{sourceCommit=$manifest.sourceCommit;upstreamCommit=$manifest.upstreamCommit;engineArchitecture=$manifest.engineArchitecture;controlProtocol=2;windowsVersion=[Environment]::OSVersion.VersionString}
  $report.sourceCommit=$manifest.sourceCommit;$checks.package='PASS'
  $component='runtime-architecture';$recovery='Use the complete x86 native runtime, not mixed binaries.'
@@ -102,7 +102,7 @@ try {
  $report.issues+=@{component=$component;status='FAIL';reason=$report.failure;recovery=$recovery}
 } finally {
  if($report.failure -and !$report.issues.Count){$report.issues+=@{component=$component;status='BLOCKED';reason=$report.failure;recovery=$recovery}}
- foreach($key in $checks.Keys){if($checks[$key] -eq 'BLOCKED'){$report.issues+=@{component=$key;status='BLOCKED';reason='Not observed in this run; not inferred from startup or fixtures.';recovery='Use the named action during a legitimate real server session. Rendering/chat delivery/scoreboard require owner observation; an unavailable or cached transfer is not a failure.'}}}
+ foreach($key in $checks.Keys){if($checks[$key] -eq 'BLOCKED'){$report.issues+=@{component=$key;status='BLOCKED';reason='Not independently established for this launch. Counters and engine states do not certify rendered pixels, physical input, chat delivery or scoreboard behavior.';recovery='Use the named action during a legitimate real server session. Rendering/chat delivery/scoreboard require owner observation; an unavailable or cached transfer is not a failure.'}}}
  $report | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $OutputRoot 'report.json') -Encoding UTF8
  $lines=@('# XMP real-game diagnostic',"Source: $($report.sourceCommit)",'','PASS is limited to the named observation; BLOCKED means not observed.','')
  if($report.prerequisites){$lines+=('Missing DirectX x86: '+($report.prerequisites.missing -join ', '));$lines+=('Wrong architecture/invalid: '+($report.prerequisites.invalidArchitecture -join ', '));$lines+=$report.prerequisites.instructions;$lines+=$report.prerequisites.microsoftOffline;$lines+='Re-run diagnostics after Microsoft setup to recheck.';$lines+=''}

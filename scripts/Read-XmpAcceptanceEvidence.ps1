@@ -6,7 +6,8 @@ function Read-XmpAcceptanceEvidence([object[]]$Events) {
  $modules=[ordered]@{};foreach($name in @('core.dll','client.dll','cgui.dll','game_sa.dll','multiplayer_sa.dll')){$modules[$name]='NOT-OBSERVED'}
  # New owner evidence identifies each launch. Never merge two game processes or
  # promote legacy/unattributed counters. Prior attempts remain in the raw timeline.
- $engine=@($Events|Where-Object {$_.event -eq 'engine' -and $_.launch -gt 0 -and $_.a -gt 0 -and $_.b -eq 1 -and $_.c -eq 1}|Sort-Object launch|Select-Object -Last 1)
+ $latestLaunch=($Events|Where-Object {$_.launch -gt 0}|Measure-Object -Property launch -Maximum).Maximum
+ $engine=@($Events|Where-Object {$_.event -eq 'engine' -and $_.launch -eq $latestLaunch -and $_.launch -gt 0 -and $_.a -gt 0 -and $_.b -eq 1 -and $_.c -eq 1}|Sort-Object launch|Select-Object -Last 1)
  $session=@();$launch=0;$pidValue=0
  if($engine.Count){$launch=$engine[0].launch;$pidValue=$engine[0].a;$session=@($Events|Where-Object {$_.launch -eq $launch});$checks.processIdentity='PASS'}
  $ipc=@($session|Where-Object {$_.event -eq 'ipc' -and $_.b -eq 0 -and $_.c -ge 0 -and $_.c -le 10})
