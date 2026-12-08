@@ -22,6 +22,7 @@ LONG WINAPI TestCrash(EXCEPTION_POINTERS* failure){
   char storage[sizeof(SYMBOL_INFO)+MAX_SYM_NAME]{};auto* symbol=reinterpret_cast<SYMBOL_INFO*>(storage);symbol->SizeOfStruct=sizeof(SYMBOL_INFO);symbol->MaxNameLen=MAX_SYM_NAME;DWORD64 displacement=0;
   if(SymFromAddr(process,frame.AddrPC.Offset,&displacement,symbol))std::cerr<<symbol->Name<<"+"<<displacement<<"\n";
   else {IMAGEHLP_MODULE64 module{};module.SizeOfStruct=sizeof(module);if(SymGetModuleInfo64(process,frame.AddrPC.Offset,&module))std::cerr<<module.ModuleName<<"+"<<frame.AddrPC.Offset-module.BaseOfImage<<"\n";}
+  IMAGEHLP_LINE64 line{};line.SizeOfStruct=sizeof(line);DWORD lineOffset=0;if(SymGetLineFromAddr64(process,frame.AddrPC.Offset,&lineOffset,&line))std::cerr<<"test source line "<<std::dec<<line.LineNumber<<std::hex<<"\n";
   if(!StackWalk64(IMAGE_FILE_MACHINE_I386,process,GetCurrentThread(),&frame,&context,nullptr,SymFunctionTableAccess64,SymGetModuleBase64,nullptr))break;
  }
  return EXCEPTION_EXECUTE_HANDLER;
@@ -102,8 +103,8 @@ int RunActualGUI(){
  std::cout<<"inject mouse position\n";core.gui->ProcessMouseInput(CGUI_MI_MOUSEPOS,unsigned(root.fX+pos.fX+size.fX/2),unsigned(root.fY+pos.fY+size.fY/2));
  std::cout<<"inject mouse click\n";core.gui->ProcessMouseInput(CGUI_MI_MOUSEDOWN,0,0,LeftButton);core.gui->ProcessMouseInput(CGUI_MI_MOUSEUP,0,0,LeftButton);
  std::cout<<"click dispatched\n";assert(core.local.main.browser.visible);assert(!MenuVisible());
- core.local.main.browser.visible=false;RefreshMenu();assert(MenuVisible());
- menu.quit->Activate();assert(HandleMenuInput(WM_KEYDOWN,VK_RETURN,0));assert(menu.quitArmed);
+ core.local.main.browser.visible=false;RefreshMenu();assert(MenuVisible());std::cout<<"browser returned; quit focus starting\n";
+ menu.quit->Activate();std::cout<<"quit focused\n";assert(HandleMenuInput(WM_KEYDOWN,VK_RETURN,0));assert(menu.quitArmed);
  for(int i=0;i<8;++i)assert(HandleMenuInput(WM_KEYDOWN,VK_RETURN,0x40000000));
  assert(!Lifecycle().shutdownRequested());assert(HandleMenuInput(WM_KEYUP,VK_RETURN,0));CloseMenu();assert(OpenMenu());
  assert(HandleMenuInput(WM_KEYDOWN,VK_TAB,0));assert(menu.keyboard==6);assert(HandleMenuInput(WM_KEYUP,VK_TAB,0));
