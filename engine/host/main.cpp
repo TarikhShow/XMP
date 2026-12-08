@@ -181,6 +181,8 @@ void Worker(){
  SecureZeroMemory(block.data(),block.size()*sizeof(wchar_t));SetEnvironmentVariableW(L"XMP_CONTROL_SESSION",nullptr);SetEnvironmentVariableW(L"XMP_CONTROL_TOKEN",nullptr);
 }
 LRESULT CALLBACK Procedure(HWND h,UINT msg,WPARAM wp,LPARAM lp){
+ if(msg==WM_SIZE){Desktop::Resize(LOWORD(lp),HIWORD(lp));return 0;}
+ if(msg==WM_GETMINMAXINFO){auto* limits=reinterpret_cast<MINMAXINFO*>(lp);limits->ptMinTrackSize={580,420};return 0;}
  if(msg==WM_COMMAND){
   int op=LOWORD(wp),notice=HIWORD(wp);
   if((op==101&&notice==EN_CHANGE)||(op==102&&notice==CBN_SELCHANGE)){Desktop::Refresh();return 0;}
@@ -222,9 +224,11 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int show){
  unsigned long long hash=1469598103934665603ULL;for(wchar_t c:directory){hash^=std::towlower(c);hash*=1099511628211ULL;}
  HANDLE unique=CreateMutexW(nullptr,FALSE,(L"Local\\XMP-Native-"+std::to_wstring(hash)).c_str());if(!unique||GetLastError()==ERROR_ALREADY_EXISTS){if(unique)CloseHandle(unique);MessageBoxW(nullptr,L"XMP native owner is already running for this installation.",L"XMP",MB_OK);return 1;}
  WNDCLASSW wc{};wc.lpfnWndProc=Procedure;wc.hInstance=instance;wc.lpszClassName=L"XmpNativeOwner";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hbrBackground=GetSysColorBrush(COLOR_WINDOW);RegisterClassW(&wc);
- window=CreateWindowW(wc.lpszClassName,L"XMP \x2014 Native client",WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX,CW_USEDEFAULT,CW_USEDEFAULT,800,720,nullptr,nullptr,instance,nullptr);if(!window){CloseHandle(unique);return 1;}
+ RECT workArea{};SystemParametersInfoW(SPI_GETWORKAREA,0,&workArea,0);int initialWidth=std::min(800,int(workArea.right-workArea.left)),initialHeight=std::min(720,int(workArea.bottom-workArea.top));
+ window=CreateWindowW(wc.lpszClassName,L"XMP \x2014 Native client",WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,initialWidth,initialHeight,nullptr,nullptr,instance,nullptr);if(!window){CloseHandle(unique);return 1;}
  Desktop::Create(window);
  label=Desktop::Control(window,L"STATIC",status.c_str(),0,20,584,739,78);
+ RECT client{};GetClientRect(window,&client);Desktop::Resize(client.right,client.bottom);
 
  ShowWindow(window,show);if(diagnostic)command=1;std::thread worker(Worker);MSG msg{};while(GetMessageW(&msg,nullptr,0,0)>0){if(!IsDialogMessageW(window,&msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}}running=false;worker.join();Desktop::Destroy();CloseHandle(wake);CloseHandle(unique);Evidence("ownerExit");if(diagnosticLog)std::fclose(diagnosticLog);return 0;
 }

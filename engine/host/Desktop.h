@@ -6,6 +6,7 @@
 namespace Desktop {
 HWND address=nullptr,nickname=nullptr,search=nullptr,filter=nullptr,servers=nullptr,profileStatus=nullptr;
 HFONT font=nullptr;std::wstring settings;
+struct Placement{HWND h;int x,y,w,hgt;};std::vector<Placement> placements;
 XmpDesktop::Book book;std::vector<unsigned> visible;
 std::wstring Wide(const std::string& s){if(s.empty())return {};int n=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,s.data(),int(s.size()),nullptr,0);std::wstring w(n,0);if(n)MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,s.data(),int(s.size()),w.data(),n);return w;}
 std::string Utf8(const std::wstring& w){if(w.empty())return {};int n=WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,w.data(),int(w.size()),nullptr,0,nullptr,nullptr);std::string s(n,0);if(n)WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,w.data(),int(w.size()),s.data(),n,nullptr,nullptr);return s;}
@@ -26,7 +27,7 @@ void Refresh(){
 void Select(){auto index=SendMessageW(servers,LB_GETCURSEL,0,0);if(index>=0&&size_t(index)<visible.size())SetWindowTextW(address,Wide(book.rows[visible[size_t(index)]].endpoint.text()).c_str());}
 bool Target(XmpDesktop::Endpoint& out){return XmpDesktop::Parse(Utf8(Text(address)),out);}
 void Accepted(const XmpDesktop::Endpoint& endpoint){bool favorite=false;for(const auto& r:book.rows)if(r.endpoint.text()==endpoint.text())favorite=r.favorite;if(book.save(endpoint,favorite,true)){Persist();Refresh();}}
-HWND Control(HWND parent,const wchar_t* cls,const wchar_t* text,int id,int x,int y,int w,int h,DWORD style=0){HWND control=CreateWindowExW(wcscmp(cls,L"EDIT")==0?WS_EX_CLIENTEDGE:0,cls,text,WS_CHILD|WS_VISIBLE|style,x,y,w,h,parent,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),GetModuleHandleW(nullptr),nullptr);SendMessageW(control,WM_SETFONT,reinterpret_cast<WPARAM>(font),TRUE);return control;}
+HWND Control(HWND parent,const wchar_t* cls,const wchar_t* text,int id,int x,int y,int w,int h,DWORD style=0){HWND control=CreateWindowExW(wcscmp(cls,L"EDIT")==0?WS_EX_CLIENTEDGE:0,cls,text,WS_CHILD|WS_VISIBLE|style,x,y,w,h,parent,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),GetModuleHandleW(nullptr),nullptr);SendMessageW(control,WM_SETFONT,reinterpret_cast<WPARAM>(font),TRUE);placements.push_back({control,x,y,w,h});return control;}
 std::wstring GameStatus(){
  const wchar_t* keys[]={L"Software\\Multi Theft Auto: San Andreas All\\1.7",L"Software\\Multi Theft Auto: San Andreas All\\1.6"};
  for(auto key:keys){HKEY h=nullptr;if(RegOpenKeyExW(HKEY_CURRENT_USER,key,0,KEY_READ,&h)==ERROR_SUCCESS){wchar_t path[32768]{};DWORD bytes=sizeof(path),type=0;LSTATUS result=RegQueryValueExW(h,L"GTA:SA Path",nullptr,&type,reinterpret_cast<BYTE*>(path),&bytes);RegCloseKey(h);if(result==ERROR_SUCCESS&&type==REG_SZ&&bytes<sizeof(path)){DWORD attributes=GetFileAttributesW(path);if(attributes!=INVALID_FILE_ATTRIBUTES&&(attributes&FILE_ATTRIBUTE_DIRECTORY))return L"GTA path registered — use Diagnostics to verify version, files and prerequisites.";}}}
@@ -56,6 +57,15 @@ void Create(HWND parent){
  Control(parent,L"STATIC",L"Chat uses the existing game chat (T). Server-defined scoreboard bindings/resources stay unchanged.",0,20,531,739,24);
  for(unsigned i=0;i<64;++i){auto key=L"server"+std::to_wstring(i);auto value=Utf8(Read(L"servers",key.c_str()));auto end=value.find('|');XmpDesktop::Endpoint e;if(end!=std::string::npos&&XmpDesktop::Parse(value.substr(0,end),e)){bool favorite=value.substr(end)=="|1|0"||value.substr(end)=="|1|1";bool recent=value.substr(end)=="|1|1"||value.substr(end)=="|0|1";book.save(e,favorite,recent);}}
  Refresh();
+}
+void Resize(int width,int height){
+ if(width<=0||height<=0||placements.empty())return;
+ const double sx=double(width)/784.0,sy=double(height)/681.0;
+ HFONT next=CreateFontW(-std::max(10,int(16*std::min(sx,sy))),0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Segoe UI");
+ if(!next)return;
+ for(const auto& p:placements){MoveWindow(p.h,int(p.x*sx),int(p.y*sy),std::max(1,int(p.w*sx)),std::max(1,int(p.hgt*sy)),FALSE);SendMessageW(p.h,WM_SETFONT,reinterpret_cast<WPARAM>(next),FALSE);}
+ if(font)DeleteObject(font);font=next;
+ InvalidateRect(GetParent(address),nullptr,TRUE);
 }
 void Destroy(){if(font){DeleteObject(font);font=nullptr;}}
 }

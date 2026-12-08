@@ -6,6 +6,11 @@ Add-Type @'
 using System;
 using System.Runtime.InteropServices;
 public static class XmpDesktopTest {
+ [StructLayout(LayoutKind.Sequential)] public struct Rect{public int L,T,R,B;}
+ [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h,out Rect r);
+ [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h,out Rect r);
+ [DllImport("user32.dll")] public static extern int MapWindowPoints(IntPtr from,IntPtr to,ref Rect r,uint count);
+ [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int w,int height,uint flags);
  [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h,int id);
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern bool SetWindowText(IntPtr h,string text);
  [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h,uint m,IntPtr w,IntPtr l);
@@ -43,6 +48,9 @@ try{
  $null=[XmpDesktopTest]::SendMessage($h,0x111,[IntPtr]112,[IntPtr]::Zero)
  $null=[XmpDesktopTest]::SetWindowText([XmpDesktopTest]::GetDlgItem($h,101),'not-matching')
  if([XmpDesktopTest]::SendMessage($list,0x18B,[IntPtr]::Zero,[IntPtr]::Zero).ToInt32() -ne 0){throw 'Actual saved-address search did not filter'}
+ $null=[XmpDesktopTest]::SetWindowPos($h,[IntPtr]::Zero,0,0,640,480,6)
+ $bounds=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetClientRect($h,[ref]$bounds)
+ foreach($id in @(1,2,3,4,5,6,7,101,102,103,104,105,110,111,112,113)){$control=[XmpDesktopTest]::GetDlgItem($h,$id);$r=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect($control,[ref]$r);$null=[XmpDesktopTest]::MapWindowPoints([IntPtr]::Zero,$h,[ref]$r,2);if(!$control -or $r.L -lt 0 -or $r.T -lt 0 -or $r.R -gt $bounds.R -or $r.B -gt $bounds.B){throw "Native control clipped after actual 640x480 resize: $id"}}
  CloseOwner $h
  $ini=Join-Path $local 'XMP/NativeProfile/desktop.ini'
  if(!(Test-Path $ini)){throw 'Per-user profile was not written'}
@@ -51,7 +59,7 @@ try{
  $h=Launch;$list=[XmpDesktopTest]::GetDlgItem($h,103)
  if([XmpDesktopTest]::SendMessage($list,0x18B,[IntPtr]::Zero,[IntPtr]::Zero).ToInt32() -ne 1){throw 'Favorite not restored across actual process restart'}
  CloseOwner $h
- $record=@{classification='PASS';scope='Actual Win32 XMP favorite/search/profile persistence and normal close/restart';gta='BLOCKED';liveServerQueried=$false;connectClicked=$false;ownerStartupMs=@($startupSamples);idleSampleWallMs=$idle.Elapsed.TotalMilliseconds;idleCpuMs=$cpuMs;workingSetBytes=$workingSet}
+ $record=@{classification='PASS';scope='Actual Win32 XMP favorite/search/profile persistence and normal close/restart';gta='BLOCKED';liveServerQueried=$false;connectClicked=$false;desktopResize='PASS actual controls remain inside 640x480 window';ownerStartupMs=@($startupSamples);idleSampleWallMs=$idle.Elapsed.TotalMilliseconds;idleCpuMs=$cpuMs;workingSetBytes=$workingSet}
  $record | ConvertTo-Json | Set-Content (Join-Path $Output 'native-desktop.json')
  Write-Host ('::notice title=native-desktop::'+($record | ConvertTo-Json -Compress))
 }finally{if($process -and !$process.HasExited){$process.Kill();$process.WaitForExit()};$env:LOCALAPPDATA=$old}
