@@ -15,6 +15,7 @@ $env:PSModulePath="$env:WINDIR\System32\WindowsPowerShell\v1.0\Modules"
 $diagnosticExit=$LASTEXITCODE;$env:PSModulePath=$oldModules
 if($diagnosticExit -ne 0){throw 'Installed Windows PowerShell diagnostic did not execute'}
 $diagnosis=Get-Content (Join-Path $diagnostic 'report.json') -Raw | ConvertFrom-Json
+$diagnosis | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $Directory 'installer-diagnostic-test.json')
 if($diagnosis.checks.package -ne 'PASS' -or $diagnosis.checks.architecture -ne 'PASS' -or $diagnosis.checks.engineIPC -ne 'BLOCKED'){throw 'Installed diagnostic integrity/architecture or honest no-game gating failed'}
 $extra=Join-Path $version 'owner-unrelated.txt' ;Set-Content $extra 'retain'
 $settings=Join-Path $version 'mta/config/owner-test.xml';Set-Content $settings '<retain/>'

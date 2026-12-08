@@ -57,12 +57,13 @@ jobs:
             dist/native-runtime/*Setup*.exe
             dist/native-runtime/installer-result.json
             dist/native-runtime/installer-test.json
+            dist/native-runtime/installer-diagnostic-test.json
       - name: Publish installer outcome for API inspection
         if: always()
         shell: pwsh
         run: |
           trap { Write-Output "::error::$($_.Exception.Message.Replace("`n",'%0A'))"; throw }
-          foreach ($name in @('installer-result.json','installer-test.json')) {
+          foreach ($name in @('installer-result.json','installer-test.json','installer-diagnostic-test.json')) {
             $path=Join-Path 'dist/native-runtime' $name
             if (Test-Path $path) { $text=Get-Content $path -Raw; Write-Output "::notice title=${name}::$($text.Replace("`r",'').Replace("`n",'%0A'))" }
           }
