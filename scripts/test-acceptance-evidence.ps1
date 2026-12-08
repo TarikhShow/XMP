@@ -1,5 +1,6 @@
 param([string]$Output)
 $ErrorActionPreference='Stop'
+foreach($file in @('Invoke-XmpGameDiagnostic.ps1','Read-XmpAcceptanceEvidence.ps1','Show-XmpAcceptanceReport.ps1')){$tokens=$null;$parseErrors=$null;$null=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot $file),[ref]$tokens,[ref]$parseErrors);if($parseErrors.Count){throw ($parseErrors|Out-String)}}
 . "$PSScriptRoot/Read-XmpAcceptanceEvidence.ps1"
 # SIMULATED event fixtures exercise classification only; never a real game session.
 $r=Read-XmpAcceptanceEvidence @()
@@ -14,4 +15,10 @@ $out=Join-Path $empty 'report'
 & "$PSScriptRoot/Invoke-XmpGameDiagnostic.ps1" -RuntimeRoot $empty -OutputRoot $out -CheckOnly -Language en
 $report=Get-Content (Join-Path $out 'report.json') -Raw|ConvertFrom-Json
 if($report.checks.package -ne 'FAIL' -or $report.checks.gameProcess -ne 'BLOCKED' -or $report.classification -ne 'GAMEPLAY-UNVERIFIED' -or !$report.issues[0].recovery){throw 'Missing-runtime actual diagnostic did not fail safely/actionably'}
-'PASS Windows PowerShell missing-runtime diagnostic; SIMULATED numeric evidence classification. No GTA/server.'|Set-Content (Join-Path $Output 'acceptance-run.log')
+Show-XmpAcceptanceReport $report $out en @() -NoOpen
+$html=Get-Content (Join-Path $out 'REPORT.html') -Raw
+if($html -notmatch 'lang="en" dir="ltr"' -or $html -notmatch 'GAMEPLAY-UNVERIFIED'){throw 'English local report incomplete'}
+Show-XmpAcceptanceReport $report $out fa @() -NoOpen
+$html=Get-Content (Join-Path $out 'REPORT.html') -Raw
+if($html -notmatch 'lang="fa" dir="rtl"' -or $html -match '<script|https?://.*[.]js'){throw 'Persian local report unsafe/incomplete'}
+'PASS Windows PowerShell missing-runtime diagnostic and bilingual local HTML; SIMULATED numeric evidence classification. No GTA/server.'|Set-Content (Join-Path $Output 'acceptance-run.log')

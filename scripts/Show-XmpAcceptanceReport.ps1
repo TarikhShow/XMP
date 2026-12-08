@@ -1,10 +1,10 @@
 ﻿# Local self-contained report UI; no telemetry uploads or external HTML/assets.
-function Show-XmpAcceptanceReport($Report,[string]$OutputRoot,[string]$Language,[object[]]$Events){
+function Show-XmpAcceptanceReport($Report,[string]$OutputRoot,[string]$Language,[object[]]$Events,[switch]$NoOpen){
  $fa=$Language -eq 'fa'
  function Esc($value){[Net.WebUtility]::HtmlEncode([string]$value)}
  $title=if($fa){'XMP — آزمون واقعی بازی'}else{'XMP — Real Game Acceptance'}
  $notice=if($fa){'گیم‌پلی تأیید نشده است. مشاهدهٔ فرایند یا حالت موتور، تأیید بازی، تصویر یا تحویل گفتگو نیست. PASS فقط مشاهدهٔ نام‌برده را تأیید می‌کند؛ BLOCKED یعنی مشاهده نشده است.'}else{'GAMEPLAY-UNVERIFIED. A process or engine state is not gameplay acceptance, rendered pixels or chat delivery. PASS applies only to its named observation; BLOCKED means not observed.'}
- $guide=if($fa){'برای آزمون: مرورگر زنده را باز کنید، به سرور واقعی متصل شوید، دریافت منابع را منتظر بمانید، منوی XMP و کلید Escape، گفتگو و جدول امتیاز خود سرور را آزمایش کنید؛ سپس قطع اتصال و خروج از بازی را بزنید و در پایان پنجرهٔ XMP را ببندید. گزارش خودکار در همین پوشه ذخیره می‌شود. اگر پیش‌نیاز کم است فقط نصب رسمی مایکروسافت را استفاده و همین آزمون را دوباره اجرا کنید.'}else{'Use Live browser to connect to a real server. Wait for resources, exercise the XMP menu and Escape, chat, and the server’s own scoreboard. Disconnect, Stop game, then close the XMP window. Reports are collected automatically here. For prerequisites use only the official Microsoft installer and rerun this same action.'}
+ $guide=if($fa){'برای آزمون: مرورگر زنده را باز کنید، به سرور واقعی متصل شوید، دریافت منابع را منتظر بمانید، منوی XMP و کلید Escape، گفتگو و جدول امتیاز خود سرور را آزمایش کنید؛ سپس قطع اتصال و خروج از بازی را بزنید و در پایان پنجرهٔ XMP را ببندید. گزارش خودکار در همین پوشه ذخیره می‌شود. اگر پیش‌نیاز کم است فقط نصب رسمی مایکروسافت را استفاده و همین آزمون را دوباره اجرا کنید.'}else{'Use Live browser to connect to a real server. Wait for resources, exercise the XMP menu and Escape, chat, and the server-owned scoreboard. Disconnect, Stop game, then close the XMP window. Reports are collected automatically here. For prerequisites use only the official Microsoft installer and rerun this same action.'}
  $labels=@{package='یکپارچگی بسته';architecture='معماری فایل‌ها';gtaFiles='فایل‌های GTA';gameVersion='نسخهٔ بازی';directX='پیش‌نیاز DirectX';gameProcess='هویت فرایند بازی';engineIPC='کنترل احرازهویت‌شده';engineReady='آمادگی موتور';connection='پذیرش اتصال';resources='پایان دریافت منابع';gameplayState='حالت درون بازی (نه تأیید گیم‌پلی)';menuVisibilityEvents='باز و بسته شدن منو';inputOwnershipEvents='تحویل مالکیت ورودی';physicalInput='ورودی فیزیکی';rendering='تصویر واقعی';chatSendReceive='تحویل رفت‌وبرگشت گفتگو';serverScoreboard='جدول امتیاز سرور';disconnect='قطع اتصال';shutdown='خروج پاک';eventCoverage='پیوستگی رویدادها';processIdentity='هویت فرایند';authenticatedIPC='کنترل احرازهویت‌شده';loadedXmpModules='ماژول‌های بارشدهٔ XMP';menuInitialization='ساخت منوی موتور';chatInputRequests='درخواست باز کردن گفتگو';chatCommandSubmission='ارسال فرمان گفتگو به مسیر اصلی';serverChatEcho='نمایش پیام دریافتی سرور';rosterSnapshot='دادهٔ واقعی فهرست بازیکنان';resourceDownloadProgress='بایت‌های مشاهده‌شدهٔ دریافت منابع'}
  $rows=foreach($key in $Report.checks.Keys){$label=if($fa -and $labels.ContainsKey($key)){$labels[$key]}else{$key};'<tr><td>'+ (Esc $label) +'<br><small dir="ltr">'+(Esc $key)+'</small></td><td class="'+(Esc $Report.checks[$key])+'">'+(Esc $Report.checks[$key])+'</td></tr>'}
  $issues=foreach($issue in $Report.issues){
@@ -33,7 +33,7 @@ $feedback
 <p>$(if($fa){'اطلاعات فنی کامل به‌صورت محلی ذخیره شده است؛ هیچ گزارشی بارگذاری نمی‌شود.'}else{'Full technical evidence is saved locally. Nothing is uploaded automatically.'}) <a href="report.json">report.json</a></p></html>
 "@
  $path=Join-Path $OutputRoot 'REPORT.html';$html|Set-Content -LiteralPath $path -Encoding UTF8
- Start-Process -FilePath $path
+ if(!$NoOpen){Start-Process -FilePath $path}
 }
 
 function Get-XmpOwnerFeedback([string]$Language){
