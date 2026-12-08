@@ -8,8 +8,6 @@ using System;
 using System.Runtime.InteropServices;
 public static class XmpOwnerUI {
  [StructLayout(LayoutKind.Sequential)] public struct Rect {public int L,T,R,B;}
- [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr parent,IntPtr after,string cls,string title);
- [DllImport("user32.dll",CharSet=CharSet.Unicode,EntryPoint="SendMessageTimeoutW")] public static extern IntPtr ReadText(IntPtr h,uint message,IntPtr size,System.Text.StringBuilder text,uint flags,uint timeout,out IntPtr result);
  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h,out Rect r);
  [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h,IntPtr dc,uint flags);
  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);
@@ -30,24 +28,29 @@ public static class XmpOwnerUI {
 }
 '@
 if(![XmpOwnerUI]::ProbeOwnerDiscovery()){throw 'Actual Windows native-owner pipe PID discovery failed'}
-$process=Start-Process -FilePath ([IO.Path]::GetFullPath($Executable)) -PassThru
+$arguments=@()
+$oldDiagnostic=$env:XMP_DIAGNOSTIC_DIR
+if($TestMissingPrerequisites){
+ $root=Split-Path ([IO.Path]::GetFullPath($Executable))
+ $prereq=& (Join-Path $root 'Test-XmpPrerequisites.ps1') -RuntimeRoot $root
+ if($prereq.status -ne 'FAIL'){throw 'Start-block test requires genuinely missing prerequisites; refusing possible game launch'}
+ $env:XMP_DIAGNOSTIC_DIR=[IO.Path]::GetFullPath($Output);$arguments=@('--diagnose')
+}
+try{
+ if($arguments.Count){$process=Start-Process -FilePath ([IO.Path]::GetFullPath($Executable)) -ArgumentList $arguments -PassThru}else{$process=Start-Process -FilePath ([IO.Path]::GetFullPath($Executable)) -PassThru}
+}finally{$env:XMP_DIAGNOSTIC_DIR=$oldDiagnostic}
 try {
  if(!$process.WaitForInputIdle(10000)){throw 'Native owner did not become input-idle'}
  $process.Refresh();$handle=$process.MainWindowHandle
  if($handle -eq [IntPtr]::Zero -or $process.MainWindowTitle -notmatch '^XMP'){throw 'Actual native owner window not observed'}
  if($TestMissingPrerequisites){
-  $root=Split-Path ([IO.Path]::GetFullPath($Executable))
-  $prereq=& (Join-Path $root 'Test-XmpPrerequisites.ps1') -RuntimeRoot $root
-  if($prereq.status -ne 'FAIL'){throw 'Start-block test requires genuinely missing prerequisites; refusing possible game launch'}
-  $null=[XmpOwnerUI]::PostMessage($handle,0x111,[IntPtr]1,[IntPtr]::Zero)
   $deadline=[DateTime]::UtcNow.AddSeconds(70);$blocked=$false
+  $events=Join-Path $Output 'events.jsonl'
   do{
-   $label=[XmpOwnerUI]::FindWindowEx($handle,[IntPtr]::Zero,'STATIC',$null)
-   $text=New-Object Text.StringBuilder 2048;$read=[IntPtr]::Zero;$null=[XmpOwnerUI]::ReadText($label,0xD,[IntPtr]2048,$text,2,1000,[ref]$read)
-   if($text.ToString().StartsWith('Launch blocked by prerequisite/integrity preflight')){$blocked=$true;break}
+   if((Test-Path $events) -and (Get-Content $events -Raw).Contains('"event":"prerequisiteBlocked"')){$blocked=$true;break}
    Start-Sleep -Milliseconds 100
   }while([DateTime]::UtcNow -lt $deadline)
-  if(!$blocked){throw ('Native missing-prerequisite launch gate not observed; owner status: '+$text.ToString())}
+  if(!$blocked){throw 'Native prerequisiteBlocked event not observed after diagnostic auto-Start'}
  }
  $r=New-Object XmpOwnerUI+Rect
  if(![XmpOwnerUI]::GetWindowRect($handle,[ref]$r)){throw 'Window dimensions unavailable'}
