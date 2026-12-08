@@ -24,6 +24,26 @@ int main(){
  if(FAILED(hr)){deviceKind="NULLREF";hr=d3d->CreateDevice(D3DADAPTER_DEFAULT,D3DDEVTYPE_NULLREF,window,D3DCREATE_SOFTWARE_VERTEXPROCESSING,&pp,&device);}
  if(FAILED(hr)){std::cerr<<"BLOCKED: D3D9 device unavailable HRESULT="<<std::hex<<hr<<"\n";return 2;}
  std::cout<<"D3D9 device "<<deviceKind<<" ready\n";
+ // cgui normally learns its absolute install root from core/loader registration.
+ // Replace ONLY that process's registry view, using a volatile HKCU test hive.
+ // Never edit a real MTA registration. Preserve the machine's font map in the fixture.
+ struct InstallRootFixture {
+  HKEY root=nullptr;std::wstring path;
+  InstallRootFixture(){
+   path=L"Software\\XMP\\CEGUI-test-"+std::to_wstring(GetCurrentProcessId());
+   assert(RegCreateKeyExW(HKEY_CURRENT_USER,path.c_str(),0,nullptr,REG_OPTION_VOLATILE,KEY_ALL_ACCESS,nullptr,&root,nullptr)==ERROR_SUCCESS);
+   HKEY original=nullptr,fonts=nullptr;
+   if(RegOpenKeyExW(HKEY_LOCAL_MACHINE,L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts",0,KEY_READ,&original)==ERROR_SUCCESS){
+    assert(RegCreateKeyExW(root,L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts",0,nullptr,REG_OPTION_VOLATILE,KEY_ALL_ACCESS,nullptr,&fonts,nullptr)==ERROR_SUCCESS);
+    assert(RegCopyTreeW(original,nullptr,fonts)==ERROR_SUCCESS);RegCloseKey(fonts);RegCloseKey(original);
+   }
+   HKEY install=nullptr;assert(RegCreateKeyExW(root,L"Software\\Multi Theft Auto: San Andreas All\\1.7",0,nullptr,REG_OPTION_VOLATILE,KEY_ALL_ACCESS,nullptr,&install,nullptr)==ERROR_SUCCESS);
+   wchar_t directory[32768]{};assert(GetCurrentDirectoryW(32768,directory));
+   assert(RegSetValueExW(install,L"Last Run Location",0,REG_SZ,reinterpret_cast<const BYTE*>(directory),DWORD((wcslen(directory)+1)*sizeof(wchar_t)))==ERROR_SUCCESS);RegCloseKey(install);
+   assert(RegOverridePredefKey(HKEY_LOCAL_MACHINE,root)==ERROR_SUCCESS);
+  }
+  ~InstallRootFixture(){RegOverridePredefKey(HKEY_LOCAL_MACHINE,nullptr);RegCloseKey(root);RegDeleteTreeW(HKEY_CURRENT_USER,path.c_str());}
+ } installRootFixture;
  auto dll=LoadLibraryW(L"mta\\cgui.dll");if(!dll){std::cerr<<"cgui load failed "<<GetLastError()<<"\n";return 3;}
  using Init=CGUI* (__cdecl*)(IDirect3DDevice9*);
  auto init=reinterpret_cast<Init>(GetProcAddress(dll,"InitGUIInterface"));assert(init);
