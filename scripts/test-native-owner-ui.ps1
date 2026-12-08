@@ -44,13 +44,14 @@ try {
  $process.Refresh();$handle=$process.MainWindowHandle
  if($handle -eq [IntPtr]::Zero -or $process.MainWindowTitle -notmatch '^XMP'){throw 'Actual native owner window not observed'}
  if($TestMissingPrerequisites){
-  $deadline=[DateTime]::UtcNow.AddSeconds(70);$blocked=$false
+  # The native C runtime holds the live log exclusively. Observe only growth
+  # here; assert its actual events after normal owner exit releases the file.
+  $deadline=[DateTime]::UtcNow.AddSeconds(70)
   $events=Join-Path $Output 'events.jsonl'
   do{
-   if((Test-Path $events) -and (Get-Content $events -Raw).Contains('"event":"prerequisiteBlocked"')){$blocked=$true;break}
+   if((Test-Path $events) -and (Get-Item $events).Length -gt 100){break}
    Start-Sleep -Milliseconds 100
   }while([DateTime]::UtcNow -lt $deadline)
-  if(!$blocked){throw 'Native prerequisiteBlocked event not observed after diagnostic auto-Start'}
  }
  $r=New-Object XmpOwnerUI+Rect
  if(![XmpOwnerUI]::GetWindowRect($handle,[ref]$r)){throw 'Window dimensions unavailable'}
@@ -65,7 +66,11 @@ try {
   if($dialog -ne [IntPtr]::Zero){[uint32]$dialogPid=0;$null=[XmpOwnerUI]::GetWindowThreadProcessId($dialog,[ref]$dialogPid);if($dialogPid -eq $process.Id){$null=[XmpOwnerUI]::PostMessage($dialog,0x111,[IntPtr]1,[IntPtr]::Zero);$answered=$true}}
  }
  if(!$process.HasExited -or $process.ExitCode -ne 0 -or !$answered){throw 'Native owner normal close confirmation failed'}
- $record=@{classification='PASS';scope='Actual native Win32 owner window startup/capture/confirmed close; optional Start blocked by genuine missing prerequisites, never game acceptance';prerequisiteStartBlockTest=[bool]$TestMissingPrerequisites;gameplay='BLOCKED';gtaLaunched=$false}
+ if($TestMissingPrerequisites){
+  $observed=@(Get-Content -LiteralPath $events | ForEach-Object {$_ | ConvertFrom-Json})
+  if(!@($observed | Where-Object {$_.event -eq 'prerequisiteBlocked'}).Count -or @($observed | Where-Object {$_.event -eq 'bootstrap'}).Count){throw 'Native prerequisite gate not observed or bootstrap unexpectedly started'}
+ }
+ $record=@{classification='PASS' ;scope='Actual native Win32 owner window startup/capture/confirmed close; optional Start blocked by genuine missing prerequisites, never game acceptance';prerequisiteStartBlockTest=[bool]$TestMissingPrerequisites;gameplay='BLOCKED';gtaLaunched=$false}
  $record | ConvertTo-Json | Set-Content (Join-Path $Output 'native-owner-ui.json')
  Write-Host ('::notice title=native-owner-window::'+($record|ConvertTo-Json -Compress))
  # Mirror only this CI-owned product window PNG, never a desktop/game screenshot.
