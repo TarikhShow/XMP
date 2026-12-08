@@ -35,7 +35,7 @@ if($Action -eq 'Install'){
  Set-Content -LiteralPath $receipt -Value 'XMP native candidate' -Encoding ASCII
  $next=$pointer+'.new'
  Set-Content -LiteralPath $next -Value $Build -Encoding ASCII
- if(Test-Path $pointer){[IO.File]::Replace($next,$pointer,$null)}else{[IO.File]::Move($next,$pointer)}
+ if(Test-Path $pointer){[IO.File]::Replace($next,$pointer,($pointer+'.previous-'+[Guid]::NewGuid().ToString('N')))}else{[IO.File]::Move($next,$pointer)}
  $after=& (Join-Path $dest 'Test-XmpPrerequisites.ps1') -RuntimeRoot $dest -Output (Join-Path $rootPath 'prerequisites.json')
  Write-Output ('Prerequisites AFTER install: '+($after | ConvertTo-Json -Compress))
  if($after.status -ne 'PASS'){exit 20}
