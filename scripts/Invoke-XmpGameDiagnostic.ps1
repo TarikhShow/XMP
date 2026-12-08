@@ -24,8 +24,9 @@ function Xmp-PeMachine([string]$Path){$b=[IO.File]::ReadAllBytes($Path);if($b.Le
 try {
  $runtime=[IO.Path]::GetFullPath($RuntimeRoot)
  & (Join-Path $runtime 'Manage-XmpRuntime.ps1') -Action Verify -Destination $runtime | Out-Null
- $manifest=Get-Content -LiteralPath (Join-Path $runtime '.xmp-install.json') -Raw | ConvertFrom-Json
+ $manifest=Get-Content -LiteralPath (Join-Path $runtime 'runtime-manifest.json') -Raw | ConvertFrom-Json
  $report.sourceCommit=$manifest.sourceCommit;$checks.package='PASS'
+ $checks.architecture='FAIL'
  foreach($name in @('XMP.exe','Multi Theft Auto.exe','mta/core.dll','mods/deathmatch/client.dll')){if((Xmp-PeMachine (Join-Path $runtime $name)) -ne 332){throw 'Expected x86 owner/bootstrap/engine'} }
  $checks.architecture='PASS'
  $prereq=& (Join-Path $runtime 'Test-XmpPrerequisites.ps1') -RuntimeRoot $runtime -Output (Join-Path $OutputRoot 'prerequisites.json')
@@ -81,6 +82,7 @@ try {
 } finally {
  $report | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $OutputRoot 'report.json') -Encoding UTF8
  $lines=@('# XMP real-game diagnostic',"Source: $($report.sourceCommit)",'','PASS is limited to the named observation; BLOCKED means not observed.','')
+ if($report.prerequisites){$lines+=('Missing DirectX x86: '+($report.prerequisites.missing -join ', '));$lines+=('Wrong architecture/invalid: '+($report.prerequisites.invalidArchitecture -join ', '));$lines+=$report.prerequisites.instructions;$lines+=$report.prerequisites.microsoftOffline;$lines+='Re-run diagnostics after Microsoft setup to recheck.';$lines+=''}
  foreach($key in $checks.Keys){$lines+="$key : $($checks[$key])"};$lines+='';$lines+=$report.failure;$lines+='No environment, account credentials, license identifiers, player names or server addresses were collected. Rendering, physical input, chat delivery and server scoreboard need actual owner observation.'
  $lines | Set-Content -LiteralPath (Join-Path $OutputRoot 'REPORT.txt') -Encoding UTF8
  if(!$CheckOnly){Start-Process notepad.exe -ArgumentList ('"'+(Join-Path $OutputRoot 'REPORT.txt')+'"')}

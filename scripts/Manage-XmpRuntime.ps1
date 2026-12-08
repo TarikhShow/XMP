@@ -24,6 +24,9 @@ function SafePath([string]$Root,[string]$Relative){
 $ancestor=$dest
 while($ancestor){if((Test-Path -LiteralPath $ancestor) -and ((Get-Item -LiteralPath $ancestor -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Installation ancestor is a reparse point'};$ancestor=[IO.Path]::GetDirectoryName($ancestor)}
 $marker=Join-Path $dest '.xmp-install.json'
+# Verification is read-only for both tracked installs and complete portable ZIPs.
+# Install/repair/uninstall still require ownership and never infer it from a ZIP.
+if($Action -eq 'Verify' -and !(Test-Path -LiteralPath $marker)){$marker=Join-Path $dest 'runtime-manifest.json'}
 function ReadManifest([string]$Path){
  $m=Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json
  if($m.schema -ne 1 -or $m.product -ne 'XMP native runtime' -or $m.gameIncluded -ne $false -or !$m.fullComposeOutput -or $m.sourceCommit -notmatch '^[a-f0-9]{40}$' -or @($m.files).Count -lt 20){throw 'Invalid complete-runtime manifest'}

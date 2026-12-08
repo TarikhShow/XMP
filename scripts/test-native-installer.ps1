@@ -15,6 +15,7 @@ if($PreviousSetup){
  Set-Content $oldSettings '<owner-settings language="fa" />'
  Set-Content (Join-Path $oldVersion 'owner-upgrade.txt') 'unrelated'
 }
+& (Join-Path $Directory 'runtime/Manage-XmpRuntime.ps1') -Action Verify -Destination (Join-Path $Directory 'runtime')
 RunSetup
 $version=Join-Path $root "versions\$build"
 & (Join-Path $version 'Manage-XmpRuntime.ps1') -Action Verify -Destination $version
