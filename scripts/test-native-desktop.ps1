@@ -51,6 +51,8 @@ try{
  $null=[XmpDesktopTest]::SetWindowPos($h,[IntPtr]::Zero,0,0,640,480,6)
  $bounds=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetClientRect($h,[ref]$bounds)
  foreach($id in @(1,2,3,4,5,6,7,101,102,103,104,105,110,111,112,113)){$control=[XmpDesktopTest]::GetDlgItem($h,$id);$r=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect($control,[ref]$r);$null=[XmpDesktopTest]::MapWindowPoints([IntPtr]::Zero,$h,[ref]$r,2);if(!$control -or $r.L -lt 0 -or $r.T -lt 0 -or $r.R -gt $bounds.R -or $r.B -gt $bounds.B){throw "Native control clipped after actual 640x480 resize: $id"}}
+ $buttonRects=@()
+ foreach($id in @(1,2,3,4,5,6,7,113)){$r=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect([XmpDesktopTest]::GetDlgItem($h,$id),[ref]$r);foreach($b in $buttonRects){if($r.L -lt $b.R -and $r.R -gt $b.L -and $r.T -lt $b.B -and $r.B -gt $b.T){throw "Native action buttons overlap: $id"}};$buttonRects+=,$r}
  CloseOwner $h
  $ini=Join-Path $local 'XMP/NativeProfile/desktop.ini'
  if(!(Test-Path $ini)){throw 'Per-user profile was not written'}

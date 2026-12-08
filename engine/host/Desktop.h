@@ -52,7 +52,7 @@ void Create(HWND parent){
  profileStatus=Control(parent,L"STATIC",L"Local draft. Engine nickname is shown in status after synchronization.",0,450,395,310,43);
  const wchar_t* titles[]={L"Start / focus game",L"Disconnect",L"Stop game",L"Live browser",L"Engine settings",L"In-game XMP menu",L"Connect address"};
  for(int i=0;i<7;++i)Control(parent,L"BUTTON",titles[i],i==6?7:i+1,20+(i%4)*188,450+(i/4)*38,178,30,WS_TABSTOP);
- Control(parent,L"BUTTON",L"Diagnostics / GTA check",113,208,488,178,30,WS_TABSTOP);
+ Control(parent,L"BUTTON",L"Diagnostics / GTA check",113,584,488,178,30,WS_TABSTOP);
  Control(parent,L"STATIC",GameStatus().c_str(),0,20,557,739,24);
  Control(parent,L"STATIC",L"Chat uses the existing game chat (T). Server-defined scoreboard bindings/resources stay unchanged.",0,20,531,739,24);
  for(unsigned i=0;i<64;++i){auto key=L"server"+std::to_wstring(i);auto value=Utf8(Read(L"servers",key.c_str()));auto end=value.find('|');XmpDesktop::Endpoint e;if(end!=std::string::npos&&XmpDesktop::Parse(value.substr(0,end),e)){bool favorite=value.substr(end)=="|1|0"||value.substr(end)=="|1|1";bool recent=value.substr(end)=="|1|1"||value.substr(end)=="|0|1";book.save(e,favorite,recent);}}
