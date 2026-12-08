@@ -3,6 +3,7 @@
 // No GTA, physical input, server or screenshot/pixel acceptance claim.
 #include <cassert>
 #include <iostream>
+#include <fstream>
 #include "../native/Menu.cpp"
 namespace XmpNative {
 static Coordinator authority;
@@ -26,7 +27,7 @@ int main(){
  auto init=reinterpret_cast<Init>(GetProcAddress(dll,"InitGUIInterface"));assert(init);
  auto& core=CCore::GetSingleton();core.gui=init(device);assert(core.gui);core.gui->SetSkin("Default 2023");core.gui->SetBidiEnabled(true);
  authority.observe(Event::Start);authority.observe(Event::Initialize);authority.observe(Event::EngineReady);
- auto draw=[&](){assert(SUCCEEDED(device->BeginScene()));core.gui->Draw();device->EndScene();};
+ auto draw=[&](){device->Clear(0,nullptr,D3DCLEAR_TARGET,0xff102030,1.0f,0);assert(SUCCEEDED(device->BeginScene()));core.gui->Draw();device->EndScene();};
  auto contained=[&](CGUIElement* e){const auto p=e->GetPosition(),s=e->GetSize(),w=menu.window->GetSize();assert(p.fX>=0&&p.fY>=0&&p.fX+s.fX<=w.fX+1&&p.fY+s.fY<=w.fY+1);};
  XmpNative::CreateMenu();core.mod.loaded=false;assert(OpenMenu());assert(core.multiplayer.disabled);
  for(bool fa:{false,true}){
@@ -37,6 +38,25 @@ int main(){
    contained(b);assert(core.gui->GetTextExtent(b->GetText().c_str())+8<=b->GetSize().fX);
   }
  }
+ // Verify actual non-background render-target pixels when the device supports readback.
+ // This is a standalone renderer test, NOT evidence of GTA composition or Persian readability.
+ IDirect3DSurface9 *target=nullptr,*readback=nullptr;
+ bool pixelEvidence=false;
+ if(std::string(deviceKind)!="NULLREF"&&SUCCEEDED(device->GetRenderTarget(0,&target))){
+  D3DSURFACE_DESC desc{};target->GetDesc(&desc);
+  if((desc.Format==D3DFMT_X8R8G8B8||desc.Format==D3DFMT_A8R8G8B8)&&SUCCEEDED(device->CreateOffscreenPlainSurface(desc.Width,desc.Height,desc.Format,D3DPOOL_SYSTEMMEM,&readback,nullptr))&&SUCCEEDED(device->GetRenderTargetData(target,readback))){
+   D3DLOCKED_RECT lock{};
+   if(SUCCEEDED(readback->LockRect(&lock,nullptr,D3DLOCK_READONLY))){
+    unsigned changed=0;std::vector<unsigned> pixels(desc.Width*desc.Height);
+    for(unsigned y=0;y<desc.Height;++y){auto* row=reinterpret_cast<const unsigned*>(static_cast<const char*>(lock.pBits)+y*lock.Pitch);for(unsigned x=0;x<desc.Width;++x){pixels[(desc.Height-1-y)*desc.Width+x]=row[x];if((row[x]&0xffffff)!=0x102030)++changed;}}
+    readback->UnlockRect();assert(changed>100);pixelEvidence=true;
+    BITMAPFILEHEADER file{};BITMAPINFOHEADER info{};info.biSize=sizeof(info);info.biWidth=desc.Width;info.biHeight=desc.Height;info.biPlanes=1;info.biBitCount=32;info.biSizeImage=unsigned(pixels.size()*4);file.bfType=0x4d42;file.bfOffBits=sizeof(file)+sizeof(info);file.bfSize=file.bfOffBits+info.biSizeImage;
+    std::ofstream image("real-gui-STANDALONE-NOT-GTA.bmp",std::ios::binary);image.write(reinterpret_cast<char*>(&file),sizeof(file));image.write(reinterpret_cast<char*>(&info),sizeof(info));image.write(reinterpret_cast<char*>(pixels.data()),info.biSizeImage);assert(image.good());
+   }
+  }
+ }
+ if(readback)readback->Release();if(target)target->Release();
+ std::cout<<(pixelEvidence?"PASS":"BLOCKED")<<" standalone render-target pixel readback; NOT GTA composition/readability.\n";
  menu.language(nullptr);assert(core.local.requestedLocale=="en_US");
  DestroyMenu();XmpNative::CreateMenu();RefreshMenu();assert(MenuVisible());draw();
  // Real CEGUI callback dispatch: no direct invocation of the button handler.

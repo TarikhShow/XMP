@@ -7,9 +7,22 @@ $source=[IO.Path]::GetFullPath((Join-Path $root $Upstream))
 $out=[IO.Path]::GetFullPath((Join-Path $root $Output))
 New-Item -ItemType Directory -Force $out | Out-Null
 & "$PSScriptRoot/windows-preflight.ps1" -UpstreamRoot $source | Out-File (Join-Path $out 'real-gui-toolchain.log')
+# Test-only official Microsoft legacy D3DX dependency; not installed or packaged.
+$deps=Join-Path $out 'dependencies'
+New-Item -ItemType Directory -Force $deps | Out-Null
+$package=Join-Path $deps 'Microsoft.DXSDK.D3DX.9.29.952.8.zip'
+Invoke-WebRequest 'https://api.nuget.org/v3-flatcontainer/microsoft.dxsdk.d3dx/9.29.952.8/microsoft.dxsdk.d3dx.9.29.952.8.nupkg' -OutFile $package
+Expand-Archive $package (Join-Path $deps 'package') -Force
+$dx=@(Get-ChildItem (Join-Path $deps 'package') -Recurse -Filter 'd3dx9_43.dll' | Where-Object {$_.FullName -match '[\\/]x86[\\/]'})
+if($dx.Count -ne 1){throw 'Official Microsoft D3DX x86 dependency not found uniquely'}
+$signature=Get-AuthenticodeSignature $dx[0].FullName
+if($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation'){throw 'D3DX dependency lacks valid Microsoft signature'}
+@{origin='Official Microsoft.DXSDK.D3DX 9.29.952.8 NuGet; test-only process PATH, not runtime payload';packageSha256=(Get-FileHash $package).Hash;dllSha256=(Get-FileHash $dx[0].FullName).Hash;signer=$signature.SignerCertificate.Subject} | ConvertTo-Json | Set-Content (Join-Path $out 'real-gui-dependency.json')
+$env:PATH=$dx[0].DirectoryName+';'+$env:PATH
 $exe=Join-Path $runtimePath 'XMP-real-gui-test.exe'
 $batch=Join-Path $out 'compile.cmd'
 @('@echo off',"call `"$env:XMP_VCVARS`" x86 -vcvars_ver=14.5",'if errorlevel 1 exit /b 1',
+ "dumpbin /dependents `"$runtimePath/mta/cgui.dll`"",
  "cl /nologo /EHsc /MD /std:c++20 /UNDEBUG /Iengine\test\real-gui /I`"$source/Client/sdk`" /I`"$source/Shared/sdk`" engine\test\native-real-gui.cpp /Fe:`"$exe`" /Fo:`"$out/real-gui.obj`" /link d3d9.lib user32.lib",'exit /b %errorlevel%') | Set-Content $batch -Encoding ascii
 & cmd.exe /d /c $batch 2>&1 | Tee-Object (Join-Path $out 'real-gui-compile.log')
 if($LASTEXITCODE -ne 0){throw 'Real GUI harness compilation failed against pinned SDK'}
@@ -17,7 +30,11 @@ if($LASTEXITCODE -ne 0){throw 'Real GUI harness compilation failed against pinne
 $env:PATH=(Join-Path $runtimePath 'mta')+';'+$env:PATH
 Push-Location $runtimePath
 try{& $exe 2>&1 | Tee-Object (Join-Path $out 'real-gui-run.log');$code=$LASTEXITCODE}finally{Pop-Location;Remove-Item $exe -Force}
-$result=[ordered]@{classification='FAIL';exitCode=$code;scope='Production Menu.cpp, actual pinned cgui.dll/CEGUI/D3D9 and SDK. STUB CCore/browser/settings/network/player services. NOT GTA; no pixels/physical input/server acceptance.';guiSha256=(Get-FileHash (Join-Path $runtimePath 'mta/cgui.dll')).Hash;gameplay='BLOCKED'}
+$screenshot=Join-Path $runtimePath 'real-gui-STANDALONE-NOT-GTA.bmp'
+if(Test-Path $screenshot){Move-Item $screenshot (Join-Path $out 'real-gui-STANDALONE-NOT-GTA.bmp') -Force}
+$result=[ordered]@{standalonePixels=$(if(Test-Path (Join-Path $out 'real-gui-STANDALONE-NOT-GTA.bmp')){'PASS standalone only, NOT GTA/readability'}else{'BLOCKED'});classification='FAIL';exitCode=$code;scope='Production Menu.cpp, actual pinned cgui.dll/CEGUI/D3D9 and SDK. STUB CCore/browser/settings/network/player services. NOT GTA; no pixels/physical input/server acceptance.';guiSha256=(Get-FileHash (Join-Path $runtimePath 'mta/cgui.dll')).Hash;gameplay='BLOCKED'}
 if($code -eq 0){$result.classification='PASS'}elseif($code -in @(2,3)){$result.classification='BLOCKED';$result.reason='Graphics device or native GUI dependency unavailable; exact HRESULT/Win32 error in real-gui-run.log'}
 $result | ConvertTo-Json | Set-Content (Join-Path $out 'real-gui-result.json')
 if($result.classification -eq 'FAIL'){throw "Actual CEGUI harness failed with code $code"}
+
+$global:LASTEXITCODE=0 # A recorded environmental BLOCKED is not an assertion PASS or script failure.
