@@ -27,7 +27,7 @@ struct CCore{
  FakeGame game;FakeMod mod;FakeConnect connect;unsigned saves=0,quits=0;
  static CCore& GetSingleton(){static CCore c;return c;}
  FakeVars* GetCVars(){return &FakeVars::GetSingleton();}FakeGame* GetGame(){return &game;}
- FakeMod* GetModManager(){return &mod;}FakeConnect* GetConnectManager(){return &connect;}
+ FakeMod* GetModManager(){return &mod;}bool IsModClientRunning(){return mod.IsClientRunning();}FakeConnect* GetConnectManager(){return &connect;}
  const char* GetLastConnectedServerName(){return "fixture-server";}
  bool IsValidNick(const char* nick){return *nick!=0;}void SaveConfig(){++saves;}
  void RemoveMessageBox(bool){}void Quit(bool){++quits;}

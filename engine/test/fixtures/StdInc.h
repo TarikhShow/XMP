@@ -68,7 +68,7 @@ public:
  ConnectManager connect;ConnectManager* GetConnectManager(){return &connect;}
  CGUI gui;CLocalGUI local;CVars vars;Console console;Mod mod;bool focused=true,chat=false,modal=false;
  static CCore& GetSingleton(){static CCore core;return core;}
- CGUI* GetGUI(){return &gui;}CVars* GetCVars(){return &vars;}Mod* GetModManager(){return &mod;}
+ CGUI* GetGUI(){return &gui;}CVars* GetCVars(){return &vars;}Mod* GetModManager(){return &mod;}bool IsModClientRunning(){return mod.IsClientRunning();}
  CLocalGUI* GetLocalGUI(){return &local;}Console* GetConsole(){return &console;}
  bool IsMessageBoxVisible(){return modal;}bool IsFocused(){return focused;}bool IsChatInputEnabled(){return chat;}
  SString GetLastConnectedServerName(){return "fixture-server";}

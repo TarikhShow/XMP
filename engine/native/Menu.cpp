@@ -45,7 +45,7 @@ public:
             auto& core=CCore::GetSingleton();auto* gui=core.GetGUI();
             // Match the upstream core/mod handler ownership; opacity alone does
             // not stop server Lua GUI handlers receiving native menu clicks.
-            const bool coreInput=core.GetLocalGUI()->IsMainMenuVisible()||!core.GetModManager()->IsClientRunning();
+            const bool coreInput=core.GetLocalGUI()->IsMainMenuVisible()||!core.IsModClientRunning();
             gui->SelectInputHandlers(coreInput?INPUT_CORE:INPUT_MOD);
             if(!coreInput)++audit.modRestores;
             if(!coreInput&&!core.GetConsole()->IsVisible())
@@ -103,7 +103,7 @@ public:
         server->SetText(destination.c_str());
         GameSnapshot snapshot{};SnapshotQuery query{};query.output=&snapshot;query.offset=offset;
         auto* manager=core.GetModManager();
-        const bool valid=SessionState(state)&&manager&&manager->IsClientRunning()&&manager->TriggerCommand(SnapshotCommand,sizeof(SnapshotCommand)-1,&query,sizeof(query));
+        const bool valid=SessionState(state)&&manager&&core.IsModClientRunning()&&manager->TriggerCommand(SnapshotCommand,sizeof(SnapshotCommand)-1,&query,sizeof(query));
         if(valid){
             ++audit.rosterSnapshots;total=snapshot.total;if(offset>=total&&offset){offset=0;refresh();return;}
             nick->SetText(SafeText(snapshot.nickname).c_str());

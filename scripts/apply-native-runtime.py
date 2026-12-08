@@ -47,6 +47,8 @@ PATCHES = {
   'void CTransferBox::SetDownloadProgress(uint64_t downloadedSizeTotal)\n{\n    m_xmpDownloaded = downloadedSizeTotal;'),
   ('    m_downloadTotalSize = 0;', '    m_downloadTotalSize = 0;\n    m_xmpDownloaded = 0;')],
  'Client/core/CCore.h': [(
+  '    CModManagerInterface*              GetModManager();',
+  '    CModManagerInterface*              GetModManager();\n    bool IsModClientRunning() const { return m_pModManager && m_pModManager->IsClientRunning(); }'),(
   'bool IsCursorControlsToggled() { return m_bCursorToggleControls; }',
   'bool IsCursorControlsToggled();'),
   ('    void        RemoveMessageBox(bool bNextFrame = false);', '    void        RemoveMessageBox(bool bNextFrame = false);\n    bool IsMessageBoxVisible() const { return m_pMessageBox != nullptr; }')],
