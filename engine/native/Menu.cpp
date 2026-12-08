@@ -142,7 +142,7 @@ public:
         if(text!=lastPlayers){const float scroll=resetScroll?0:players->GetVerticalScrollPosition();resetScroll=false;players->SetText(text.c_str());players->SetVerticalScrollPosition(scroll);lastPlayers=text;}
     }
 } menu;
-bool SubWindow(){auto* main=CCore::GetSingleton().GetLocalGUI()->GetMainMenu();return main&&(main->GetServerBrowser()->IsVisible()||main->GetSettingsWindow()->IsVisible());}
+bool SubWindow(){auto* main=CCore::GetSingleton().GetLocalGUI()->GetMainMenu();return main&&(main->GetServerBrowser()->IsVisible()||main->GetSettingsWindow()->IsVisible()||main->GetQuestionWindow()->IsVisible());}
 }
 const MenuAudit& MenuDiagnostics(){return audit;}
 void CreateMenu(){if(!menu.window){menu.create();if(menu.window)++audit.created;}}

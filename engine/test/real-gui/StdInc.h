@@ -15,7 +15,7 @@
 #include "../../native/GameSnapshot.h"
 class CSettings {public:bool visible=false;bool IsVisible(){return visible;}void SetVisible(bool v){visible=v;}};
 class Browser {public:bool visible=false;bool IsVisible(){return visible;}void SetVisible(bool v){visible=v;}};
-class CMainMenu {public:Browser browser;Browser* GetServerBrowser(){return &browser;}CSettings settings;CSettings* GetSettingsWindow(){return &settings;}};
+class CMainMenu {public:Browser question;Browser* GetQuestionWindow(){return &question;}Browser browser;Browser* GetServerBrowser(){return &browser;}CSettings settings;CSettings* GetSettingsWindow(){return &settings;}};
 class CLocalGUI {public:SString requestedLocale;void RequestLocaleChange(const SString& locale){requestedLocale=locale;}bool visible=false;CMainMenu main;bool IsMainMenuVisible(){return visible;}void SetMainMenuVisible(bool v){visible=v;}CMainMenu* GetMainMenu(){return &main;}};
 class CVars{public:SString locale="en_US",nickname="saved-player";void Get(const char* key,SString& out){out=std::string(key)=="locale"?locale:nickname;}};
 class Console {public:bool visible=false;bool IsVisible(){return visible;}};

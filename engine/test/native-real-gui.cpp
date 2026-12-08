@@ -103,7 +103,8 @@ int RunActualGUI(){
  std::cout<<"inject mouse position\n";core.gui->ProcessMouseInput(CGUI_MI_MOUSEPOS,unsigned(root.fX+pos.fX+size.fX/2),unsigned(root.fY+pos.fY+size.fY/2));
  std::cout<<"inject mouse click\n";core.gui->ProcessMouseInput(CGUI_MI_MOUSEDOWN,0,0,LeftButton);core.gui->ProcessMouseInput(CGUI_MI_MOUSEUP,0,0,LeftButton);
  std::cout<<"click dispatched\n";assert(core.local.main.browser.visible);assert(!MenuVisible());
- core.local.main.browser.visible=false;RefreshMenu();assert(MenuVisible());std::cout<<"browser returned; quit focus starting\n";
+ core.local.main.browser.visible=false;core.local.main.question.visible=true;RefreshMenu();assert(!MenuVisible());assert(handoff);
+ core.local.main.question.visible=false;RefreshMenu();assert(MenuVisible());std::cout<<"browser returned; quit focus starting\n";
  menu.quit->Activate();std::cout<<"quit focused\n";assert(HandleMenuInput(WM_KEYDOWN,VK_RETURN,0));assert(menu.quitArmed);
  for(int i=0;i<8;++i)assert(HandleMenuInput(WM_KEYDOWN,VK_RETURN,0x40000000));
  assert(!Lifecycle().shutdownRequested());assert(HandleMenuInput(WM_KEYUP,VK_RETURN,0));CloseMenu();assert(OpenMenu());
