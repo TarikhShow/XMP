@@ -31,6 +31,12 @@ Remove-Item -LiteralPath (Join-Path $version 'mta/core.dll')
 Remove-Item -LiteralPath (Join-Path $version 'runtime-manifest.json')
 RunSetup
 if(!(Test-Path (Join-Path $version 'runtime-manifest.json'))){throw 'Interrupted-install public manifest not recovered'}
+# A tampered public manifest is detected and restored from the trusted installer.
+Set-Content (Join-Path $version 'runtime-manifest.json') '{}'
+$rejected=$false
+try{& (Join-Path $version 'Manage-XmpRuntime.ps1') -Action Verify -Destination $version}catch{$rejected=$true}
+if(!$rejected){throw 'Tampered public manifest silently accepted'}
+RunSetup
 # Modified packaged configuration must cause an explicit safe repair refusal.
 $config=Join-Path $version 'mta/config/chatboxpresets.xml'
 $original=[IO.File]::ReadAllBytes($config);[IO.File]::AppendAllText($config,'<!-- owner change -->')

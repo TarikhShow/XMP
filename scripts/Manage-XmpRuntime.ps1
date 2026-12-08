@@ -68,11 +68,18 @@ if($Action -eq 'Install' -or $Action -eq 'Repair'){
   }
   # A terminated install may have ownership but no public manifest yet.
   $public=Join-Path $dest 'runtime-manifest.json'
-  if(!(Test-Path -LiteralPath $public)){Copy-Item -LiteralPath (Join-Path $source 'runtime-manifest.json') -Destination $public}
+  $publicMatches=$false
+  if(Test-Path -LiteralPath $public){try{$pm=ReadManifest $public;$publicMatches=(ConvertTo-Json $pm -Depth 8 -Compress) -eq (ConvertTo-Json $m -Depth 8 -Compress)}catch{}}
+  if(!$publicMatches){
+   if(Test-Path -LiteralPath $public){Move-Item -LiteralPath $public -Destination ($public+'.xmp-backup-'+[Guid]::NewGuid().ToString('N'))}
+   Copy-Item -LiteralPath (Join-Path $source 'runtime-manifest.json') -Destination $public
+  }
  }
  Write-Output "$Action completed; no game launch or gameplay validation asserted."
 }elseif($Action -eq 'Verify'){
  $m=ReadManifest $marker
+ $public=ReadManifest (Join-Path $dest 'runtime-manifest.json')
+ if((ConvertTo-Json $public -Depth 8 -Compress) -ne (ConvertTo-Json $m -Depth 8 -Compress)){throw 'Public and ownership manifests differ; repair with identical installer'}
  $bad=@($m.files | Where-Object {!(HashMatches (SafePath $dest $_.path) $_.sha256)})
  if($bad.Count){throw "Installed integrity failures: $($bad.Count); no files changed"}
  Write-Output 'PASS: installed package file integrity (not GTA/load/gameplay)'
