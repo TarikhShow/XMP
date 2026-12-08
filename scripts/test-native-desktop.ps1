@@ -12,7 +12,8 @@ public static class XmpDesktopTest {
  [DllImport("user32.dll")] public static extern int MapWindowPoints(IntPtr from,IntPtr to,ref Rect r,uint count);
  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int w,int height,uint flags);
  [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h,int id);
- [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern bool SetWindowText(IntPtr h,string text);
+ [DllImport("user32.dll",EntryPoint="SendMessageTimeoutW",CharSet=CharSet.Unicode,SetLastError=true)] private static extern IntPtr SendText(IntPtr h,uint m,IntPtr w,string text,uint flags,uint timeout,out IntPtr result);
+ public static bool SetWindowText(IntPtr h,string text){IntPtr result;if(SendText(h,0xC,IntPtr.Zero,text,2,4000,out result)==IntPtr.Zero)throw new Exception("Desktop text message timed out");return result!=IntPtr.Zero;}
  [DllImport("user32.dll",SetLastError=true)] private static extern IntPtr SendMessageTimeout(IntPtr h,uint m,IntPtr w,IntPtr l,uint flags,uint timeout,out IntPtr result);
  public static IntPtr SendMessage(IntPtr h,uint m,IntPtr w,IntPtr l){IntPtr result;if(SendMessageTimeout(h,m,w,l,2,4000,out result)==IntPtr.Zero)throw new Exception("Desktop control message timed out: "+m+" id="+w);return result;}
  [DllImport("user32.dll")] public static extern IntPtr FindWindow(string cls,string title);
