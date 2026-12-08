@@ -11,7 +11,7 @@ try {
     $vcvars = Join-Path $vs 'VC/Auxiliary/Build/vcvarsall.bat'
     foreach ($entry in @(@('control','engine\native\control-client.cpp'),@('pipe','engine\test\native-pipe-windows.cpp'),@('runtime','engine\test\native-runtime-fixture.cpp'))) {
         $name=$entry[0]; $src=$entry[1]
-        $summary[$(if($name -eq 'control'){'control'}else{'windowsIPC'})]='FAIL'
+        $summary[$(if($name -eq 'control'){'control'}elseif($name -eq 'runtime'){'runtimeFixture'}else{'windowsIPC'})]='FAIL'
         $batch=Join-Path $out "$name.cmd"
         @('@echo off',"call `"$vcvars`" x86 -vcvars_ver=14.5",'if errorlevel 1 exit /b 1','echo WindowsSDKVersion=%WindowsSDKVersion%', 'echo VCToolsVersion=%VCToolsVersion%',"cl /nologo /Bv /EHsc /std:c++20 /UNDEBUG /Iengine\test\runtime-fixtures $src /Fe:`"$out/$name.exe`" /Fo:`"$out/$name.obj`" /link advapi32.lib bcrypt.lib",'exit /b %errorlevel%') | Set-Content $batch -Encoding ascii
         & cmd.exe /d /c $batch 2>&1 | Tee-Object "$out/$name-compile.log"
