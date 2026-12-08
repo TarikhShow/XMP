@@ -27,7 +27,9 @@ foreach($file in Get-ChildItem $out -Recurse -File){
         $record.binaries+=@{scope=$scope;file=$file.Name;sha256=(Get-FileHash $file.FullName).Hash;machine=[BitConverter]::ToUInt16($b,$pe+4);optionalMagic=[BitConverter]::ToUInt16($b,$pe+24)}
     }
     $text=$null
-    if($file.Name -eq 'core-exports.log'){
+    if($file.Name -in @('installer-result.json','installer-test.json','installer-diagnostic-test.json')){
+        $text=Get-Content $file.FullName -Raw
+    }elseif($file.Name -eq 'core-exports.log'){
         $text=(Get-Content $file.FullName | Select-String 'XmpNativeObserve|InitializeCore|number of names|number of functions' | ForEach-Object {$_.Line}) -join "`n"
     }elseif($file.Name -in @('control-compile.log','pipe-compile.log')){
         $text=(Get-Content $file.FullName | Select-String 'cl.exe:|link.exe:|WindowsSDKVersion=|VCToolsVersion=' | ForEach-Object {$_.Line}) -join "`n"
