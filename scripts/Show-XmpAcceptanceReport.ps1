@@ -7,17 +7,45 @@ function Show-XmpAcceptanceReport($Report,[string]$OutputRoot,[string]$Language,
  $guide=if($fa){'برای آزمون: مرورگر زنده را باز کنید، به سرور واقعی متصل شوید، دریافت منابع را منتظر بمانید، منوی XMP و کلید Escape، گفتگو و جدول امتیاز خود سرور را آزمایش کنید؛ سپس قطع اتصال و خروج از بازی را بزنید و در پایان پنجرهٔ XMP را ببندید. گزارش خودکار در همین پوشه ذخیره می‌شود. اگر پیش‌نیاز کم است فقط نصب رسمی مایکروسافت را استفاده و همین آزمون را دوباره اجرا کنید.'}else{'Use Live browser to connect to a real server. Wait for resources, exercise the XMP menu and Escape, chat, and the server’s own scoreboard. Disconnect, Stop game, then close the XMP window. Reports are collected automatically here. For prerequisites use only the official Microsoft installer and rerun this same action.'}
  $labels=@{package='یکپارچگی بسته';architecture='معماری فایل‌ها';gtaFiles='فایل‌های GTA';gameVersion='نسخهٔ بازی';directX='پیش‌نیاز DirectX';gameProcess='هویت فرایند بازی';engineIPC='کنترل احرازهویت‌شده';engineReady='آمادگی موتور';connection='پذیرش اتصال';resources='پایان دریافت منابع';gameplayState='حالت درون بازی (نه تأیید گیم‌پلی)';menuVisibilityEvents='باز و بسته شدن منو';inputOwnershipEvents='تحویل مالکیت ورودی';physicalInput='ورودی فیزیکی';rendering='تصویر واقعی';chatSendReceive='تحویل رفت‌وبرگشت گفتگو';serverScoreboard='جدول امتیاز سرور';disconnect='قطع اتصال';shutdown='خروج پاک';eventCoverage='پیوستگی رویدادها';processIdentity='هویت فرایند';authenticatedIPC='کنترل احرازهویت‌شده';loadedXmpModules='ماژول‌های بارشدهٔ XMP';menuInitialization='ساخت منوی موتور';chatInputRequests='درخواست باز کردن گفتگو';chatCommandSubmission='ارسال فرمان گفتگو به مسیر اصلی';serverChatEcho='نمایش پیام دریافتی سرور';rosterSnapshot='دادهٔ واقعی فهرست بازیکنان';resourceDownloadProgress='بایت‌های مشاهده‌شدهٔ دریافت منابع'}
  $rows=foreach($key in $Report.checks.Keys){$label=if($fa -and $labels.ContainsKey($key)){$labels[$key]}else{$key};'<tr><td>'+ (Esc $label) +'<br><small dir="ltr">'+(Esc $key)+'</small></td><td class="'+(Esc $Report.checks[$key])+'">'+(Esc $Report.checks[$key])+'</td></tr>'}
- $issues=foreach($issue in $Report.issues){'<li><b>'+ (Esc $issue.component) +'</b>: '+(Esc $issue.status)+'<p dir="auto">'+(Esc $issue.reason)+'</p><p dir="auto">'+(Esc $issue.recovery)+'</p></li>'}
+ $issues=foreach($issue in $Report.issues){
+  $reason=$issue.reason;$recovery=$issue.recovery
+  if($fa){
+   $reason=if($issue.status -eq 'BLOCKED'){'در این اجرا مشاهده نشد؛ از اجرای فرایند یا آزمون ساختگی نتیجه‌گیری نمی‌شود.'}else{'بررسی این مؤلفه ناموفق بود؛ علت فنی ثبت‌شده در جزئیات زیر آمده است.'}
+   if($issue.component -eq 'gta-detection'){$reason='پوشهٔ قانونی و مجاز GTA انتخاب یا شناسایی نشد؛ بازی اجرا نشد.'}
+   if($issue.component -eq 'gta-version'){$reason='نسخهٔ انتخاب‌شده با امضای نسخهٔ کلاسیک US/EU 1.0 موتور تطبیق ندارد؛ دور زدن یا تبدیل اجرایی انجام نمی‌شود.'}
+   if($issue.component -eq 'prerequisites'){$reason='پیش‌نیاز رسمی DirectX کم است یا معماری آن نادرست است؛ نام دقیق DLL در گزارش فنی آمده است.'}
+   if($issue.eventCode){$reason=switch([int]$issue.eventCode){5{'مسیر اتصال موتور، اتصال را رد کرد.'}13{'مهلت اتصال یا دریافت منابع تمام شد.'}14{'خطای موتور یا منابع مشاهده شد.'}15{'فرایند بازی به‌طور غیرمنتظره پایان یافت.'}16{'خرابی موتور مشاهده شد.'}}}
+   $recovery=switch($issue.component){'runtime-integrity'{'بستهٔ کامل و مورد اعتماد همین نسخه را ترمیم کنید؛ DLL تکی جایگزین نکنید.'}'runtime-architecture'{'از بستهٔ کامل بومی x86 استفاده کنید، نه ترکیب فایل‌های نسخه‌های مختلف.'}'prerequisites'{'DirectX June 2010 رسمی مایکروسافت را از پیوند گزارش پیش‌نیاز نصب و همین آزمون را دوباره اجرا کنید.'}'gta-detection'{'پوشهٔ نصب قانونی GTA کلاسیک US/EU 1.0 خود را انتخاب کنید؛ هیچ بازی دانلود نمی‌شود.'}'gta-version'{'نصب پشتیبانی‌شده و قانونی GTA خود را انتخاب کنید؛ راه‌انداز اصلی باید نسخه را بپذیرد.'}'native-lifecycle'{'پیام اصلی موتور را برای کد دقیق خطا بررسی کنید؛ پس از پایان فرایند دوباره تلاش کنید. توقف اجباری یا دور زدن سازگاری انجام نمی‌شود.'}default{'عمل نام‌برده را در نشست واقعی سرور آزمایش کنید. تصویر، ورودی، گفتگو و جدول امتیاز نیازمند مشاهدهٔ شما هستند؛ منابع کش‌شده ممکن است دریافتی نداشته باشند.'}}
+  }
+  '<li><b>'+ (Esc $issue.component) +'</b>: '+(Esc $issue.status)+'<p dir="auto">'+(Esc $reason)+'</p><p dir="auto">'+(Esc $recovery)+'</p><details><summary>Technical detail / جزئیات فنی</summary><p dir="ltr">'+(Esc $issue.reason)+'</p><p dir="ltr">'+(Esc $issue.recovery)+'</p></details></li>'
+ }
+
  $timeline=foreach($e in $Events){'<tr><td>'+ (Esc $e.ms)+'</td><td>'+(Esc $e.event)+'</td><td>'+(Esc $e.a)+'</td><td>'+(Esc $e.b)+'</td><td>'+(Esc $e.c)+'</td></tr>'}
+ $feedback=if($Report.ownerObservations){'<h2>OWNER-REPORTED / '+$(if($fa){'مشاهدات شخص مالک؛ جدا از شواهد موتور'}else{'Separate from engine evidence'})+'</h2><pre dir="ltr">'+(Esc ($Report.ownerObservations|ConvertTo-Json -Depth 5))+'</pre>'}else{''}
  $direction=if($fa){'rtl'}else{'ltr'}
  $html=@"
 <!doctype html><html lang="$Language" dir="$direction"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>$(Esc $title)</title>
 <style>body{font:16px/1.7 'Segoe UI',Tahoma,sans-serif;background:#f5f4f0;color:#202a30;max-width:960px;margin:32px auto;padding:16px}h1{font-size:28px}.notice{border:2px solid #8c5c11;padding:18px;background:#fff4dc}table{border-collapse:collapse;width:100%;background:white}td,th{padding:8px;border:1px solid #d6d6d6;text-align:start}.PASS{color:#176336}.FAIL{color:#a12424}.BLOCKED{color:#72510d}small{color:#59656b}code{direction:ltr;unicode-bidi:isolate}details{margin:24px 0}li{margin:16px 0}</style>
 <h1>$(Esc $title)</h1><p class="notice">$(Esc $notice)</p><p>$(Esc $guide)</p><p>Source: <code>$(Esc $Report.sourceCommit)</code></p><table>$($rows -join '')</table>
+$feedback
 <details open><summary>$(if($fa){'علت‌ها و بازیابی / Component & recovery'}else{'Component, reason & recovery'})</summary><ul>$($issues -join '')</ul></details>
 <details><summary>$(if($fa){'گزارش رویدادهای عددی (بدون پیام گفتگو یا نام بازیکن)'}else{'Numeric event timeline (no chat text or player names)'})</summary><table dir="ltr"><tr><th>ms</th><th>event</th><th>a</th><th>b</th><th>c</th></tr>$($timeline -join '')</table></details>
 <p>$(if($fa){'اطلاعات فنی کامل به‌صورت محلی ذخیره شده است؛ هیچ گزارشی بارگذاری نمی‌شود.'}else{'Full technical evidence is saved locally. Nothing is uploaded automatically.'}) <a href="report.json">report.json</a></p></html>
 "@
  $path=Join-Path $OutputRoot 'REPORT.html';$html|Set-Content -LiteralPath $path -Encoding UTF8
  Start-Process -FilePath $path
+}
+
+function Get-XmpOwnerFeedback([string]$Language){
+ Add-Type -AssemblyName System.Windows.Forms
+ $fa=$Language -eq 'fa';$form=New-Object Windows.Forms.Form;$form.Text='XMP — owner observations';$form.Width=650;$form.Height=430;$form.StartPosition='CenterScreen';$form.AutoScaleMode='Dpi'
+ if($fa){$form.RightToLeft='Yes';$form.RightToLeftLayout=$true}
+ $intro=New-Object Windows.Forms.Label;$intro.SetBounds(18,12,595,65);$intro.Text=if($fa){'فقط آنچه در همین نشست دیدید ثبت کنید. این پاسخ‌ها گزارش شخص شماست، نه رویداد موتور یا تأیید خودکار گیم‌پلی. متن گفتگو یا نام بازیکن ثبت نمی‌شود.'}else{'Record only what you saw in THIS session. These are owner reports, not engine observations or automatic gameplay verification. No chat text or player names are collected.'};$form.Controls.Add($intro)
+ $labels=if($fa){@('نمایش منو و متن فارسی/انگلیسی','Escape و بازگشت ورودی به بازی','کلیدها و ماوس منوی XMP','ارسال و دریافت واقعی گفتگو','جدول امتیاز خود سرور','قطع اتصال و بازگشت به میزکار')}else{@('Menu rendering and Persian/English text','Escape restores game input','XMP menu keyboard/mouse handling','Actual chat send AND receive','Server-owned scoreboard','Disconnect and return to desktop')}
+ $keys=@('rendering','escapeInputRestoration','keyboardMouse','chatSendReceive','serverScoreboard','disconnectReturn');$boxes=@()
+ for($i=0;$i -lt $keys.Count;$i++){$label=New-Object Windows.Forms.Label;$label.SetBounds(18,82+$i*40,350,30);$label.Text=$labels[$i];$form.Controls.Add($label);$box=New-Object Windows.Forms.ComboBox;$box.SetBounds(380,80+$i*40,225,30);$box.DropDownStyle='DropDownList';$choices=if($fa){@('آزمایش نشد','کارکرد صحیح مشاهده شد','اشکال مشاهده شد')}else{@('Not exercised','Observed working','Observed failure')};$box.Items.AddRange([object[]]$choices);$box.SelectedIndex=0;$form.Controls.Add($box);$boxes+=,$box}
+ $button=New-Object Windows.Forms.Button;$button.SetBounds(380,330,225,32);$button.Text=if($fa){'ذخیره و نمایش گزارش'}else{'Save and open report'};$button.DialogResult='OK';$form.AcceptButton=$button;$form.Controls.Add($button)
+ $result=[ordered]@{provenance='OWNER-REPORTED; not machine-observed, not proof of message delivery';checks=[ordered]@{}}
+ try{$null=$form.ShowDialog();for($i=0;$i -lt $keys.Count;$i++){$result.checks[$keys[$i]]=@('NOT-EXERCISED','OWNER-REPORTED-WORKING','OWNER-REPORTED-FAILURE')[$boxes[$i].SelectedIndex]}}finally{$form.Dispose()}
+ return $result
 }

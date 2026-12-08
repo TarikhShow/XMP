@@ -88,6 +88,9 @@ try {
   $report.observedStates=@($events|Where-Object {$_.event -eq 'ipc'}|Select-Object -ExpandProperty c -Unique)
   $report.observedCrashEvents=@($life | Where-Object {$_.b -eq 16}).Count
   $report.observedFailureEvents=@($life | Where-Object {$_.b -in @(5,13,14,15,16)}).Count
+  $reasons=@{5='Connection rejected by the native connection path. Check the real server version/password/full-server dialog and retry in Live browser.';13='Native connection/resource timeout. Check network reachability and the engine timeout dialog; retry normally.';14='Native engine/resource error. Check the normal engine error dialog and repair the complete runtime if files are damaged.';15='Unexpected game process exit. Inspect this run exit code and retry only after the old bootstrap exits.';16='Engine crash observed. Keep this report; restart normally after process exit, and use a supported GTA/runtime without untrusted injectors.'}
+  foreach($e in $life|Where-Object {$_.b -in @(5,13,14,15,16)}){$report.issues+=@{component='native-lifecycle';status='FAIL';reason=$reasons[[int]$e.b];recovery='Use the normal engine error dialog for detailed server-specific codes. No silent retry, forced shutdown or compatibility bypass is performed.';eventCode=$e.b;revision=$e.a}}
+  if($checks.gameProcess -eq 'PASS'){$report.ownerObservations=Get-XmpOwnerFeedback $Language}
   if($report.observedCrashEvents){$report.failure='Engine crash event observed; inspect numeric lifecycle/OS-exit evidence.'}
  }
 } catch {

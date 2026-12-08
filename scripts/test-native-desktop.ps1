@@ -13,6 +13,13 @@ public static class XmpDesktopTest {
  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int w,int height,uint flags);
  [DllImport("user32.dll",EntryPoint="SendMessageTimeoutW",CharSet=CharSet.Unicode)] private static extern IntPtr ReadText(IntPtr h,uint m,IntPtr w,System.Text.StringBuilder b,uint flags,uint timeout,out IntPtr result);
  public static string Text(IntPtr h){var b=new System.Text.StringBuilder(2048);IntPtr result;if(ReadText(h,13,(IntPtr)2048,b,2,4000,out result)==IntPtr.Zero)throw new Exception("Text read timed out");return b.ToString();}
+ [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
+ [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr h,IntPtr dc);
+ [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr dc,IntPtr obj);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int DrawText(IntPtr dc,string text,int count,ref Rect rect,uint format);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h,System.Text.StringBuilder name,int count);
+ [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h,uint cmd);
+ public static string ClippedCaptions(IntPtr parent){var failures="";for(var h=GetWindow(parent,5);h!=IntPtr.Zero;h=GetWindow(h,2)){var cls=new System.Text.StringBuilder(32);GetClassName(h,cls,32);if(cls.ToString()!="STATIC"&&cls.ToString()!="BUTTON")continue;var text=Text(h);if(text.Length==0)continue;Rect client;GetClientRect(h,out client);var rect=client;bool button=cls.ToString()=="BUTTON";rect.R-=button?8:0;rect.B=0;var dc=GetDC(h);var old=SelectObject(dc,SendMessage(h,0x31,IntPtr.Zero,IntPtr.Zero));DrawText(dc,text,text.Length,ref rect,0x400|0x10|0x800);SelectObject(dc,old);ReleaseDC(h,dc);if(rect.B>client.B-(button?4:0))failures+=text+" [height "+rect.B+">"+client.B+"]; ";}return failures;}
  [DllImport("user32.dll")] public static extern IntPtr GetFocus();
  [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h,int id);
  [DllImport("user32.dll",EntryPoint="SendMessageTimeoutW",CharSet=CharSet.Unicode,SetLastError=true)] private static extern IntPtr SendText(IntPtr h,uint m,IntPtr w,string text,uint flags,uint timeout,out IntPtr result);
@@ -70,6 +77,7 @@ try{
  foreach($id in @(1,2,3,4,5,6,7,101,102,103,104,105,110,111,112,113,114,115)){$control=[XmpDesktopTest]::GetDlgItem($h,$id);$r=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect($control,[ref]$r);$null=[XmpDesktopTest]::MapWindowPoints([IntPtr]::Zero,$h,[ref]$r,2);if(!$control -or $r.L -lt 0 -or $r.T -lt 0 -or $r.R -gt $bounds.R -or $r.B -gt $bounds.B){throw "Native control clipped after actual 640x480 resize: $id"}}
  $buttonRects=@()
  foreach($id in @(1,2,3,4,5,6,7,113,114,115)){$r=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect([XmpDesktopTest]::GetDlgItem($h,$id),[ref]$r);foreach($b in $buttonRects){if($r.L -lt $b.R -and $r.R -gt $b.L -and $r.T -lt $b.B -and $r.B -gt $b.T){throw "Native action buttons overlap: $id"}};$buttonRects+=,$r}
+ $clipped=[XmpDesktopTest]::ClippedCaptions($h);if($clipped){throw ('Persian captions clipped at 640x480: '+$clipped)}
  Write-Host 'Desktop smoke: normal close'
  CloseOwner $h
  $ini=Join-Path $local 'XMP/NativeProfile/desktop.ini'
@@ -83,7 +91,7 @@ try{
  if([XmpDesktopTest]::SendMessage($list,0x18B,[IntPtr]::Zero,[IntPtr]::Zero).ToInt32() -ne 1){throw 'Favorite not restored across actual process restart'}
  Write-Host 'Desktop smoke: normal close'
  CloseOwner $h
- $record=@{classification='PASS';scope='Actual Win32 XMP favorite/search/profile persistence and normal close/restart';gta='BLOCKED';liveServerQueried=$false;connectClicked=$false;language='PASS actual fa/en captions, RTL mirroring, persistence and dialog traversal';desktopResize='PASS actual controls remain inside 640x480 window';ownerStartupMs=@($startupSamples);idleSampleWallMs=$idle.Elapsed.TotalMilliseconds;idleCpuMs=$cpuMs;workingSetBytes=$workingSet}
+ $record=@{classification='PASS';scope='Actual Win32 XMP favorite/search/profile persistence and normal close/restart';gta='BLOCKED';liveServerQueried=$false;connectClicked=$false;language='PASS actual fa/en captions, RTL mirroring, persistence, caption text extents and dialog traversal';desktopResize='PASS actual controls remain inside 640x480 window';ownerStartupMs=@($startupSamples);idleSampleWallMs=$idle.Elapsed.TotalMilliseconds;idleCpuMs=$cpuMs;workingSetBytes=$workingSet}
  $record | ConvertTo-Json | Set-Content (Join-Path $Output 'native-desktop.json')
  Write-Host ('::notice title=native-desktop::'+($record | ConvertTo-Json -Compress))
 }finally{if($process -and !$process.HasExited){$process.Kill();$process.WaitForExit()};$env:LOCALAPPDATA=$old}
