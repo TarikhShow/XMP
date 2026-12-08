@@ -1,6 +1,6 @@
 # Installed one-click owner diagnostic. Windows PowerShell 5.1+, no credentials/transcripts.
 [CmdletBinding()]
-param([string]$RuntimeRoot=$PSScriptRoot,[string]$GtaRoot,[switch]$CheckOnly,[string]$OutputRoot)
+param([string]$RuntimeRoot=$PSScriptRoot,[string]$GtaRoot,[switch]$CheckOnly,[string]$OutputRoot,[switch]$OpenReport)
 $ErrorActionPreference='Stop'
 if(!$OutputRoot){$OutputRoot=Join-Path $env:LOCALAPPDATA ('XMP\Diagnostics\'+[Guid]::NewGuid().ToString('N'))}
 if(Test-Path -LiteralPath $OutputRoot){throw 'Diagnostic output must be a new directory'}
@@ -85,5 +85,5 @@ try {
  if($report.prerequisites){$lines+=('Missing DirectX x86: '+($report.prerequisites.missing -join ', '));$lines+=('Wrong architecture/invalid: '+($report.prerequisites.invalidArchitecture -join ', '));$lines+=$report.prerequisites.instructions;$lines+=$report.prerequisites.microsoftOffline;$lines+='Re-run diagnostics after Microsoft setup to recheck.';$lines+=''}
  foreach($key in $checks.Keys){$lines+="$key : $($checks[$key])"};$lines+='';$lines+=$report.failure;$lines+='No environment, account credentials, license identifiers, player names or server addresses were collected. Rendering, physical input, chat delivery and server scoreboard need actual owner observation.'
  $lines | Set-Content -LiteralPath (Join-Path $OutputRoot 'REPORT.txt') -Encoding UTF8
- if(!$CheckOnly){Start-Process notepad.exe -ArgumentList ('"'+(Join-Path $OutputRoot 'REPORT.txt')+'"')}
+ if(!$CheckOnly -or $OpenReport){Start-Process notepad.exe -ArgumentList ('"'+(Join-Path $OutputRoot 'REPORT.txt')+'"')}
 }

@@ -27,6 +27,11 @@ void Select(){auto index=SendMessageW(servers,LB_GETCURSEL,0,0);if(index>=0&&siz
 bool Target(XmpDesktop::Endpoint& out){return XmpDesktop::Parse(Utf8(Text(address)),out);}
 void Accepted(const XmpDesktop::Endpoint& endpoint){bool favorite=false;for(const auto& r:book.rows)if(r.endpoint.text()==endpoint.text())favorite=r.favorite;if(book.save(endpoint,favorite,true)){Persist();Refresh();}}
 HWND Control(HWND parent,const wchar_t* cls,const wchar_t* text,int id,int x,int y,int w,int h,DWORD style=0){HWND control=CreateWindowExW(wcscmp(cls,L"EDIT")==0?WS_EX_CLIENTEDGE:0,cls,text,WS_CHILD|WS_VISIBLE|style,x,y,w,h,parent,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),GetModuleHandleW(nullptr),nullptr);SendMessageW(control,WM_SETFONT,reinterpret_cast<WPARAM>(font),TRUE);return control;}
+std::wstring GameStatus(){
+ const wchar_t* keys[]={L"Software\\Multi Theft Auto: San Andreas All\\1.7",L"Software\\Multi Theft Auto: San Andreas All\\1.6"};
+ for(auto key:keys){HKEY h=nullptr;if(RegOpenKeyExW(HKEY_CURRENT_USER,key,0,KEY_READ,&h)==ERROR_SUCCESS){wchar_t path[32768]{};DWORD bytes=sizeof(path),type=0;LSTATUS result=RegQueryValueExW(h,L"GTA:SA Path",nullptr,&type,reinterpret_cast<BYTE*>(path),&bytes);RegCloseKey(h);if(result==ERROR_SUCCESS&&type==REG_SZ&&bytes<sizeof(path)){DWORD attributes=GetFileAttributesW(path);if(attributes!=INVALID_FILE_ATTRIBUTES&&(attributes&FILE_ATTRIBUTE_DIRECTORY))return L"GTA path registered — use Diagnostics to verify version, files and prerequisites.";}}}
+ return L"GTA not detected in current-user MTA registration. Diagnostics checks other registrations; normal bootstrap selects GTA.";
+}
 void Create(HWND parent){
  font=CreateFontW(-16,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Segoe UI");
  wchar_t local[32768]{};GetEnvironmentVariableW(L"LOCALAPPDATA",local,32768);settings=std::wstring(local)+L"\\XMP";CreateDirectoryW(settings.c_str(),nullptr);settings+=L"\\NativeProfile";CreateDirectoryW(settings.c_str(),nullptr);settings+=L"\\desktop.ini";
@@ -47,6 +52,7 @@ void Create(HWND parent){
  const wchar_t* titles[]={L"Start / focus game",L"Disconnect",L"Stop game",L"Live browser",L"Engine settings",L"In-game XMP menu",L"Connect address"};
  for(int i=0;i<7;++i)Control(parent,L"BUTTON",titles[i],i==6?7:i+1,20+(i%4)*188,450+(i/4)*38,178,30,WS_TABSTOP);
  Control(parent,L"BUTTON",L"Diagnostics / GTA check",113,208,488,178,30,WS_TABSTOP);
+ Control(parent,L"STATIC",GameStatus().c_str(),0,20,557,739,24);
  Control(parent,L"STATIC",L"Chat uses the existing game chat (T). Server-defined scoreboard bindings/resources stay unchanged.",0,20,531,739,24);
  for(unsigned i=0;i<64;++i){auto key=L"server"+std::to_wstring(i);auto value=Utf8(Read(L"servers",key.c_str()));auto end=value.find('|');XmpDesktop::Endpoint e;if(end!=std::string::npos&&XmpDesktop::Parse(value.substr(0,end),e)){bool favorite=value.substr(end)=="|1|0"||value.substr(end)=="|1|1";bool recent=value.substr(end)=="|1|1"||value.substr(end)=="|0|1";book.save(e,favorite,recent);}}
  Refresh();

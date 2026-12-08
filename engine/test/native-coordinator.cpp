@@ -36,6 +36,8 @@ int main(){
  failure.observe(Event::Disconnected);failure.observe(Event::ShutdownRequested);test(failure.observe(Event::ConnectRequested)==Outcome::Rejected);
  // Every invalid enum rejects without state mutation.
  for(unsigned i=17;i<1024;++i){auto f=ready();test(f.observe(static_cast<Event>(i))==Outcome::Rejected);test(f.state()==State::Ready);}
+ {std::array<unsigned char,32> token{};Validator nickname(token);Request n{};n.id=1;n.op=Op::SetNickname;n.bytes=5;std::memcpy(n.payload,"Owner",5);test(nickname.check(n,sizeof(n))==Result::Ok);
+ n.id=2;n.payload[0]=' ';test(nickname.check(n,sizeof(n))==Result::Invalid);n.payload[0]='O';n.port=1;test(nickname.check(n,sizeof(n))==Result::Invalid);n.port=0;n.bytes=23;test(nickname.check(n,sizeof(n))==Result::Invalid);}
  std::array<unsigned char,32> key{};key.fill(0xa5);Validator validator(key);Request r{};r.id=1;r.token=key;
  test(validator.check(r,sizeof(r)-1)==Result::Invalid);test(validator.check(r,sizeof(r)+1)==Result::Invalid);
  auto bad=r;bad.version=3;test(validator.check(bad,sizeof(bad))==Result::VersionMismatch);
