@@ -9,8 +9,11 @@ RunSetup
 $version=Join-Path $root "versions\$build"
 & (Join-Path $version 'Manage-XmpRuntime.ps1') -Action Verify -Destination $version
 $diagnostic=Join-Path $env:TEMP ('XMP-diagnostic-'+[Guid]::NewGuid().ToString('N'))
+$oldModules=$env:PSModulePath
+$env:PSModulePath="$env:WINDIR\System32\WindowsPowerShell\v1.0\Modules"
 & "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File (Join-Path $version 'Invoke-XmpGameDiagnostic.ps1') -CheckOnly -OutputRoot $diagnostic
-if($LASTEXITCODE -ne 0){throw 'Installed Windows PowerShell diagnostic did not execute'}
+$diagnosticExit=$LASTEXITCODE;$env:PSModulePath=$oldModules
+if($diagnosticExit -ne 0){throw 'Installed Windows PowerShell diagnostic did not execute'}
 $diagnosis=Get-Content (Join-Path $diagnostic 'report.json') -Raw | ConvertFrom-Json
 if($diagnosis.checks.package -ne 'PASS' -or $diagnosis.checks.architecture -ne 'PASS' -or $diagnosis.checks.engineIPC -ne 'BLOCKED'){throw 'Installed diagnostic integrity/architecture or honest no-game gating failed'}
 $extra=Join-Path $version 'owner-unrelated.txt' ;Set-Content $extra 'retain'

@@ -2,6 +2,8 @@
 param([ValidateSet('Install','Uninstall')][string]$Action,[Parameter(Mandatory=$true)][string]$Root,[Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{12}$')][string]$Build,[string]$Payload,[string]$LogPath)
 $ErrorActionPreference='Stop'
 trap { if($LogPath){($_ | Out-String) | Set-Content -LiteralPath $LogPath}; throw }
+# PowerShell 7 callers can export an incompatible PSModulePath to Windows PowerShell.
+Import-Module (Join-Path $PSHOME 'Modules\Microsoft.PowerShell.Utility') -Force
 $rootPath=[IO.Path]::GetFullPath($Root).TrimEnd('\')
 if($rootPath -eq [IO.Path]::GetPathRoot($rootPath).TrimEnd('\')){throw 'Refusing drive root'}
 function NoLink([string]$Path){$p=[IO.Path]::GetFullPath($Path);while($p){if((Test-Path -LiteralPath $p) -and ((Get-Item -LiteralPath $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Reparse installation/config path refused'};$p=[IO.Path]::GetDirectoryName($p)}}
