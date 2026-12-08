@@ -24,7 +24,7 @@ bool Persist(){
 }
 void Refresh(){
  visible=book.filter(Utf8(Text(search)),int(SendMessageW(filter,CB_GETCURSEL,0,0)));SendMessageW(servers,LB_RESETCONTENT,0,0);
- for(auto i:visible){const auto& r=book.rows[i];auto line=(r.favorite?L"[Favorite] ":L"")+L"\u2066"+Wide(r.endpoint.text())+L"\u2069"+(r.recent?L"  | previously accepted":L"  | saved, not checked");SendMessageW(servers,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(XmpLocale::Translate(line).c_str()));}
+ for(auto i:visible){const auto& r=book.rows[i];auto line=std::wstring(r.favorite?L"[Favorite] ":L"")+L"\u2066"+Wide(r.endpoint.text())+L"\u2069"+(r.recent?L"  | previously accepted":L"  | saved, not checked");SendMessageW(servers,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(XmpLocale::Translate(line).c_str()));}
 }
 void Select(){auto index=SendMessageW(servers,LB_GETCURSEL,0,0);if(index>=0&&size_t(index)<visible.size())SetWindowTextW(address,Wide(book.rows[visible[size_t(index)]].endpoint.text()).c_str());}
 bool Target(XmpDesktop::Endpoint& out){return XmpDesktop::Parse(Utf8(Text(address)),out);}
