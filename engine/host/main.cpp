@@ -13,6 +13,7 @@
 #include <cstdio>
 #include "../native/ControlClient.h"
 #include "Desktop.h"
+#include "AcceptedConnection.h"
 #pragma comment(lib,"bcrypt.lib")
 #pragma comment(lib,"user32.lib")
 namespace {
@@ -155,13 +156,16 @@ void Worker(){
       if(request.op==Op::Diagnostics){unsigned long long a=0,b=0,c=0,d=0,e=0,f=0,g=0;if(std::sscanf(response.payload,"%llu,%llu,%llu,%llu,%llu,%llu,%llu",&a,&b,&c,&d,&e,&f,&g)==7){Evidence("menu",a,b);Evidence("input",c,d,e);Evidence("actions",f,g);}}
      }
     }
-    if(op==7)awaitingAcceptance=result==Result::Queued;
+    if(op==7){attemptAfter=XmpDesktop::ConnectRevision(response,attemptAfter);awaitingAcceptance=result==Result::Queued&&attemptAfter!=0;}
     if(request.op==Op::Shutdown&&result==Result::Queued)quitRequested=true;
     if(result==Result::Ok||result==Result::Queued){
      observed=response.state;
      bool acceptedNow=false;
      for(unsigned i=0;i<response.eventCount;++i){const auto& e=response.events[i];
-      if(awaitingAcceptance&&e.revision>attemptAfter&&e.event==Event::Accepted)acceptedNow=true;
+      if(awaitingAcceptance&&e.revision>attemptAfter){
+       if(e.event==Event::Accepted){acceptedNow=true;awaitingAcceptance=false;}
+       else if(e.event==Event::ConnectRequested||e.event==Event::DisconnectRequested||e.event==Event::Disconnected||e.event==Event::ShutdownRequested||e.event==Event::Rejected||e.event==Event::EngineError||e.event==Event::Timeout||e.event==Event::UnexpectedExit||e.event==Event::Crash)awaitingAcceptance=false;
+      }
       if(e.revision>seenRevision&&e.event==Event::Disconnected)PostMessageW(window,WM_APP+5,0,0);
      }
      seenRevision=response.revision;
