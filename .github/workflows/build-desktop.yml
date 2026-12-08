@@ -68,6 +68,9 @@ jobs:
           if-no-files-found: warn
           path: dist/native-owner-ui/
   native-validation:
+    permissions:
+      contents: read
+      actions: read
     if: ${{ inputs.native_validation && !inputs.evidence_run && !inputs.installer_run }}
     uses: ./.github/workflows/validate-native-windows.yml
     with:
