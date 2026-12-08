@@ -27,6 +27,10 @@ try {
             $summary.windowsIPC='PASS'
         }else{$summary.control='PASS'}
     }
+    $summary.acceptanceFailurePath='FAIL'
+    & "$env:WINDIR/System32/WindowsPowerShell/v1.0/powershell.exe" -NoProfile -ExecutionPolicy Bypass -File ./scripts/test-acceptance-evidence.ps1 -Output $out 2>&1 | Tee-Object "$out/acceptance-run.log"
+    if($LASTEXITCODE -ne 0){throw "Windows PowerShell 5.1 acceptance tests failed"}
+    $summary.acceptanceFailurePath='PASS Windows PowerShell; synthetic classification fixtures separately labeled'
     # Fail fast on real Win32 desktop compile/controls; independent of the full engine build.
     $summary.desktop='FAIL'
     $batch=Join-Path $out 'desktop.cmd'
@@ -35,8 +39,6 @@ try {
     if($LASTEXITCODE -ne 0){throw 'Native desktop compilation failed'}
     & ./scripts/test-native-desktop.ps1 -Executable "$out/XMP.exe" -Output $out
     $summary.desktop='PASS (actual Win32 controls, no game)'
-    & "$env:WINDIR/System32/WindowsPowerShell/v1.0/powershell.exe" -NoProfile -ExecutionPolicy Bypass -File ./scripts/test-acceptance-evidence.ps1 -Output $out 2>&1 | Tee-Object "$out/acceptance-run.log"
-    if($LASTEXITCODE -ne 0){throw "Windows PowerShell 5.1 acceptance tests failed"}
-    $summary.acceptanceFailurePath='PASS Windows PowerShell; synthetic classification fixtures separately labeled'
+
 } catch { $summary.failure=$_.Exception.Message; throw }
 finally { $summary | ConvertTo-Json -Depth 6 | Set-Content "$out/validation.json" }
