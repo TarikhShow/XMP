@@ -9,7 +9,7 @@ using System.Runtime.InteropServices;
 public static class XmpOwnerUI {
  [StructLayout(LayoutKind.Sequential)] public struct Rect {public int L,T,R,B;}
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr parent,IntPtr after,string cls,string title);
- [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h,System.Text.StringBuilder text,int size);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode,EntryPoint="SendMessageTimeoutW")] public static extern IntPtr ReadText(IntPtr h,uint message,IntPtr size,System.Text.StringBuilder text,uint flags,uint timeout,out IntPtr result);
  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h,out Rect r);
  [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h,IntPtr dc,uint flags);
  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);
@@ -43,11 +43,11 @@ try {
   $deadline=[DateTime]::UtcNow.AddSeconds(70);$blocked=$false
   do{
    $label=[XmpOwnerUI]::FindWindowEx($handle,[IntPtr]::Zero,'STATIC',$null)
-   $text=New-Object Text.StringBuilder 2048;$null=[XmpOwnerUI]::GetWindowText($label,$text,2048)
+   $text=New-Object Text.StringBuilder 2048;$read=[IntPtr]::Zero;$null=[XmpOwnerUI]::ReadText($label,0xD,[IntPtr]2048,$text,2,1000,[ref]$read)
    if($text.ToString().StartsWith('Launch blocked by prerequisite/integrity preflight')){$blocked=$true;break}
    Start-Sleep -Milliseconds 100
   }while([DateTime]::UtcNow -lt $deadline)
-  if(!$blocked){throw 'Native missing-prerequisite launch gate not observed'}
+  if(!$blocked){throw ('Native missing-prerequisite launch gate not observed; owner status: '+$text.ToString())}
  }
  $r=New-Object XmpOwnerUI+Rect
  if(![XmpOwnerUI]::GetWindowRect($handle,[ref]$r)){throw 'Window dimensions unavailable'}
