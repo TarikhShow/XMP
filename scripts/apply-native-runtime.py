@@ -50,6 +50,9 @@ PATCHES = {
  'Client/core/CConnectManager.h': [(
   '    bool WasQuickConnect() const noexcept { return m_quickConnect; }',
   '    const std::string& GetTargetHost() const { return m_strHost; }\n    unsigned short GetTargetPort() const { return m_usPort; }\n    bool WasQuickConnect() const noexcept { return m_quickConnect; }')],
+ 'Client/core/CChat.cpp': [CORE_INCLUDE,
+  ('                CCommands::GetSingleton().Execute(m_strCommand.c_str(), m_strInputText.c_str());', '            {\n                if (m_strCommand == \"chatboxsay\") XmpNative::RecordChatSubmission();\n                CCommands::GetSingleton().Execute(m_strCommand.c_str(), m_strInputText.c_str());\n            }'),
+ ],
  'Client/core/CConnectManager.cpp': [CORE_INCLUDE,
   ('bool CConnectManager::Abort()\n{', 'bool CConnectManager::Abort()\n{\n    const bool xmpWasConnecting = m_bIsConnecting;'),
   ('    m_bIsConnecting = true;', '    XmpNative::Observe(XmpNative::Event::ConnectRequested);\n    m_bIsConnecting = true;'),
@@ -110,6 +113,7 @@ PATCHES = {
     if (command == mtasa::CMD_ALWAYS_SHOW_TRANSFERBOX)'''),
  ],
  'Client/mods/deathmatch/logic/CPacketHandler.cpp': [GAME_INCLUDE,
+  ('                    g_pCore->ChatEchoColor(szMessage, ucRed, ucGreen, ucBlue, bColorCoded);', '                    XmpNative::GameAudit(XmpNative::ChatEchoAudit);\n                    g_pCore->ChatEchoColor(szMessage, ucRed, ucGreen, ucBlue, bColorCoded);'),
   ('    g_pClientGame->m_Status = CClientGame::STATUS_JOINED;', '    g_pClientGame->m_Status = CClientGame::STATUS_JOINED;\n    XmpNative::GameEvent(XmpNative::Event::Accepted);'),
  ],
  'Client/mods/deathmatch/logic/CClientGame.h': [('    bool m_bTriggeredIngameAndConnected;', '    bool m_bTriggeredIngameAndConnected;\n    bool m_xmpGameplayObserved = false;')],

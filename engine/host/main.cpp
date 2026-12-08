@@ -94,7 +94,7 @@ void Worker(){
   if(op==4||op==7||op==8){std::lock_guard<std::mutex> lock(intentMutex);work=queuedIntent;}
   if(op==2||op==3)pending=0;
   if(op==4||op==5||op==7){if(!game){pending=op;pendingIntent=work;op=1;}}
-  if(op==8&&!game){PostMessageW(window,WM_APP+4,2,0);Show(L"Profile saved locally. It will be applied when you Connect address; engine settings remain authoritative.");op=0;}
+  if(op==8&&!game){PostMessageW(window,WM_APP+4,work.nick.empty()?2:3,0);Show(L"Profile saved locally. It will be applied when you Connect address; engine settings remain authoritative.");op=0;}
   if(game&&pending&&(observed==State::Ready||observed==State::Error)&&!op){op=pending;work=pendingIntent;pending=0;}
 
   if(op==1&&game)FocusGame(gamePid);
@@ -148,7 +148,7 @@ void Worker(){
      Request nick{};nick.id=++id;nick.op=Op::SetNickname;nick.bytes=static_cast<unsigned short>(work.nick.size());std::memcpy(nick.payload,work.nick.data(),work.nick.size());Response ack{};
      const auto result=Exchange(gamePid,nick,ack);
      PostMessageW(window,WM_APP+4,result==Result::Ok?1:0,0);
-     if(result!=Result::Ok){Show(L"Nickname was not applied. Disconnect first or check the MTA nickname restrictions; no engine action started. Local draft is retained.");continue;}
+     if(result!=Result::Ok){Show(L"Nickname confirmation was rejected or unavailable. A timed-out request may have applied; no following action was requested. Check engine status or disconnect and retry. Local draft is retained.");continue;}
     }
     if(op==8){if(work.nick.empty())PostMessageW(window,WM_APP+4,2,0);continue;}
     Request request{};request.id=++id;request.op=op==7?Op::Connect:op==2?Op::Disconnect:op==3?Op::Shutdown:op==4?Op::Browser:op==5?Op::ShowSettings:op==6?Op::OpenMenu:(diagnostic&&++polls%2==0)?Op::Diagnostics:Op::Status;Response response{};
@@ -160,8 +160,8 @@ void Worker(){
      Evidence("ipc",static_cast<unsigned>(request.op),static_cast<unsigned>(result),static_cast<unsigned>(response.state));
      if(result==Result::Ok||result==Result::Queued){
       for(unsigned i=0;i<response.eventCount;++i){const auto& e=response.events[i];if(e.revision>lastRevision){if(e.revision>lastRevision+1)Evidence("gap",lastRevision,e.revision);Evidence("lifecycle",e.revision,static_cast<unsigned>(e.event),static_cast<unsigned>(e.state));lastRevision=e.revision;}}
-      if(request.op==Op::Diagnostics){unsigned long long a=0,b=0,c=0,d=0,e=0,f=0,g=0;if(std::sscanf(response.payload,"%llu,%llu,%llu,%llu,%llu,%llu,%llu",&a,&b,&c,&d,&e,&f,&g)==7){Evidence("menu",a,b);Evidence("input",c,d,e);Evidence("actions",f,g);unsigned long long init=0,available=0,total=0,count=0,downloaded=0,bytes=0,transferring=0;
-       if(std::sscanf(response.payload,"%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu",&a,&b,&c,&d,&e,&f,&g,&init,&available,&total,&count,&downloaded,&bytes,&transferring)==14){Evidence("menuInitialized",init);Evidence("roster",available,total,count);Evidence("download",downloaded,bytes,transferring);}}}
+      if(request.op==Op::Diagnostics){unsigned long long a=0,b=0,c=0,d=0,e=0,f=0,g=0;if(std::sscanf(response.payload,"%llu,%llu,%llu,%llu,%llu,%llu,%llu",&a,&b,&c,&d,&e,&f,&g)==7){Evidence("menu",a,b);Evidence("input",c,d,e);Evidence("actions",f,g);unsigned long long init=0,available=0,total=0,count=0,downloaded=0,bytes=0,transferring=0,sent=0,echoed=0;
+       if(std::sscanf(response.payload,"%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu",&a,&b,&c,&d,&e,&f,&g,&init,&available,&total,&count,&downloaded,&bytes,&transferring,&sent,&echoed)==16){Evidence("chat",sent,echoed);Evidence("menuInitialized",init);Evidence("roster",available,total,count);Evidence("download",downloaded,bytes,transferring);}}}
      }
     }
     if(op==7){attemptAfter=XmpDesktop::ConnectRevision(response,attemptAfter);awaitingAcceptance=result==Result::Queued&&attemptAfter!=0;}
@@ -182,7 +182,7 @@ void Worker(){
      for(unsigned i=0;i<response.eventCount;++i){if(response.events[i].event==Event::Crash)crashReported=true;if(response.events[i].event==Event::ShutdownRequested)quitRequested=true;}
      if(op==4||op==5||op==6)FocusGame(gamePid);
      std::wstring text=L"Native engine: ";text+=L"{state:"+std::to_wstring(unsigned(response.state))+L"}";text+=L" | revision "+std::to_wstring(response.revision);
-     if(response.bytes&&request.op!=Op::Diagnostics){int chars=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,response.payload,response.bytes,nullptr,0);if(chars>0){std::wstring detail(chars,0);MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,response.payload,response.bytes,detail.data(),chars);text+=L"\r\n"+detail;}}if(quitRequested)text+=L" | shutdown requested, awaiting process exit";Show(text);}
+     if(response.bytes&&request.op!=Op::Diagnostics){int chars=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,response.payload,response.bytes,nullptr,0);if(chars>0){std::wstring detail(chars,0);MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,response.payload,response.bytes,detail.data(),chars);text+=L"\r\n\x1f"+detail;}}if(quitRequested)text+=L" | shutdown requested, awaiting process exit";Show(text);}
     else {if(op>=2)PostMessageW(window,WM_APP+7,static_cast<WPARAM>(result),0);Show(L"Native control unavailable/rejected (code "+std::to_wstring(unsigned(result))+L"). Engine state unknown; no forced termination.");}
    }
   }else if(op>=2&&op<=6)Show(L"Start XMP and wait for an authenticated engine before using this command.");
@@ -214,10 +214,10 @@ LRESULT CALLBACK Procedure(HWND h,UINT msg,WPARAM wp,LPARAM lp){
   if(op>=1&&op<=6){Queue(op);return 0;}
  }
  if(msg==WM_APP+2){auto* accepted=reinterpret_cast<XmpDesktop::Endpoint*>(lp);if(accepted){Desktop::Accepted(*accepted);delete accepted;}return 0;}
- if(msg==WM_APP+4){SetWindowTextW(Desktop::profileStatus,XmpLocale::Translate(wp==2?L"Saved locally; blank draft keeps the engine nickname.":wp?L"Engine nickname applied; native save requested.":L"Engine rejected nickname. Local draft retained.").c_str());return 0;}
+ if(msg==WM_APP+4){SetWindowTextW(Desktop::profileStatus,XmpLocale::Translate(wp==3?L"Profile saved locally. It will be applied when you Connect address; engine settings remain authoritative.":wp==2?L"Saved locally; blank draft keeps the engine nickname.":wp?L"Engine nickname applied; native save requested.":L"Engine rejected nickname. Local draft retained.").c_str());return 0;}
  if(msg==WM_APP+7){Dialog(h,(L"The authenticated engine did not accept this action (code "+std::to_wstring(wp)+L"). Disconnect before connecting/browsing again; wait for Ready. If control timed out, engine state is unknown. No action success or forced shutdown is inferred.").c_str(),L"XMP action not completed",MB_OK|MB_ICONINFORMATION);return 0;}
  if(msg==WM_APP+5){ShowWindow(h,SW_RESTORE);SetForegroundWindow(h);return 0;}
- if(msg==WM_APP+1){std::lock_guard<std::mutex> lock(statusMutex);auto text=XmpLocale::Translate(status);for(unsigned i=0;i<11;++i){auto key=L"{state:"+std::to_wstring(i)+L"}";auto pos=text.find(key);if(pos!=std::wstring::npos)text.replace(pos,key.size(),XmpLocale::State(i));}SetWindowTextW(label,text.c_str());return 0;}
+ if(msg==WM_APP+1){std::lock_guard<std::mutex> lock(statusMutex);auto raw=status.find(L'\x1f');auto text=XmpLocale::Translate(status.substr(0,raw));for(unsigned i=0;i<11;++i){auto key=L"{state:"+std::to_wstring(i)+L"}";auto pos=text.find(key);if(pos!=std::wstring::npos)text.replace(pos,key.size(),XmpLocale::State(i));}if(raw!=std::wstring::npos)text+=status.substr(raw+1);SetWindowTextW(label,text.c_str());return 0;}
  if(msg==WM_CLOSE){if(Dialog(h,L"Close the native owner? This does NOT kill GTA. Use Stop game first and wait for confirmed process exit.",L"XMP",MB_OKCANCEL|MB_ICONINFORMATION)==IDOK)DestroyWindow(h);return 0;}
  if(msg==WM_DESTROY){running=false;SetEvent(wake);PostQuitMessage(0);return 0;}return DefWindowProcW(h,msg,wp,lp);
 }

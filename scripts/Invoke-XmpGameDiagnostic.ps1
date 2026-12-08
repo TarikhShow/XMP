@@ -1,8 +1,11 @@
 ﻿# Installed one-click owner diagnostic. Windows PowerShell 5.1+, no credentials/transcripts.
 [CmdletBinding()]
-param([string]$RuntimeRoot=$PSScriptRoot,[string]$GtaRoot,[switch]$CheckOnly,[string]$OutputRoot,[switch]$OpenReport)
+param([string]$RuntimeRoot=$PSScriptRoot,[string]$GtaRoot,[switch]$CheckOnly,[string]$OutputRoot,[switch]$OpenReport,[ValidateSet('en','fa')][string]$Language)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'Read-XmpAcceptanceEvidence.ps1')
+. (Join-Path $PSScriptRoot 'Show-XmpAcceptanceReport.ps1')
+if(!$Language){$profile=Join-Path $env:LOCALAPPDATA 'XMP/NativeProfile/desktop.ini';$Language=if((Test-Path $profile) -and (Get-Content $profile -Raw) -match '(?m)^language=fa\s*$'){'fa'}else{'en'}}
+$events=@()
 $component='runtime-integrity'
 $recovery='Repair the complete candidate runtime using its trusted package; never replace individual DLLs.'
 if(!$OutputRoot){$OutputRoot=Join-Path $env:LOCALAPPDATA ('XMP\Diagnostics\'+[Guid]::NewGuid().ToString('N'))}
@@ -47,7 +50,7 @@ try {
  }
  if(!$GtaRoot -and !$CheckOnly){
   Add-Type -AssemblyName System.Windows.Forms
-  $picker=New-Object Windows.Forms.FolderBrowserDialog;$picker.Description='Select your legitimate supported GTA: San Andreas installation (not the XMP folder).';if($picker.ShowDialog() -eq 'OK'){$GtaRoot=$picker.SelectedPath};$picker.Dispose()
+  $picker=New-Object Windows.Forms.FolderBrowserDialog;$picker.Description=if($Language -eq 'fa'){'پوشهٔ نصب قانونی و پشتیبانی‌شدهٔ GTA را انتخاب کنید (نه پوشهٔ XMP).'}else{'Select your legitimate supported GTA: San Andreas installation (not the XMP folder).'};if($picker.ShowDialog() -eq 'OK'){$GtaRoot=$picker.SelectedPath};$picker.Dispose()
  }
  if(!$GtaRoot){$report.failure='No authorized GTA folder selected; no game was launched.';return}
  $component='gta-files'
@@ -64,6 +67,9 @@ try {
  if($CheckOnly){return}
  $component='native-bootstrap-and-session';$recovery='Check the normal GTA selection/compatibility prompt and the XMP status area; confirm the selected GTA folder matches this report. Disconnect and Stop game normally; never kill it to manufacture a clean exit.'
  Write-Host 'XMP will start automatically. Select this GTA installation in the normal engine prompt if asked. Use Servers, play, use the XMP menu/chat/scoreboard, disconnect and Stop game. Close the XMP owner last to finish the report. The diagnostic never force-kills GTA.'
+ Add-Type -AssemblyName System.Windows.Forms
+ $instruction=if($Language -eq 'fa'){'بازی از مسیر اصلی XMP اجرا می‌شود. به سرور واقعی متصل شوید؛ منابع، منوی XMP، Escape، گفتگو و جدول امتیاز سرور را آزمایش کنید. سپس قطع اتصال، خروج از بازی و در پایان بستن پنجرهٔ XMP را انجام دهید. گزارش خودکار باز می‌شود.'}else{'XMP will launch the actual game. Connect to a real server, exercise resources, XMP menu/Escape, chat and server scoreboard. Disconnect, Stop game, then close XMP last. The evidence report opens automatically.'}
+ if([Windows.Forms.MessageBox]::Show($instruction,'XMP — Real Game Acceptance','OKCancel','Information') -ne 'OK'){$report.failure='Owner cancelled before game launch.';return}
  $old=$env:XMP_DIAGNOSTIC_DIR;$oldGame=$env:XMP_DIAGNOSTIC_GTA
  try {$env:XMP_DIAGNOSTIC_GTA=$gta;$env:XMP_DIAGNOSTIC_DIR=[IO.Path]::GetFullPath($OutputRoot);$owner=Start-Process -FilePath (Join-Path $runtime 'XMP.exe') -ArgumentList '--diagnose' -WorkingDirectory $runtime -PassThru -Wait;$report.ownerExitCode=$owner.ExitCode}finally{$env:XMP_DIAGNOSTIC_DIR=$old;$env:XMP_DIAGNOSTIC_GTA=$oldGame}
  $log=Join-Path $OutputRoot 'events.jsonl'
@@ -101,5 +107,5 @@ try {
  foreach($issue in $report.issues){$lines+=('['+$issue.status+'] '+$issue.component+': '+$issue.reason);$lines+=('Recovery: '+$issue.recovery)}
  foreach($key in $checks.Keys){$lines+="$key : $($checks[$key])"};$lines+='';$lines+=$report.failure;$lines+='No environment, account credentials, license identifiers, player names or server addresses were collected. Rendering, physical input, chat delivery and server scoreboard need actual owner observation.'
  $lines | Set-Content -LiteralPath (Join-Path $OutputRoot 'REPORT.txt') -Encoding UTF8
- if(!$CheckOnly -or $OpenReport){Start-Process notepad.exe -ArgumentList ('"'+(Join-Path $OutputRoot 'REPORT.txt')+'"')}
+ if(!$CheckOnly -or $OpenReport){Show-XmpAcceptanceReport $report $OutputRoot $Language $events}
 }

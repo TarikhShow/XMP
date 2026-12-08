@@ -12,6 +12,8 @@
 namespace XmpNative {
 static Coordinator coordinator;
 static std::atomic<bool> crashObserved{false};
+static std::atomic<unsigned long long> chatSubmitted{0},chatEchoed{0};
+void RecordChatSubmission(){++chatSubmitted;}
 static PipeServer control;
 static bool started=false, shutdownPending=false, cooperativeShutdown=false, homePending=false;
 bool CooperativeShutdown(){return cooperativeShutdown;}
@@ -48,7 +50,7 @@ static Response Dispatch(const Request& request) {
         auto* mod=core.GetModManager();
         bool available=mod&&mod->IsLoaded()&&mod->TriggerCommand(SnapshotCommand,sizeof(SnapshotCommand)-1,&query,sizeof(query));
         // Numeric, privacy-preserving observations, not a simulated roster or chat delivery claim.
-        ::_snprintf_s(response.payload,sizeof(response.payload),_TRUNCATE,"%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%u,%u,%u,%llu,%llu,%u",a.opens,a.closes,a.coreClaims,a.modRestores,a.focusLosses,a.chatRequests,a.rosterSnapshots,a.created,unsigned(available),snapshot.total,snapshot.count,static_cast<unsigned long long>(snapshot.downloaded),static_cast<unsigned long long>(snapshot.downloadTotal),unsigned(snapshot.transferring));
+        ::_snprintf_s(response.payload,sizeof(response.payload),_TRUNCATE,"%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%u,%u,%u,%llu,%llu,%u,%llu,%llu",a.opens,a.closes,a.coreClaims,a.modRestores,a.focusLosses,a.chatRequests,a.rosterSnapshots,a.created,unsigned(available),snapshot.total,snapshot.count,static_cast<unsigned long long>(snapshot.downloaded),static_cast<unsigned long long>(snapshot.downloadTotal),unsigned(snapshot.transferring),chatSubmitted.load(),chatEchoed.load());
         response.bytes=static_cast<unsigned short>(std::strlen(response.payload));break;
     }
     case Op::Settings: {
@@ -129,6 +131,7 @@ __declspec(dllexport)
 #endif
 void __cdecl XmpNativeObserve(unsigned version,unsigned event) {
     if(version!=XmpNative::Version)return;
+    if(event==XmpNative::ChatEchoAudit){++XmpNative::chatEchoed;return;}
     using E=XmpNative::Event;
     // Exception callback may be off-thread: never touch GUI/coordinator or wait here.
     if(static_cast<E>(event)==E::Crash){XmpNative::crashObserved.store(true,std::memory_order_relaxed);return;}

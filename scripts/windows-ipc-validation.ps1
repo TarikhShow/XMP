@@ -35,5 +35,7 @@ try {
     if($LASTEXITCODE -ne 0){throw 'Native desktop compilation failed'}
     & ./scripts/test-native-desktop.ps1 -Executable "$out/XMP.exe" -Output $out
     $summary.desktop='PASS (actual Win32 controls, no game)'
+    & ./scripts/test-acceptance-evidence.ps1 -Output $out
+    $summary.acceptanceFailurePath='PASS Windows PowerShell; synthetic classification fixtures separately labeled'
 } catch { $summary.failure=$_.Exception.Message; throw }
 finally { $summary | ConvertTo-Json -Depth 6 | Set-Content "$out/validation.json" }

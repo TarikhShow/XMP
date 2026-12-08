@@ -7,6 +7,8 @@ function Read-XmpAcceptanceEvidence([object[]]$Events) {
  $checks.loadedXmpModules=if(@($Events|Where-Object {$_.event -eq 'modules' -and $_.c -eq 1 -and ($_.b -band 31) -eq 31}).Count){'PASS'}else{'BLOCKED'}
  $checks.menuInitialization=if(@($Events|Where-Object {$_.event -eq 'menuInitialized' -and $_.a -gt 0}).Count){'PASS'}else{'BLOCKED'}
  $checks.chatInputRequests=if(@($Events|Where-Object {$_.event -eq 'actions' -and $_.a -gt 0}).Count){'PASS'}else{'BLOCKED'}
+ $checks.chatCommandSubmission=if(@($Events|Where-Object {$_.event -eq 'chat' -and $_.a -gt 0}).Count){'PASS'}else{'BLOCKED'}
+ $checks.serverChatEcho=if(@($Events|Where-Object {$_.event -eq 'chat' -and $_.b -gt 0}).Count){'PASS'}else{'BLOCKED'}
  $checks.rosterSnapshot=if(@($Events|Where-Object {$_.event -eq 'roster' -and $_.a -eq 1 -and $_.b -gt 0 -and $_.c -gt 0}).Count){'PASS'}else{'BLOCKED'}
  $checks.resourceDownloadProgress=if(@($Events|Where-Object {$_.event -eq 'download' -and $_.a -gt 0 -and $_.b -gt 0 -and $_.a -le $_.b}).Count){'PASS'}else{'BLOCKED'}
  # Absence of bytes may mean a cached/no-file server, not a failed download.

@@ -9,6 +9,7 @@ namespace XmpNative {
 inline unsigned long long ClockMs() { return static_cast<unsigned long long>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count()); }
 constexpr std::uint32_t Magic = 0x32504d58; // XMP2
 constexpr std::uint16_t Version = 2;
+constexpr unsigned ChatEchoAudit = 0xff01; // Audit only, never a lifecycle event or packet change.
 enum class Op : std::uint16_t { Status = 1, Connect, Disconnect, Settings, OpenMenu, Shutdown, Browser, ShowSettings, Diagnostics, SetNickname };
 enum class Result : std::uint16_t { Ok, Queued, Invalid, VersionMismatch, Unauthorized, Replay, InvalidState, Unavailable, Timeout, PeerLost };
 #pragma pack(push, 1)

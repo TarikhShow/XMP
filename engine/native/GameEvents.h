@@ -3,7 +3,7 @@
 #include <windows.h>
 #include "Protocol.h"
 namespace XmpNative {
-inline void GameEvent(Event event) {
+inline void GameAudit(unsigned event) {
     // Resolve per call: do not retain a function pointer across core unload.
 #ifdef MTA_DEBUG
     auto core=GetModuleHandleW(L"core_d.dll");
@@ -13,6 +13,7 @@ inline void GameEvent(Event event) {
     if(!core)return;
     using Observe=void (__cdecl*)(unsigned, unsigned);
     auto fn=reinterpret_cast<Observe>(GetProcAddress(core,"XmpNativeObserve"));
-    if(fn)fn(Version,static_cast<unsigned>(event));
+    if(fn)fn(Version,event);
 }
+inline void GameEvent(Event event){GameAudit(static_cast<unsigned>(event));}
 }
