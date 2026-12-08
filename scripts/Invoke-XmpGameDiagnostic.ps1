@@ -69,7 +69,9 @@ try {
  Write-Host 'XMP will start automatically. Select this GTA installation in the normal engine prompt if asked. Use Servers, play, use the XMP menu/chat/scoreboard, disconnect and Stop game. Close the XMP owner last to finish the report. The diagnostic never force-kills GTA.'
  Add-Type -AssemblyName System.Windows.Forms
  $instruction=if($Language -eq 'fa'){'بازی از مسیر اصلی XMP اجرا می‌شود. به سرور واقعی متصل شوید؛ منابع، منوی XMP، Escape، گفتگو و جدول امتیاز سرور را آزمایش کنید. سپس قطع اتصال، خروج از بازی و در پایان بستن پنجرهٔ XMP را انجام دهید. گزارش خودکار باز می‌شود.'}else{'XMP will launch the actual game. Connect to a real server, exercise resources, XMP menu/Escape, chat and server scoreboard. Disconnect, Stop game, then close XMP last. The evidence report opens automatically.'}
- if([Windows.Forms.MessageBox]::Show($instruction,'XMP — Real Game Acceptance','OKCancel','Information') -ne 'OK'){$report.failure='Owner cancelled before game launch.';return}
+ $title=if($Language -eq 'fa'){'XMP — آزمون واقعی بازی'}else{'XMP — Real Game Acceptance'}
+ $options=if($Language -eq 'fa'){[Windows.Forms.MessageBoxOptions]::RightAlign -bor [Windows.Forms.MessageBoxOptions]::RtlReading}else{[Windows.Forms.MessageBoxOptions]0}
+ if([Windows.Forms.MessageBox]::Show($instruction,$title,'OKCancel','Information','Button1',$options) -ne 'OK'){$report.failure='Owner cancelled before game launch.';return}
  $old=$env:XMP_DIAGNOSTIC_DIR;$oldGame=$env:XMP_DIAGNOSTIC_GTA
  try {$env:XMP_DIAGNOSTIC_GTA=$gta;$env:XMP_DIAGNOSTIC_DIR=[IO.Path]::GetFullPath($OutputRoot);$owner=Start-Process -FilePath (Join-Path $runtime 'XMP.exe') -ArgumentList '--diagnose' -WorkingDirectory $runtime -PassThru -Wait;$report.ownerExitCode=$owner.ExitCode}finally{$env:XMP_DIAGNOSTIC_DIR=$old;$env:XMP_DIAGNOSTIC_GTA=$oldGame}
  $log=Join-Path $OutputRoot 'events.jsonl'
