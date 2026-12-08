@@ -96,7 +96,7 @@ int RunActualGUI(){
  if(readback)readback->Release();if(target)target->Release();
  std::cout<<(pixelEvidence?"PASS":"BLOCKED")<<" standalone render-target pixel readback; NOT GTA composition/readability.\n";
  std::cout<<"language request/rebuild starting\n";menu.language(nullptr);assert(core.local.requestedLocale=="en_US");
- DestroyMenu();std::cout<<"old menu destroyed\n";XmpNative::CreateMenu();std::cout<<"new menu created\n";RefreshMenu();assert(MenuVisible());draw();
+ DestroyMenu();core.gui->Cleanup();std::cout<<"old menu destroyed; native GUI cleanup complete\n";XmpNative::CreateMenu();std::cout<<"new menu created\n";RefreshMenu();assert(MenuVisible());draw();
  std::cout<<"menu rebuilt\n";
  // Real CEGUI callback dispatch: no direct invocation of the button handler.
  const auto root=menu.window->GetPosition(),pos=menu.browse->GetPosition(),size=menu.browse->GetSize();
@@ -113,7 +113,12 @@ int RunActualGUI(){
  authority.observe(Event::Accepted);authority.observe(Event::ResourcesStarted);core.mod.transferring=true;core.mod.downloaded=7;core.mod.downloadTotal=9;menu.refresh();draw();assert(menu.progress->GetText().find("7 / 9")!=std::string::npos);
  RequestDisconnect();RefreshMenu();assert(!MenuVisible());authority.observe(Event::Disconnected);core.mod.loaded=false;assert(OpenMenu());assert(menu.progress->GetText().empty());assert(menu.offset==0);
  authority.observe(Event::ConnectRequested);authority.observe(Event::Accepted);authority.observe(Event::ResourcesStarted);core.mod.loaded=true;core.mod.transferring=true;menu.refresh();
- authority.observe(Event::EngineError);menu.refresh();assert(menu.progress->GetText().empty());assert(menu.players->GetText()==Text_unavailable(menu.rtl));
+ authority.observe(Event::EngineError);menu.refresh();assert(menu.progress->GetText().empty());
+ std::cout<<"resource failure: reading actual memo\n";
+ const std::string actualRoster=menu.players->GetText();
+ const std::string expectedRoster=Text_unavailable(menu.rtl);
+ std::cout<<"resource failure memo bytes="<<actualRoster.size()<<" expected="<<expectedRoster.size()<<"\n";
+ assert(actualRoster==expectedRoster);
  authority.observe(Event::Disconnected);core.mod.loaded=false;assert(OpenMenu());
  authority.observe(Event::ConnectRequested);authority.observe(Event::Rejected);menu.refresh();draw();assert(menu.browse->IsEnabled());
  authority.observe(Event::ConnectRequested);authority.observe(Event::Accepted);authority.observe(Event::GameplayVerified);core.mod.loaded=true;

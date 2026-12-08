@@ -27,7 +27,7 @@ $exe=Join-Path $runtimePath 'XMP-real-gui-test.exe'
 $batch=Join-Path $out 'compile.cmd'
 @('@echo off',"call `"$env:XMP_VCVARS`" x86 -vcvars_ver=14.5",'if errorlevel 1 exit /b 1',
  "dumpbin /dependents `"$runtimePath/mta/cgui.dll`"",
- "cl /nologo /EHsc /MD /Zi /std:c++20 /UNDEBUG /Iengine\test\real-gui /I`"$source/Client/sdk`" /I`"$source/Shared/sdk`" engine\test\native-real-gui.cpp /Fe:`"$exe`" /Fo:`"$out/real-gui.obj`" /link /DEBUG /PDB:`"$out/real-gui.pdb`" d3d9.lib user32.lib advapi32.lib dbghelp.lib",'exit /b %errorlevel%') | Set-Content $batch -Encoding ascii
+ "cl /nologo /EHsc /MT /Zi /std:c++latest /UNDEBUG /Iengine\test\real-gui /I`"$source/Client/sdk`" /I`"$source/Shared/sdk`" engine\test\native-real-gui.cpp /Fe:`"$exe`" /Fo:`"$out/real-gui.obj`" /link /DEBUG /PDB:`"$out/real-gui.pdb`" d3d9.lib user32.lib advapi32.lib dbghelp.lib",'exit /b %errorlevel%') | Set-Content $batch -Encoding ascii
 & cmd.exe /d /c $batch 2>&1 | Tee-Object (Join-Path $out 'real-gui-compile.log')
 if($LASTEXITCODE -ne 0){throw 'Real GUI harness compilation failed against pinned SDK'}
 # Use the composed runtime as application directory; never point at a GTA install.
