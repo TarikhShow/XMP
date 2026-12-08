@@ -12,6 +12,9 @@ PATCHES = {
   ('bool CGUI_Impl::Event_MouseClick(const CEGUI::EventArgs& Args)\n{', 'bool CGUI_Impl::Event_MouseClick(const CEGUI::EventArgs& Args)\n{\n    const auto eventChannel = m_Channel; // Object callbacks may change active menus.'),
   ('if (m_MouseClickHandlers[m_Channel])', 'if (m_MouseClickHandlers[eventChannel])'),
   ('m_MouseClickHandlers[m_Channel](NewArgs);', 'm_MouseClickHandlers[eventChannel](NewArgs);')],
+ 'Client/loader/Utils.cpp': [(
+  'ePathResult GetGamePath(SString& strOutResult, bool bFindIfMissing)\n{',
+  'ePathResult GetGamePath(SString& strOutResult, bool bFindIfMissing)\n{\n    // XMP owner-selected legitimate folder for this acceptance session only.\n    // Preserve subsequent normal loader version/file checks; never rewrite shared registration.\n    wchar_t xmpGta[32768]{};\n    const DWORD xmpLength = GetEnvironmentVariableW(L"XMP_DIAGNOSTIC_GTA", xmpGta, 32768);\n    if (GetEnvironmentVariableW(L"XMP_CONTROL_SESSION", nullptr, 0) && xmpLength && xmpLength < 32768)\n    {\n        strOutResult = ToUTF8(xmpGta);\n        if (!FileExists(PathJoin(strOutResult, MTA_GTA_KNOWN_FILE_NAME))) return GAME_PATH_MISSING;\n        return GAME_PATH_OK;\n    }')],
  'Client/loader/MainFunctions.cpp': [
   ('int LaunchGame(SString strCmdLine)\n{', 'int LaunchGame(SString strCmdLine)\n{\n    const bool xmpNativeSession = GetEnvironmentVariableW(L"XMP_CONTROL_SESSION", nullptr, 0) != 0;'),
   ('            if (status == WAIT_TIMEOUT)\n            {\n                CStuckProcessDetector detector', '            if (status == WAIT_TIMEOUT && !xmpNativeSession)\n            {\n                CStuckProcessDetector detector'),

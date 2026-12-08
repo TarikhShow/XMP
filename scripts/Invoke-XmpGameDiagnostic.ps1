@@ -43,7 +43,7 @@ try {
  $component='gta-detection';$recovery='Select your legitimate classic GTA San Andreas US/EU 1.0 folder in the normal folder picker. No download or license bypass is supplied.'
  if(!$GtaRoot){
   # Only locally registered game locations; never enumerate credentials or send paths.
-  foreach($key in @('HKCU:\Software\Multi Theft Auto: San Andreas All\1.7','HKCU:\Software\Multi Theft Auto: San Andreas All\1.6','HKLM:\SOFTWARE\WOW6432Node\Rockstar Games\GTA San Andreas\Installation','HKLM:\SOFTWARE\Rockstar Games\GTA San Andreas\Installation')){
+  foreach($key in @('HKCU:\Software\Multi Theft Auto: San Andreas All\Common','HKLM:\SOFTWARE\WOW6432Node\Multi Theft Auto: San Andreas All\Common','HKLM:\SOFTWARE\Multi Theft Auto: San Andreas All\Common','HKCU:\Software\Multi Theft Auto: San Andreas All\1.7','HKCU:\Software\Multi Theft Auto: San Andreas All\1.6','HKLM:\SOFTWARE\WOW6432Node\Rockstar Games\GTA San Andreas\Installation','HKLM:\SOFTWARE\Rockstar Games\GTA San Andreas\Installation')){
    $entry=Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue
    foreach($property in @('GTA:SA Path','ExePath','InstalledPath')){if($entry -and $entry.$property){$candidate=[string]$entry.$property;if(Test-Path -LiteralPath $candidate -PathType Leaf){$candidate=Split-Path $candidate};if(Test-Path (Join-Path $candidate 'models/gta3.img')){$GtaRoot=$candidate;break}}};if($GtaRoot){break}
   }

@@ -193,6 +193,7 @@ void Worker(){
  SecureZeroMemory(block.data(),block.size()*sizeof(wchar_t));SetEnvironmentVariableW(L"XMP_CONTROL_SESSION",nullptr);SetEnvironmentVariableW(L"XMP_CONTROL_TOKEN",nullptr);
 }
 LRESULT CALLBACK Procedure(HWND h,UINT msg,WPARAM wp,LPARAM lp){
+ if(msg==WM_NEXTDLGCTL){HWND next=lp?reinterpret_cast<HWND>(wp):GetNextDlgTabItem(h,GetFocus(),wp!=0);if(next){SetFocus(next);wchar_t cls[16]{};GetClassNameW(next,cls,16);if(wcscmp(cls,L"EDIT")==0)SendMessageW(next,EM_SETSEL,0,-1);}return 0;}
  if(msg==WM_SIZE){Desktop::Resize(LOWORD(lp),HIWORD(lp));return 0;}
  if(msg==WM_GETMINMAXINFO){auto* limits=reinterpret_cast<MINMAXINFO*>(lp);limits->ptMinTrackSize={640,480};return 0;}
  if(msg==WM_COMMAND){
@@ -244,7 +245,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int show){
  label=Desktop::Control(window,L"STATIC",status.c_str(),0,20,584,739,78);
  Desktop::Localize(window);PostMessageW(window,WM_APP+1,0,0);
 
- ShowWindow(window,show);if(diagnostic)command=1;std::thread worker(Worker);MSG msg{};while(GetMessageW(&msg,nullptr,0,0)>0){if(!IsDialogMessageW(window,&msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}}running=false;worker.join();Desktop::Destroy();CloseHandle(wake);CloseHandle(unique);Evidence("ownerExit");if(diagnosticLog)std::fclose(diagnosticLog);
+ ShowWindow(window,show);SetFocus(GetNextDlgTabItem(window,nullptr,FALSE));if(diagnostic)command=1;std::thread worker(Worker);MSG msg{};while(GetMessageW(&msg,nullptr,0,0)>0){if(!IsDialogMessageW(window,&msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}}running=false;worker.join();Desktop::Destroy();CloseHandle(wake);CloseHandle(unique);Evidence("ownerExit");if(diagnosticLog)std::fclose(diagnosticLog);
  if(acceptanceHandoff){wchar_t windows[MAX_PATH]{};GetWindowsDirectoryW(windows,MAX_PATH);std::wstring exe=std::wstring(windows)+L"\\Sysnative\\WindowsPowerShell\\v1.0\\powershell.exe";std::wstring params=L"-NoProfile -STA -ExecutionPolicy Bypass -File \""+directory+L"\\Invoke-XmpGameDiagnostic.ps1\" -RuntimeRoot \""+directory+L"\" -OpenReport";if(reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr,L"open",exe.c_str(),params.c_str(),directory.c_str(),SW_SHOWNORMAL))<=32)Dialog(nullptr,L"Acceptance could not start. Repair the complete runtime and try again.",L"XMP",MB_OK);}
  return 0;
 }
