@@ -54,11 +54,20 @@ $settings=Join-Path $version 'mta/config/owner-test.xml';Set-Content $settings '
 RunSetup
 & (Join-Path $version 'Manage-XmpRuntime.ps1') -Action Verify -Destination $version
 & "$PSScriptRoot/test-native-owner-ui.ps1" -Executable (Join-Path $version 'XMP.exe') -Output (Join-Path $Directory 'repaired-owner-ui')
+# Safe recovery uses the retained previous installer/version, not in-place downgrade.
+$recovery='BLOCKED (previous candidate not supplied)'
+if($PreviousSetup){
+ $p=Start-Process -FilePath $PreviousSetup -ArgumentList @('/S',"/D=$root") -PassThru -Wait
+ if($p.ExitCode -ne 0 -or (Get-Content (Join-Path $root 'current-version.txt') -Raw).Trim() -ne $oldBuild){throw 'Retained-version recovery failed'}
+ & (Join-Path $version 'Manage-XmpRuntime.ps1') -Action Verify -Destination $version
+ RunSetup
+ $recovery='PASS actual reselection of retained Phase9 build followed by current reinstall; no files downgraded in place'
+}
 $uninstaller=Join-Path $root "Uninstall-$build.exe"
 # _?= disables NSIS uninstaller copy/relaunch, allowing a synchronous wait.
 $p=Start-Process -FilePath $uninstaller -ArgumentList @('/S',"_?=$root") -PassThru -Wait
 if($p.ExitCode -ne 0){throw 'Actual NSIS uninstall failed'}
 if(!(Test-Path $extra) -or !(Test-Path $settings)){throw 'Uninstall lost user files'}
 if(Test-Path (Join-Path $version 'mta/core.dll')){throw 'Owned core not removed'}
-[ordered]@{classification='PASS actual Windows NSIS install, binary repair, verify and safe uninstall';sourceCommit=$result.sourceCommit;upgrade=$upgrade;reinstall='PASS';interruptedInstallRecovery='PASS';changedPackagedConfig='PASS explicit refusal, preserved';ownerStartupShutdown='PASS actual Win32 before/after repair; no GTA';preservedUnrelated=$true;preservedSettings=$true;installedDiagnostic='PASS Windows PowerShell integrity/architecture; no game launched';gameplay='BLOCKED'} | ConvertTo-Json | Set-Content (Join-Path $Directory 'installer-test.json')
+[ordered]@{classification='PASS actual Windows NSIS install, binary repair, verify and safe uninstall';sourceCommit=$result.sourceCommit;upgrade=$upgrade;retainedVersionRecovery=$recovery;reinstall='PASS';interruptedInstallRecovery='PASS';changedPackagedConfig='PASS explicit refusal, preserved';ownerStartupShutdown='PASS actual Win32 before/after repair; no GTA';preservedUnrelated=$true;preservedSettings=$true;installedDiagnostic='PASS Windows PowerShell integrity/architecture; no game launched';gameplay='BLOCKED'} | ConvertTo-Json | Set-Content (Join-Path $Directory 'installer-test.json')
 # Deliberately retain repair backup/user files in this ephemeral test directory.
