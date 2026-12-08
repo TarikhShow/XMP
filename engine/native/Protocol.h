@@ -9,7 +9,7 @@ namespace XmpNative {
 inline unsigned long long ClockMs() { return static_cast<unsigned long long>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count()); }
 constexpr std::uint32_t Magic = 0x32504d58; // XMP2
 constexpr std::uint16_t Version = 2;
-enum class Op : std::uint16_t { Status = 1, Connect, Disconnect, Settings, OpenMenu, Shutdown, Browser, ShowSettings, Diagnostics };
+enum class Op : std::uint16_t { Status = 1, Connect, Disconnect, Settings, OpenMenu, Shutdown, Browser, ShowSettings, Diagnostics, SetNickname };
 enum class Result : std::uint16_t { Ok, Queued, Invalid, VersionMismatch, Unauthorized, Replay, InvalidState, Unavailable, Timeout, PeerLost };
 #pragma pack(push, 1)
 struct Request {
@@ -62,11 +62,14 @@ public:
         unsigned diff=0;for(unsigned i=0;i<32;++i)diff|=r.token[i]^token_[i];
         if(diff)return Result::Unauthorized;
         if(r.id==0||r.id<=last_)return Result::Replay;
-        if(r.op<Op::Status||r.op>Op::Diagnostics||r.bytes>253)return Result::Invalid;
+        if(r.op<Op::Status||r.op>Op::SetNickname||r.bytes>253)return Result::Invalid;
         if(r.op==Op::Connect) {
             if(!r.port||!r.bytes)return Result::Invalid;
             for(unsigned i=0;i<r.bytes;++i) {char c=r.payload[i];if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='.'||c=='-'))return Result::Invalid;}
             if(r.payload[0]=='.'||r.payload[r.bytes-1]=='.'||r.payload[0]=='-')return Result::Invalid;
+        } else if(r.op==Op::SetNickname){
+            if(r.port||!r.bytes||r.bytes>22)return Result::Invalid;
+            for(unsigned i=0;i<r.bytes;++i)if(static_cast<unsigned char>(r.payload[i])<33||static_cast<unsigned char>(r.payload[i])>126)return Result::Invalid;
         } else if(r.port||r.bytes)return Result::Invalid;
         for(unsigned i=r.bytes;i<256;++i)if(r.payload[i])return Result::Invalid;
         last_=r.id;return Result::Ok; // Reserve before any engine side effect, even if response is lost.

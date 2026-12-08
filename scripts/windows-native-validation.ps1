@@ -96,7 +96,7 @@ try {
         $summary.build = 'PASS'
         if ($Mode -eq 'patched') {
             $summary.nativeTests = 'FAIL'
-            foreach ($test in @('native-coordinator','native-menu-fixture','native-pipe-windows')) {
+            foreach ($test in @('native-coordinator','native-menu-fixture','native-desktop-model','native-pipe-windows')) {
                 $extra = if ($test -eq 'native-menu-fixture') { '/Iengine\test\fixtures' } else { '' }
                 Msvc "$test-compile" "cl /nologo /Bv /EHsc /std:c++20 /UNDEBUG $extra engine\test\$test.cpp /Fe:`"$out/$test.exe`" /Fo:`"$out/$test.obj`" /link advapi32.lib bcrypt.lib"
                 if ($test -eq 'native-pipe-windows') { $summary.windowsIPC = 'FAIL' }
@@ -115,6 +115,7 @@ try {
             $ownerTest=Start-Process -FilePath (Join-Path $out 'XMP.exe') -ArgumentList '--self-test' -Wait -PassThru
             if($ownerTest.ExitCode -ne 0){throw "Native owner Windows helper self-test failed: $($ownerTest.ExitCode)"}
             'PASS: native owner RNG/environment helper on Windows; NOT game launch' | Set-Content (Join-Path $out 'native-owner-self-test.log')
+            & ./scripts/test-native-desktop.ps1 -Executable (Join-Path $out 'XMP.exe') -Output $out
 
         }
         # Hash the composed runtime inventory; dependency presence/architecture is NOT a GTA load test.

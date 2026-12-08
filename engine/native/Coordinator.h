@@ -74,7 +74,7 @@ public:
             next = State::Error; break;
         case Event::Timeout: case Event::EngineError: case Event::UnexpectedExit: case Event::Crash:
             if (state_ == State::Stopped) return Outcome::Rejected;
-            if (state_ == State::Error) return Outcome::Duplicate;
+            if (state_ == State::Error && (e != Event::Crash || failure_ == Event::Crash)) return Outcome::Duplicate;
             next = State::Error; break;
         default: return Outcome::Rejected;
         }

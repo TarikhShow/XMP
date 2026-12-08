@@ -2,6 +2,10 @@ name: Validate native Windows engine (not gameplay)
 on:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      product_only:
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -50,11 +54,11 @@ jobs:
         shell: pwsh
         run: python scripts/package-native-runtime.py --upstream upstream --evidence dist/native-validation/patched --output dist/native-runtime
       - name: Real Windows install repair and safe uninstall
-        if: matrix.mode == 'patched'
+        if: matrix.mode == 'patched' && !inputs.product_only
         shell: pwsh
         run: ./scripts/test-runtime-install.ps1 -Runtime dist/native-runtime/runtime -Output dist/native-validation/patched/runtime-install-test.json
       - name: Compile proper per-user native candidate installer
-        if: matrix.mode == 'patched'
+        if: matrix.mode == 'patched' && !inputs.product_only
         shell: pwsh
         run: |
           choco install nsis --yes --no-progress

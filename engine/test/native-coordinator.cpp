@@ -32,6 +32,7 @@ int main(){
  test(failure.state()==State::Ready);test(failure.hasFailure());test(failure.failure()==Event::Rejected);
  failure.observe(Event::ConnectRequested);test(!failure.hasFailure());
  failure.observe(Event::Timeout);failure.observe(Event::EngineError);test(failure.failure()==Event::Timeout);
+ test(failure.observe(Event::Crash)==Outcome::Applied);test(failure.failure()==Event::Crash);
  failure.observe(Event::Disconnected);failure.observe(Event::ShutdownRequested);test(failure.observe(Event::ConnectRequested)==Outcome::Rejected);
  // Every invalid enum rejects without state mutation.
  for(unsigned i=17;i<1024;++i){auto f=ready();test(f.observe(static_cast<Event>(i))==Outcome::Rejected);test(f.state()==State::Ready);}

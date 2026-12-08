@@ -54,6 +54,11 @@ static Response Dispatch(const Request& request) {
         ::_snprintf_s(response.payload,sizeof(response.payload),_TRUNCATE,"videoMode=%u;radio=%u;sfx=%u;locale=%.32s",settings->GetCurrentVideoMode(),unsigned(settings->GetRadioVolume()),unsigned(settings->GetSFXVolume()),locale.c_str());
         response.bytes=static_cast<unsigned short>(std::strlen(response.payload));break;
     }
+    case Op::SetNickname: {
+        if(coordinator.shutdownRequested()||(coordinator.state()!=State::Ready&&coordinator.state()!=State::Error)){response.result=Result::InvalidState;break;}
+        if(!core.IsValidNick(request.payload)){response.result=Result::Invalid;break;}
+        CVARS_SET("nick",SString(request.payload));core.SaveConfig();break;
+    }
     case Op::Connect: {
         if(coordinator.shutdownRequested() || (coordinator.state()!=State::Ready&&coordinator.state()!=State::Error)){response.result=Result::InvalidState;break;}
         // No free-form console string. Nickname comes from the existing native settings.

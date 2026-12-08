@@ -12,6 +12,10 @@ on:
         description: "Collect and verify existing native validation artifacts by run ID only (no build or release)"
         type: string
         default: ""
+      product_only:
+        description: "Native product build/test only; preserve Phase10 installer acceptance without repeating it"
+        type: boolean
+        default: false
       native_validation:
         description: "Run isolated baseline/patched MSVC and Windows IPC validation only (no release)"
         type: boolean
@@ -66,6 +70,8 @@ jobs:
   native-validation:
     if: ${{ inputs.native_validation && !inputs.evidence_run && !inputs.installer_run }}
     uses: ./.github/workflows/validate-native-windows.yml
+    with:
+      product_only: ${{ inputs.product_only }}
   build-windows:
     if: ${{ !inputs.publish_existing_beta && !inputs.native_validation && !inputs.evidence_run && !inputs.installer_run }}
     name: XMP Desktop + bundled engine

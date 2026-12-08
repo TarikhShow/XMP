@@ -1,0 +1,54 @@
+# Real native application controls + per-user persistence on Windows. No game/network connection.
+param([Parameter(Mandatory=$true)][string]$Executable,[Parameter(Mandatory=$true)][string]$Output)
+$ErrorActionPreference='Stop'
+New-Item -ItemType Directory -Path $Output -Force | Out-Null
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public static class XmpDesktopTest {
+ [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h,int id);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern bool SetWindowText(IntPtr h,string text);
+ [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h,uint m,IntPtr w,IntPtr l);
+ [DllImport("user32.dll")] public static extern IntPtr FindWindow(string cls,string title);
+ [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);
+ [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h,out uint pid);
+}
+'@
+$local=Join-Path $env:TEMP ('XMP-desktop-'+[Guid]::NewGuid().ToString('N'));New-Item -ItemType Directory $local | Out-Null
+$old=$env:LOCALAPPDATA;$process=$null
+function Launch {
+ $env:LOCALAPPDATA=$local
+ try{$script:process=Start-Process -FilePath ([IO.Path]::GetFullPath($Executable)) -PassThru}finally{$env:LOCALAPPDATA=$old}
+ if(!$process.WaitForInputIdle(10000)){throw 'Actual desktop did not become input idle'}
+ $process.Refresh();if(!$process.MainWindowHandle){throw 'Actual XMP window absent'}
+ return $process.MainWindowHandle
+}
+function CloseOwner([IntPtr]$h){
+ $null=[XmpDesktopTest]::PostMessage($h,0x10,[IntPtr]::Zero,[IntPtr]::Zero)
+ $deadline=[DateTime]::UtcNow.AddSeconds(8)
+ while(!$process.WaitForExit(100) -and [DateTime]::UtcNow -lt $deadline){$dialog=[XmpDesktopTest]::FindWindow('#32770','XMP');if($dialog -ne [IntPtr]::Zero){[uint32]$pidValue=0;$null=[XmpDesktopTest]::GetWindowThreadProcessId($dialog,[ref]$pidValue);if($pidValue -eq $process.Id){$null=[XmpDesktopTest]::PostMessage($dialog,0x111,[IntPtr]1,[IntPtr]::Zero)}}}
+ if(!$process.HasExited -or $process.ExitCode -ne 0){throw 'Native desktop normal close failed'}
+ $process.Dispose();$script:process=$null
+}
+try{
+ $h=Launch
+ $null=[XmpDesktopTest]::SetWindowText([XmpDesktopTest]::GetDlgItem($h,104),'mtasa://127.0.0.1:22003')
+ $null=[XmpDesktopTest]::SendMessage($h,0x111,[IntPtr]110,[IntPtr]::Zero)
+ $list=[XmpDesktopTest]::GetDlgItem($h,103)
+ if([XmpDesktopTest]::SendMessage($list,0x18B,[IntPtr]::Zero,[IntPtr]::Zero).ToInt32() -ne 1){throw 'Actual favorite not inserted'}
+ $null=[XmpDesktopTest]::SetWindowText([XmpDesktopTest]::GetDlgItem($h,105),'XmpOwner')
+ $null=[XmpDesktopTest]::SendMessage($h,0x111,[IntPtr]112,[IntPtr]::Zero)
+ $null=[XmpDesktopTest]::SetWindowText([XmpDesktopTest]::GetDlgItem($h,101),'not-matching')
+ if([XmpDesktopTest]::SendMessage($list,0x18B,[IntPtr]::Zero,[IntPtr]::Zero).ToInt32() -ne 0){throw 'Actual saved-address search did not filter'}
+ CloseOwner $h
+ $ini=Join-Path $local 'XMP/NativeProfile/desktop.ini'
+ if(!(Test-Path $ini)){throw 'Per-user profile was not written'}
+ $text=Get-Content $ini -Raw
+ if($text -notmatch '127.0.0.1:22003\|1\|0' -or $text -notmatch 'XmpOwner'){throw 'Real profile/favorite persistence mismatch or fabricated recent flag'}
+ $h=Launch;$list=[XmpDesktopTest]::GetDlgItem($h,103)
+ if([XmpDesktopTest]::SendMessage($list,0x18B,[IntPtr]::Zero,[IntPtr]::Zero).ToInt32() -ne 1){throw 'Favorite not restored across actual process restart'}
+ CloseOwner $h
+ $record=@{classification='PASS';scope='Actual Win32 XMP favorite/search/profile persistence and normal close/restart';gta='BLOCKED';liveServerQueried=$false;connectClicked=$false}
+ $record | ConvertTo-Json | Set-Content (Join-Path $Output 'native-desktop.json')
+ Write-Host ('::notice title=native-desktop::'+($record | ConvertTo-Json -Compress))
+}finally{if($process -and !$process.HasExited){$process.Kill();$process.WaitForExit()};$env:LOCALAPPDATA=$old}
