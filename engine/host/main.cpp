@@ -86,6 +86,7 @@ void Worker(){
  while(running.load()){
   int op=command.exchange(0);
   if(op==4||op==7||op==8){std::lock_guard<std::mutex> lock(intentMutex);work=queuedIntent;}
+  if(op==2||op==3)pending=0;
   if(op==4||op==5||op==7){if(!game){pending=op;pendingIntent=work;op=1;}}
   if(op==8&&!game){PostMessageW(window,WM_APP+4,2,0);Show(L"Profile saved locally. It will be applied when you Connect address; engine settings remain authoritative.");op=0;}
   if(game&&pending&&(observed==State::Ready||observed==State::Error)&&!op){op=pending;work=pendingIntent;pending=0;}
@@ -96,7 +97,7 @@ void Worker(){
    quitRequested=false;lastRevision=0;seenRevision=0;polls=0;
    std::wstring executable=directory+L"\\Multi Theft Auto.exe",cmd=L"\""+executable+L"\"";
    STARTUPINFOW si{};si.cb=sizeof(si);PROCESS_INFORMATION pi{};
-   if(block.empty()||!CreateProcessW(executable.c_str(),cmd.data(),nullptr,nullptr,FALSE,CREATE_UNICODE_ENVIRONMENT,block.data(),directory.c_str(),&si,&pi)){Evidence("bootstrapFailure",GetLastError());Show(L"Bootstrap could not start. Repair the complete XMP runtime; GTA files are user-provided.");}
+   if(block.empty()||!CreateProcessW(executable.c_str(),cmd.data(),nullptr,nullptr,FALSE,CREATE_UNICODE_ENVIRONMENT,block.data(),directory.c_str(),&si,&pi)){pending=0;Evidence("bootstrapFailure",GetLastError());Show(L"Bootstrap could not start. Repair the complete XMP runtime; GTA files are user-provided.");}
    else{CloseHandle(pi.hThread);bootstrap=pi.hProcess;Evidence("bootstrap",pi.dwProcessId);launched=true;observed=State::Starting;attachedThisRun=false;crashReported=false;startAt=GetTickCount64();Show(L"Bootstrap started; waiting for authenticated native engine. No gameplay asserted.");}
   }
   if(launched&&!game){
@@ -170,7 +171,7 @@ void Worker(){
      if(op==4||op==5||op==6)FocusGame(gamePid);
      auto name=Name(response.state);std::wstring text=L"Native engine: ";for(const char* p=name;*p;++p)text+=wchar_t(*p);text+=L" | revision "+std::to_wstring(response.revision);
      if(response.bytes&&request.op!=Op::Diagnostics){int chars=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,response.payload,response.bytes,nullptr,0);if(chars>0){std::wstring detail(chars,0);MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,response.payload,response.bytes,detail.data(),chars);text+=L"\r\n"+detail;}}if(quitRequested)text+=L" | shutdown requested, awaiting process exit";Show(text);}
-    else Show(L"Native control unavailable/rejected (code "+std::to_wstring(unsigned(result))+L"). Engine state unknown; no forced termination.");
+    else {if(op>=2)PostMessageW(window,WM_APP+7,static_cast<WPARAM>(result),0);Show(L"Native control unavailable/rejected (code "+std::to_wstring(unsigned(result))+L"). Engine state unknown; no forced termination.");}
    }
   }else if(op>=2&&op<=6)Show(L"Start XMP and wait for an authenticated engine before using this command.");
   WaitForSingleObject(wake,launched?100:INFINITE); // No idle desktop polling; commands wake immediately.
@@ -198,6 +199,7 @@ LRESULT CALLBACK Procedure(HWND h,UINT msg,WPARAM wp,LPARAM lp){
  }
  if(msg==WM_APP+2){auto* accepted=reinterpret_cast<XmpDesktop::Endpoint*>(lp);if(accepted){Desktop::Accepted(*accepted);delete accepted;}return 0;}
  if(msg==WM_APP+4){SetWindowTextW(Desktop::profileStatus,wp==2?L"Saved locally; blank draft keeps the engine nickname.":wp?L"Engine nickname applied; native save requested.":L"Engine rejected nickname. Local draft retained.");return 0;}
+ if(msg==WM_APP+7){MessageBoxW(h,(L"The authenticated engine did not accept this action (code "+std::to_wstring(wp)+L"). Disconnect before connecting/browsing again; wait for Ready. If control timed out, engine state is unknown. No action success or forced shutdown is inferred.").c_str(),L"XMP action not completed",MB_OK|MB_ICONINFORMATION);return 0;}
  if(msg==WM_APP+5){ShowWindow(h,SW_RESTORE);SetForegroundWindow(h);return 0;}
  if(msg==WM_APP+1){std::lock_guard<std::mutex> lock(statusMutex);SetWindowTextW(label,status.c_str());return 0;}
  if(msg==WM_CLOSE){if(MessageBoxW(h,L"Close the native owner? This does NOT kill GTA. Use Stop game first and wait for confirmed process exit.",L"XMP",MB_OKCANCEL|MB_ICONINFORMATION)==IDOK)DestroyWindow(h);return 0;}
@@ -205,7 +207,7 @@ LRESULT CALLBACK Procedure(HWND h,UINT msg,WPARAM wp,LPARAM lp){
 }
 }
 int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int show){
- directory=Root();if(directory.empty())return 1;
+ directory=Root();if(directory.empty()||!wake)return 1;
  diagnostic=wcscmp(args,L"--diagnose")==0;
  if(diagnostic){wchar_t out[32768]{};DWORD n=GetEnvironmentVariableW(L"XMP_DIAGNOSTIC_DIR",out,32768);if(!n||n>=32768)return 7;std::wstring path=std::wstring(out)+L"\\events.jsonl";if(_wfopen_s(&diagnosticLog,path.c_str(),L"wx")!=0)return 8;Evidence("ownerStart");}
 
