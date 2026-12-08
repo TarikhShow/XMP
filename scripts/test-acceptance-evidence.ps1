@@ -2,6 +2,7 @@ param([string]$Output)
 $ErrorActionPreference='Stop'
 foreach($file in @('Invoke-XmpGameDiagnostic.ps1','Read-XmpAcceptanceEvidence.ps1','Show-XmpAcceptanceReport.ps1')){$tokens=$null;$parseErrors=$null;$null=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot $file),[ref]$tokens,[ref]$parseErrors);if($parseErrors.Count){throw ($parseErrors|Out-String)}}
 . "$PSScriptRoot/Read-XmpAcceptanceEvidence.ps1"
+. "$PSScriptRoot/Show-XmpAcceptanceReport.ps1"
 # SIMULATED event fixtures exercise classification only; never a real game session.
 $r=Read-XmpAcceptanceEvidence @()
 if(@($r.checks.Values|Where-Object {$_ -eq 'PASS'}).Count){throw 'Empty observations fabricated success'}
