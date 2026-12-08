@@ -1,12 +1,13 @@
 // Win32 desktop presentation and per-user address book; no Electron or background polling.
 #pragma once
 #include "ServerBook.h"
+#include "Locale.h"
 #include <shellapi.h>
 #pragma comment(lib,"shell32.lib")
 namespace Desktop {
 HWND address=nullptr,nickname=nullptr,search=nullptr,filter=nullptr,servers=nullptr,profileStatus=nullptr;
 HFONT font=nullptr;std::wstring settings;
-struct Placement{HWND h;int x,y,w,hgt;};std::vector<Placement> placements;
+struct Placement{HWND h;int x,y,w,hgt;std::wstring original;};std::vector<Placement> placements;
 XmpDesktop::Book book;std::vector<unsigned> visible;
 std::wstring Wide(const std::string& s){if(s.empty())return {};int n=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,s.data(),int(s.size()),nullptr,0);std::wstring w(n,0);if(n)MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,s.data(),int(s.size()),w.data(),n);return w;}
 std::string Utf8(const std::wstring& w){if(w.empty())return {};int n=WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,w.data(),int(w.size()),nullptr,0,nullptr,nullptr);std::string s(n,0);if(n)WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,w.data(),int(w.size()),s.data(),n,nullptr,nullptr);return s;}
@@ -16,18 +17,19 @@ bool Persist(){
  std::wstring temp=settings+L".new";DeleteFileW(temp.c_str());bool ok=true;
  for(unsigned i=0;i<book.rows.size();++i){const auto& r=book.rows[i];auto key=L"server"+std::to_wstring(i);auto value=Wide(r.endpoint.text())+L"|"+(r.favorite?L"1":L"0")+L"|"+(r.recent?L"1":L"0");ok=WritePrivateProfileStringW(L"servers",key.c_str(),value.c_str(),temp.c_str())&&ok;}
  ok=WritePrivateProfileStringW(L"profile",L"nickname",Text(nickname).c_str(),temp.c_str())&&ok;
+ ok=WritePrivateProfileStringW(L"profile",L"language",XmpLocale::persian?L"fa":L"en",temp.c_str())&&ok;
  if(!ok)return false;
  WritePrivateProfileStringW(nullptr,nullptr,nullptr,temp.c_str());
  return MoveFileExW(temp.c_str(),settings.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)!=FALSE;
 }
 void Refresh(){
  visible=book.filter(Utf8(Text(search)),int(SendMessageW(filter,CB_GETCURSEL,0,0)));SendMessageW(servers,LB_RESETCONTENT,0,0);
- for(auto i:visible){const auto& r=book.rows[i];auto line=(r.favorite?L"[Favorite] ":L"")+Wide(r.endpoint.text())+(r.recent?L"  | previously accepted":L"  | saved, not checked");SendMessageW(servers,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(line.c_str()));}
+ for(auto i:visible){const auto& r=book.rows[i];auto line=(r.favorite?L"[Favorite] ":L"")+Wide(r.endpoint.text())+(r.recent?L"  | previously accepted":L"  | saved, not checked");SendMessageW(servers,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(XmpLocale::Translate(line).c_str()));}
 }
 void Select(){auto index=SendMessageW(servers,LB_GETCURSEL,0,0);if(index>=0&&size_t(index)<visible.size())SetWindowTextW(address,Wide(book.rows[visible[size_t(index)]].endpoint.text()).c_str());}
 bool Target(XmpDesktop::Endpoint& out){return XmpDesktop::Parse(Utf8(Text(address)),out);}
 void Accepted(const XmpDesktop::Endpoint& endpoint){bool favorite=false;for(const auto& r:book.rows)if(r.endpoint.text()==endpoint.text())favorite=r.favorite;if(book.save(endpoint,favorite,true)){Persist();Refresh();}}
-HWND Control(HWND parent,const wchar_t* cls,const wchar_t* text,int id,int x,int y,int w,int h,DWORD style=0){HWND control=CreateWindowExW(wcscmp(cls,L"EDIT")==0?WS_EX_CLIENTEDGE:0,cls,text,WS_CHILD|WS_VISIBLE|style,x,y,w,h,parent,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),GetModuleHandleW(nullptr),nullptr);SendMessageW(control,WM_SETFONT,reinterpret_cast<WPARAM>(font),TRUE);placements.push_back({control,x,y,w,h});return control;}
+HWND Control(HWND parent,const wchar_t* cls,const wchar_t* text,int id,int x,int y,int w,int h,DWORD style=0){HWND control=CreateWindowExW(wcscmp(cls,L"EDIT")==0?WS_EX_CLIENTEDGE:0,cls,text,WS_CHILD|WS_VISIBLE|style|(wcscmp(cls,L"BUTTON")==0?BS_MULTILINE:0),x,y,w,h,parent,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),GetModuleHandleW(nullptr),nullptr);SendMessageW(control,WM_SETFONT,reinterpret_cast<WPARAM>(font),TRUE);placements.push_back({control,x,y,w,h,text});return control;}
 std::wstring GameStatus(){
  const wchar_t* keys[]={L"Software\\Multi Theft Auto: San Andreas All\\1.7",L"Software\\Multi Theft Auto: San Andreas All\\1.6"};
  for(auto key:keys){HKEY h=nullptr;if(RegOpenKeyExW(HKEY_CURRENT_USER,key,0,KEY_READ,&h)==ERROR_SUCCESS){wchar_t path[32768]{};DWORD bytes=sizeof(path),type=0;LSTATUS result=RegQueryValueExW(h,L"GTA:SA Path",nullptr,&type,reinterpret_cast<BYTE*>(path),&bytes);RegCloseKey(h);if(result==ERROR_SUCCESS&&type==REG_SZ&&bytes<sizeof(path)){DWORD attributes=GetFileAttributesW(path);if(attributes!=INVALID_FILE_ATTRIBUTES&&(attributes&FILE_ATTRIBUTE_DIRECTORY))return L"GTA path registered — use Diagnostics to verify version, files and prerequisites.";}}}
@@ -36,7 +38,10 @@ std::wstring GameStatus(){
 void Create(HWND parent){
  font=CreateFontW(-16,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Segoe UI");
  wchar_t local[32768]{};GetEnvironmentVariableW(L"LOCALAPPDATA",local,32768);settings=std::wstring(local)+L"\\XMP";CreateDirectoryW(settings.c_str(),nullptr);settings+=L"\\NativeProfile";CreateDirectoryW(settings.c_str(),nullptr);settings+=L"\\desktop.ini";
- Control(parent,L"STATIC",L"XMP  /  MULTIPLAYER",0,20,12,600,26);
+ XmpLocale::persian=Read(L"profile",L"language")==L"fa";
+ Control(parent,L"STATIC",L"XMP  /  MULTIPLAYER",0,20,12,300,26);
+ Control(parent,L"BUTTON",L"Real Game Acceptance",114,340,8,235,30,WS_TABSTOP);
+ Control(parent,L"BUTTON",L"English / Persian",115,590,8,170,30,WS_TABSTOP);
  Control(parent,L"STATIC",L"Saved destinations — not a live online list. Use Live browser for MTA discovery.",0,20,43,740,25);
  Control(parent,L"STATIC",L"Search saved addresses",0,20,78,220,22);
  search=Control(parent,L"EDIT",L"",101,20,103,492,26,WS_TABSTOP|ES_AUTOHSCROLL);
@@ -63,9 +68,25 @@ void Resize(int width,int height){
  const double sx=double(width)/784.0,sy=double(height)/681.0;
  HFONT next=CreateFontW(-std::max(10,int(16*std::min(sx,sy))),0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Segoe UI");
  if(!next)return;
- for(const auto& p:placements){MoveWindow(p.h,int(p.x*sx),int(p.y*sy),std::max(1,int(p.w*sx)),std::max(1,int(p.hgt*sy)),FALSE);SendMessageW(p.h,WM_SETFONT,reinterpret_cast<WPARAM>(next),FALSE);}
+ for(const auto& p:placements){MoveWindow(p.h,int((XmpLocale::persian?784-p.x-p.w:p.x)*sx),int(p.y*sy),std::max(1,int(p.w*sx)),std::max(1,int(p.hgt*sy)),FALSE);SendMessageW(p.h,WM_SETFONT,reinterpret_cast<WPARAM>(next),FALSE);}
  if(font)DeleteObject(font);font=next;
  InvalidateRect(GetParent(address),nullptr,TRUE);
+}
+void Localize(HWND parent){
+ for(const auto& p:placements){
+  if(!p.original.empty())SetWindowTextW(p.h,XmpLocale::Translate(p.original).c_str());
+  wchar_t cls[32]{};GetClassNameW(p.h,cls,32);
+  bool technical=p.h==address||p.h==nickname||p.h==servers;
+  auto ex=GetWindowLongPtrW(p.h,GWL_EXSTYLE);
+  ex&=~(WS_EX_RTLREADING|WS_EX_RIGHT|WS_EX_LEFTSCROLLBAR);
+  if(XmpLocale::persian&&!technical)ex|=WS_EX_RTLREADING|WS_EX_RIGHT|WS_EX_LEFTSCROLLBAR;
+  SetWindowLongPtrW(p.h,GWL_EXSTYLE,ex);
+  if(wcscmp(cls,L"STATIC")==0){auto style=GetWindowLongPtrW(p.h,GWL_STYLE);style&=~SS_TYPEMASK;style|=XmpLocale::persian?SS_RIGHT:SS_LEFT;SetWindowLongPtrW(p.h,GWL_STYLE,style);}
+ }
+ int selection=int(SendMessageW(filter,CB_GETCURSEL,0,0));SendMessageW(filter,CB_RESETCONTENT,0,0);
+ for(auto text:{L"All saved",L"Favorites",L"Recent accepted connections"})SendMessageW(filter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(XmpLocale::Translate(text).c_str()));
+ SendMessageW(filter,CB_SETCURSEL,selection<0?0:selection,0);Refresh();
+ RECT client{};GetClientRect(parent,&client);Resize(client.right,client.bottom);
 }
 void Destroy(){if(font){DeleteObject(font);font=nullptr;}}
 }

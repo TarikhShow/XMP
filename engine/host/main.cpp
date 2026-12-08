@@ -29,6 +29,8 @@ struct Intent {XmpDesktop::Endpoint target;std::string nick;};
 Intent queuedIntent;
 void Queue(int op){int empty=0;if(!command.compare_exchange_strong(empty,op))MessageBeep(MB_ICONINFORMATION);else SetEvent(wake);}
 
+std::atomic<bool> gameActive{false};
+bool acceptanceHandoff=false;
 bool diagnostic=false;FILE* diagnosticLog=nullptr;
 void Evidence(const char* kind,unsigned long long a=0,unsigned long long b=0,unsigned long long c=0){
  if(diagnosticLog){std::fprintf(diagnosticLog,"{\"event\":\"%s\",\"ms\":%llu,\"a\":%llu,\"b\":%llu,\"c\":%llu}\n",kind,GetTickCount64(),a,b,c);std::fflush(diagnosticLog);}
@@ -42,6 +44,7 @@ bool GameImage(DWORD pid){
  return ok&&(_wcsicmp(name.c_str(),L"gta_sa.exe")==0||_wcsicmp(name.c_str(),L"gta-sa.exe")==0);
 }
 void Show(const std::wstring& text){ {std::lock_guard<std::mutex> lock(statusMutex);status=text;} PostMessageW(window,WM_APP+1,0,0); }
+int Dialog(HWND h,const wchar_t* text,const wchar_t* title,UINT flags){return MessageBoxW(h,XmpLocale::Translate(text).c_str(),XmpLocale::Translate(title).c_str(),flags|(XmpLocale::persian?(MB_RTLREADING|MB_RIGHT):0));}
 std::wstring Root(){wchar_t path[32768]{};DWORD n=GetModuleFileNameW(nullptr,path,32768);if(!n||n>=32768)return {};std::wstring s(path);return s.substr(0,s.find_last_of(L"\\/"));}
 std::wstring Hex(const unsigned char* bytes,unsigned n){const wchar_t* h=L"0123456789abcdef";std::wstring s;for(unsigned i=0;i<n;++i){s+=h[bytes[i]>>4];s+=h[bytes[i]&15];}return s;}
 std::vector<wchar_t> Environment(const std::wstring& session,const std::wstring& token){
@@ -53,11 +56,13 @@ std::vector<wchar_t> Environment(const std::wstring& session,const std::wstring&
  std::sort(entries.begin(),entries.end(),[](const auto& a,const auto& b){return _wcsicmp(a.c_str(),b.c_str())<0;});
  for(const auto& s:entries){out.insert(out.end(),s.begin(),s.end());out.push_back(0);}out.push_back(0);return out;
 }
-bool OwnCore(DWORD pid){
- HANDLE snap=CreateToolhelp32Snapshot(TH32CS_SNAPMODULE|TH32CS_SNAPMODULE32,pid);if(snap==INVALID_HANDLE_VALUE)return false;
- MODULEENTRY32W m{};m.dwSize=sizeof(m);bool found=false;
- if(Module32FirstW(snap,&m))do{if(_wcsicmp(m.szExePath,(directory+L"\\mta\\core.dll").c_str())==0){found=true;break;}}while(Module32NextW(snap,&m));CloseHandle(snap);return found;
+unsigned ModuleMask(DWORD pid){
+ HANDLE snap=CreateToolhelp32Snapshot(TH32CS_SNAPMODULE|TH32CS_SNAPMODULE32,pid);if(snap==INVALID_HANDLE_VALUE)return 0;
+ MODULEENTRY32W m{};m.dwSize=sizeof(m);unsigned mask=0;
+ const wchar_t* modules[]={L"\\mta\\core.dll",L"\\mods\\deathmatch\\client.dll",L"\\mta\\cgui.dll",L"\\mta\\game_sa.dll",L"\\mta\\multiplayer_sa.dll"};
+ if(Module32FirstW(snap,&m))do{for(unsigned i=0;i<5;++i)if(_wcsicmp(m.szExePath,(directory+modules[i]).c_str())==0)mask|=1u<<i;}while(Module32NextW(snap,&m));CloseHandle(snap);return mask;
 }
+
 void FocusGame(DWORD pid){
  struct Search {DWORD pid;HWND found;};Search search{pid,nullptr};
  EnumWindows([](HWND h,LPARAM data)->BOOL{
@@ -99,7 +104,7 @@ void Worker(){
    std::wstring executable=directory+L"\\Multi Theft Auto.exe",cmd=L"\""+executable+L"\"";
    STARTUPINFOW si{};si.cb=sizeof(si);PROCESS_INFORMATION pi{};
    if(block.empty()||!CreateProcessW(executable.c_str(),cmd.data(),nullptr,nullptr,FALSE,CREATE_UNICODE_ENVIRONMENT,block.data(),directory.c_str(),&si,&pi)){pending=0;Evidence("bootstrapFailure",GetLastError());Show(L"Bootstrap could not start. Repair the complete XMP runtime; GTA files are user-provided.");}
-   else{CloseHandle(pi.hThread);bootstrap=pi.hProcess;Evidence("bootstrap",pi.dwProcessId);launched=true;observed=State::Starting;attachedThisRun=false;crashReported=false;startAt=GetTickCount64();Show(L"Bootstrap started; waiting for authenticated native engine. No gameplay asserted.");}
+   else{CloseHandle(pi.hThread);bootstrap=pi.hProcess;Evidence("bootstrap",pi.dwProcessId);launched=true;gameActive=true;observed=State::Starting;attachedThisRun=false;crashReported=false;startAt=GetTickCount64();Show(L"Bootstrap started; waiting for authenticated native engine. No gameplay asserted.");}
   }
   if(launched&&!game){
    // Discover and authenticate on ONE pipe connection. Opening an access-zero
@@ -109,7 +114,7 @@ void Worker(){
     auto* d=static_cast<Discovery*>(context);
     HANDLE process=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid);
     if(!process)return false;
-    if(WaitForSingleObject(process,0)!=WAIT_TIMEOUT||!OwnCore(pid)||(diagnostic&&!GameImage(pid))){CloseHandle(process);return false;}
+    if(WaitForSingleObject(process,0)!=WAIT_TIMEOUT||!(ModuleMask(pid)&1)||(diagnostic&&!GameImage(pid))){CloseHandle(process);return false;}
     d->process=process;d->pid=pid;return true;
    };
    Request request{};request.id=++id;Response response{};
@@ -121,7 +126,7 @@ void Worker(){
     else CloseHandle(discovered.process);
    }
    if(!game&&bootstrap&&WaitForSingleObject(bootstrap,0)==WAIT_OBJECT_0){
-    DWORD code=0;GetExitCodeProcess(bootstrap,&code);Evidence("bootstrapExit",code);CloseHandle(bootstrap);bootstrap=nullptr;launched=false;pending=0;
+    DWORD code=0;GetExitCodeProcess(bootstrap,&code);Evidence("bootstrapExit",code);CloseHandle(bootstrap);bootstrap=nullptr;launched=false;gameActive=false;pending=0;
     if(!attachedThisRun)Show(L"Bootstrap exited without an authenticated engine (exit "+std::to_wstring(code)+L"). Resolve GTA selection/compatibility errors, then Start XMP to retry.");
     else Show(L"Game and bootstrap have exited. Start XMP to begin another session.");
    }
@@ -135,6 +140,7 @@ void Worker(){
     // Keep the loader handle until its actual exit, preventing a restart racing
     // the previous loader's cleanup or duplicate-instance handling.
     launched=bootstrap&&WaitForSingleObject(bootstrap,0)==WAIT_TIMEOUT;
+    gameActive=launched;
     if(!launched&&bootstrap){CloseHandle(bootstrap);bootstrap=nullptr;}
    }
    else if(op==2||op==3||op==4||op==5||op==6||op==7||op==8||GetTickCount64()-lastPoll>=500){
@@ -150,10 +156,12 @@ void Worker(){
     if(op==4||op==5||op==6)FocusGame(gamePid);
     auto result=Exchange(gamePid,request,response);lastPoll=GetTickCount64();
     if(diagnostic){
+     Evidence("modules",gamePid,ModuleMask(gamePid),GameImage(gamePid)?1:0);
      Evidence("ipc",static_cast<unsigned>(request.op),static_cast<unsigned>(result),static_cast<unsigned>(response.state));
      if(result==Result::Ok||result==Result::Queued){
       for(unsigned i=0;i<response.eventCount;++i){const auto& e=response.events[i];if(e.revision>lastRevision){if(e.revision>lastRevision+1)Evidence("gap",lastRevision,e.revision);Evidence("lifecycle",e.revision,static_cast<unsigned>(e.event),static_cast<unsigned>(e.state));lastRevision=e.revision;}}
-      if(request.op==Op::Diagnostics){unsigned long long a=0,b=0,c=0,d=0,e=0,f=0,g=0;if(std::sscanf(response.payload,"%llu,%llu,%llu,%llu,%llu,%llu,%llu",&a,&b,&c,&d,&e,&f,&g)==7){Evidence("menu",a,b);Evidence("input",c,d,e);Evidence("actions",f,g);}}
+      if(request.op==Op::Diagnostics){unsigned long long a=0,b=0,c=0,d=0,e=0,f=0,g=0;if(std::sscanf(response.payload,"%llu,%llu,%llu,%llu,%llu,%llu,%llu",&a,&b,&c,&d,&e,&f,&g)==7){Evidence("menu",a,b);Evidence("input",c,d,e);Evidence("actions",f,g);unsigned long long init=0,available=0,total=0,count=0,downloaded=0,bytes=0,transferring=0;
+       if(std::sscanf(response.payload,"%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu",&a,&b,&c,&d,&e,&f,&g,&init,&available,&total,&count,&downloaded,&bytes,&transferring)==14){Evidence("menuInitialized",init);Evidence("roster",available,total,count);Evidence("download",downloaded,bytes,transferring);}}}
      }
     }
     if(op==7){attemptAfter=XmpDesktop::ConnectRevision(response,attemptAfter);awaitingAcceptance=result==Result::Queued&&attemptAfter!=0;}
@@ -173,7 +181,7 @@ void Worker(){
      if(observed==State::Error||observed==State::Ready)awaitingAcceptance=false;
      for(unsigned i=0;i<response.eventCount;++i){if(response.events[i].event==Event::Crash)crashReported=true;if(response.events[i].event==Event::ShutdownRequested)quitRequested=true;}
      if(op==4||op==5||op==6)FocusGame(gamePid);
-     auto name=Name(response.state);std::wstring text=L"Native engine: ";for(const char* p=name;*p;++p)text+=wchar_t(*p);text+=L" | revision "+std::to_wstring(response.revision);
+     std::wstring text=L"Native engine: ";text+=L"{state:"+std::to_wstring(unsigned(response.state))+L"}";text+=L" | revision "+std::to_wstring(response.revision);
      if(response.bytes&&request.op!=Op::Diagnostics){int chars=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,response.payload,response.bytes,nullptr,0);if(chars>0){std::wstring detail(chars,0);MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,response.payload,response.bytes,detail.data(),chars);text+=L"\r\n"+detail;}}if(quitRequested)text+=L" | shutdown requested, awaiting process exit";Show(text);}
     else {if(op>=2)PostMessageW(window,WM_APP+7,static_cast<WPARAM>(result),0);Show(L"Native control unavailable/rejected (code "+std::to_wstring(unsigned(result))+L"). Engine state unknown; no forced termination.");}
    }
@@ -186,29 +194,31 @@ void Worker(){
 }
 LRESULT CALLBACK Procedure(HWND h,UINT msg,WPARAM wp,LPARAM lp){
  if(msg==WM_SIZE){Desktop::Resize(LOWORD(lp),HIWORD(lp));return 0;}
- if(msg==WM_GETMINMAXINFO){auto* limits=reinterpret_cast<MINMAXINFO*>(lp);limits->ptMinTrackSize={580,420};return 0;}
+ if(msg==WM_GETMINMAXINFO){auto* limits=reinterpret_cast<MINMAXINFO*>(lp);limits->ptMinTrackSize={640,480};return 0;}
  if(msg==WM_COMMAND){
   int op=LOWORD(wp),notice=HIWORD(wp);
   if((op==101&&notice==EN_CHANGE)||(op==102&&notice==CBN_SELCHANGE)){Desktop::Refresh();return 0;}
   if(op==103&&(notice==LBN_SELCHANGE||notice==LBN_DBLCLK)){Desktop::Select();if(notice==LBN_DBLCLK)SendMessageW(h,WM_COMMAND,7,0);return 0;}
-  if(op==110){XmpDesktop::Endpoint e;if(!Desktop::Target(e)){MessageBoxW(h,L"Enter hostname[:port] or mtasa://hostname:port. IPv6, passwords, spaces and query strings are not accepted.",L"XMP",MB_OK|MB_ICONINFORMATION);return 0;}bool favorite=true;for(const auto& r:Desktop::book.rows)if(r.endpoint.text()==e.text())favorite=!r.favorite;if(!Desktop::book.save(e,favorite)||!Desktop::Persist())MessageBoxW(h,L"Address book could not be saved (limit 64 destinations).",L"XMP",MB_OK);Desktop::Refresh();return 0;}
-  if(op==111){auto index=SendMessageW(Desktop::servers,LB_GETCURSEL,0,0);if(index>=0&&size_t(index)<Desktop::visible.size()){Desktop::book.rows.erase(Desktop::book.rows.begin()+Desktop::visible[size_t(index)]);if(!Desktop::Persist())MessageBoxW(h,L"Could not save address-book changes.",L"XMP",MB_OK);Desktop::Refresh();}return 0;}
+  if(op==110){XmpDesktop::Endpoint e;if(!Desktop::Target(e)){Dialog(h,L"Enter hostname[:port] or mtasa://hostname:port. IPv6, passwords, spaces and query strings are not accepted.",L"XMP",MB_OK|MB_ICONINFORMATION);return 0;}bool favorite=true;for(const auto& r:Desktop::book.rows)if(r.endpoint.text()==e.text())favorite=!r.favorite;if(!Desktop::book.save(e,favorite)||!Desktop::Persist())Dialog(h,L"Address book could not be saved (limit 64 destinations).",L"XMP",MB_OK);Desktop::Refresh();return 0;}
+  if(op==111){auto index=SendMessageW(Desktop::servers,LB_GETCURSEL,0,0);if(index>=0&&size_t(index)<Desktop::visible.size()){Desktop::book.rows.erase(Desktop::book.rows.begin()+Desktop::visible[size_t(index)]);if(!Desktop::Persist())Dialog(h,L"Could not save address-book changes.",L"XMP",MB_OK);Desktop::Refresh();}return 0;}
+  if(op==115){XmpLocale::persian=!XmpLocale::persian;Desktop::Localize(h);if(!Desktop::Persist())Dialog(h,L"Language could not be saved. Check access to your local profile folder.",L"XMP",MB_OK);PostMessageW(h,WM_APP+1,0,0);return 0;}
+  if(op==114){if(gameActive.load()){Dialog(h,L"Stop game and wait for its exit before starting Real Game Acceptance.",L"XMP",MB_OK);return 0;}if(Dialog(h,L"Close this hub and start Real Game Acceptance? Use Stop game first if a game is running. The acceptance window will launch the real game after checks and open its report when you finish.",L"XMP",MB_OKCANCEL)==IDOK){acceptanceHandoff=true;DestroyWindow(h);}return 0;}
   if(op==113){wchar_t windows[MAX_PATH]{};GetWindowsDirectoryW(windows,MAX_PATH);std::wstring exe=std::wstring(windows)+L"\\Sysnative\\WindowsPowerShell\\v1.0\\powershell.exe";std::wstring args=L"-NoProfile -STA -ExecutionPolicy Bypass -File \""+directory+L"\\Invoke-XmpGameDiagnostic.ps1\" -RuntimeRoot \""+directory+L"\" -CheckOnly -OpenReport";if(reinterpret_cast<INT_PTR>(ShellExecuteW(h,L"open",exe.c_str(),args.c_str(),directory.c_str(),SW_SHOWNORMAL))<=32)Show(L"Diagnostics could not start. Run Invoke-XmpGameDiagnostic.ps1 from the installed version folder.");else Show(L"Preflight started; its report opens when finished under LOCALAPPDATA/XMP/Diagnostics. Repair if PowerShell reports an error. Close this owner before using the full game diagnostic from Start menu.");return 0;}
   if(op==4||op==7||op==112){
    Intent next;next.nick=Desktop::Utf8(Desktop::Text(Desktop::nickname));
-   if(next.nick.size()>22||std::any_of(next.nick.begin(),next.nick.end(),[](unsigned char c){return c<33||c>126;})){MessageBoxW(h,L"MTA nicknames accept 1-22 printable ASCII characters without spaces. Persian chat/UI remains engine-owned; do not use a Persian nickname here.",L"XMP",MB_OK|MB_ICONINFORMATION);return 0;}
-   if(op==7&&!Desktop::Target(next.target)){MessageBoxW(h,L"Enter a real hostname or IPv4 address, optionally :port. No passwords or query strings.",L"XMP",MB_OK);return 0;}
-   if(!Desktop::Persist()){MessageBoxW(h,L"Could not save the local profile.",L"XMP",MB_OK);return 0;}
-   std::lock_guard<std::mutex> lock(intentMutex);if(command.load()){MessageBeep(MB_ICONINFORMATION);return 0;}queuedIntent=next;command=op==112?8:op;SetEvent(wake);SetWindowTextW(Desktop::profileStatus,L"Local profile saved; engine confirmation pending or waiting for a game.");return 0;
+   if(next.nick.size()>22||std::any_of(next.nick.begin(),next.nick.end(),[](unsigned char c){return c<33||c>126;})){Dialog(h,L"MTA nicknames accept 1-22 printable ASCII characters without spaces. Persian chat/UI remains engine-owned; do not use a Persian nickname here.",L"XMP",MB_OK|MB_ICONINFORMATION);return 0;}
+   if(op==7&&!Desktop::Target(next.target)){Dialog(h,L"Enter a real hostname or IPv4 address, optionally :port. No passwords or query strings.",L"XMP",MB_OK);return 0;}
+   if(!Desktop::Persist()){Dialog(h,L"Could not save the local profile.",L"XMP",MB_OK);return 0;}
+   std::lock_guard<std::mutex> lock(intentMutex);if(command.load()){MessageBeep(MB_ICONINFORMATION);return 0;}queuedIntent=next;command=op==112?8:op;SetEvent(wake);SetWindowTextW(Desktop::profileStatus,XmpLocale::Translate(L"Local profile saved; engine confirmation pending or waiting for a game.").c_str());return 0;
   }
   if(op>=1&&op<=6){Queue(op);return 0;}
  }
  if(msg==WM_APP+2){auto* accepted=reinterpret_cast<XmpDesktop::Endpoint*>(lp);if(accepted){Desktop::Accepted(*accepted);delete accepted;}return 0;}
- if(msg==WM_APP+4){SetWindowTextW(Desktop::profileStatus,wp==2?L"Saved locally; blank draft keeps the engine nickname.":wp?L"Engine nickname applied; native save requested.":L"Engine rejected nickname. Local draft retained.");return 0;}
- if(msg==WM_APP+7){MessageBoxW(h,(L"The authenticated engine did not accept this action (code "+std::to_wstring(wp)+L"). Disconnect before connecting/browsing again; wait for Ready. If control timed out, engine state is unknown. No action success or forced shutdown is inferred.").c_str(),L"XMP action not completed",MB_OK|MB_ICONINFORMATION);return 0;}
+ if(msg==WM_APP+4){SetWindowTextW(Desktop::profileStatus,XmpLocale::Translate(wp==2?L"Saved locally; blank draft keeps the engine nickname.":wp?L"Engine nickname applied; native save requested.":L"Engine rejected nickname. Local draft retained.").c_str());return 0;}
+ if(msg==WM_APP+7){Dialog(h,(L"The authenticated engine did not accept this action (code "+std::to_wstring(wp)+L"). Disconnect before connecting/browsing again; wait for Ready. If control timed out, engine state is unknown. No action success or forced shutdown is inferred.").c_str(),L"XMP action not completed",MB_OK|MB_ICONINFORMATION);return 0;}
  if(msg==WM_APP+5){ShowWindow(h,SW_RESTORE);SetForegroundWindow(h);return 0;}
- if(msg==WM_APP+1){std::lock_guard<std::mutex> lock(statusMutex);SetWindowTextW(label,status.c_str());return 0;}
- if(msg==WM_CLOSE){if(MessageBoxW(h,L"Close the native owner? This does NOT kill GTA. Use Stop game first and wait for confirmed process exit.",L"XMP",MB_OKCANCEL|MB_ICONINFORMATION)==IDOK)DestroyWindow(h);return 0;}
+ if(msg==WM_APP+1){std::lock_guard<std::mutex> lock(statusMutex);auto text=XmpLocale::Translate(status);for(unsigned i=0;i<11;++i){auto key=L"{state:"+std::to_wstring(i)+L"}";auto pos=text.find(key);if(pos!=std::wstring::npos)text.replace(pos,key.size(),XmpLocale::State(i));}SetWindowTextW(label,text.c_str());return 0;}
+ if(msg==WM_CLOSE){if(Dialog(h,L"Close the native owner? This does NOT kill GTA. Use Stop game first and wait for confirmed process exit.",L"XMP",MB_OKCANCEL|MB_ICONINFORMATION)==IDOK)DestroyWindow(h);return 0;}
  if(msg==WM_DESTROY){running=false;SetEvent(wake);PostQuitMessage(0);return 0;}return DefWindowProcW(h,msg,wp,lp);
 }
 }
@@ -226,13 +236,15 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int show){
   CloseHandle(pi.hThread);DWORD code=1;bool ok=WaitForSingleObject(pi.hProcess,5000)==WAIT_OBJECT_0&&GetExitCodeProcess(pi.hProcess,&code)&&code==0;CloseHandle(pi.hProcess);SecureZeroMemory(e.data(),e.size()*sizeof(wchar_t));return ok?0:6;
  }
  unsigned long long hash=1469598103934665603ULL;for(wchar_t c:directory){hash^=std::towlower(c);hash*=1099511628211ULL;}
- HANDLE unique=CreateMutexW(nullptr,FALSE,(L"Local\\XMP-Native-"+std::to_wstring(hash)).c_str());if(!unique||GetLastError()==ERROR_ALREADY_EXISTS){if(unique)CloseHandle(unique);MessageBoxW(nullptr,L"XMP native owner is already running for this installation.",L"XMP",MB_OK);return 1;}
+ HANDLE unique=CreateMutexW(nullptr,FALSE,(L"Local\\XMP-Native-"+std::to_wstring(hash)).c_str());if(!unique||GetLastError()==ERROR_ALREADY_EXISTS){if(unique)CloseHandle(unique);Dialog(nullptr,L"XMP native owner is already running for this installation.",L"XMP",MB_OK);return 1;}
  WNDCLASSW wc{};wc.lpfnWndProc=Procedure;wc.hInstance=instance;wc.lpszClassName=L"XmpNativeOwner";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hbrBackground=GetSysColorBrush(COLOR_WINDOW);RegisterClassW(&wc);
  RECT workArea{};SystemParametersInfoW(SPI_GETWORKAREA,0,&workArea,0);int initialWidth=std::min(800,int(workArea.right-workArea.left)),initialHeight=std::min(720,int(workArea.bottom-workArea.top));
  window=CreateWindowW(wc.lpszClassName,L"XMP \x2014 Native client",WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,initialWidth,initialHeight,nullptr,nullptr,instance,nullptr);if(!window){CloseHandle(unique);return 1;}
  Desktop::Create(window);
  label=Desktop::Control(window,L"STATIC",status.c_str(),0,20,584,739,78);
- RECT client{};GetClientRect(window,&client);Desktop::Resize(client.right,client.bottom);
+ Desktop::Localize(window);PostMessageW(window,WM_APP+1,0,0);
 
- ShowWindow(window,show);if(diagnostic)command=1;std::thread worker(Worker);MSG msg{};while(GetMessageW(&msg,nullptr,0,0)>0){if(!IsDialogMessageW(window,&msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}}running=false;worker.join();Desktop::Destroy();CloseHandle(wake);CloseHandle(unique);Evidence("ownerExit");if(diagnosticLog)std::fclose(diagnosticLog);return 0;
+ ShowWindow(window,show);if(diagnostic)command=1;std::thread worker(Worker);MSG msg{};while(GetMessageW(&msg,nullptr,0,0)>0){if(!IsDialogMessageW(window,&msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}}running=false;worker.join();Desktop::Destroy();CloseHandle(wake);CloseHandle(unique);Evidence("ownerExit");if(diagnosticLog)std::fclose(diagnosticLog);
+ if(acceptanceHandoff){wchar_t windows[MAX_PATH]{};GetWindowsDirectoryW(windows,MAX_PATH);std::wstring exe=std::wstring(windows)+L"\\Sysnative\\WindowsPowerShell\\v1.0\\powershell.exe";std::wstring params=L"-NoProfile -STA -ExecutionPolicy Bypass -File \""+directory+L"\\Invoke-XmpGameDiagnostic.ps1\" -RuntimeRoot \""+directory+L"\" -OpenReport";if(reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr,L"open",exe.c_str(),params.c_str(),directory.c_str(),SW_SHOWNORMAL))<=32)Dialog(nullptr,L"Acceptance could not start. Repair the complete runtime and try again.",L"XMP",MB_OK);}
+ return 0;
 }

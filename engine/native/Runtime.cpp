@@ -44,7 +44,11 @@ static Response Dispatch(const Request& request) {
     }
     case Op::Diagnostics: {
         const auto& a=MenuDiagnostics();
-        ::_snprintf_s(response.payload,sizeof(response.payload),_TRUNCATE,"%llu,%llu,%llu,%llu,%llu,%llu,%llu",a.opens,a.closes,a.coreClaims,a.modRestores,a.focusLosses,a.chatRequests,a.rosterSnapshots);
+        GameSnapshot snapshot{};SnapshotQuery query{};query.output=&snapshot;
+        auto* mod=core.GetModManager();
+        bool available=mod&&mod->IsLoaded()&&mod->TriggerCommand(SnapshotCommand,sizeof(SnapshotCommand)-1,&query,sizeof(query));
+        // Numeric, privacy-preserving observations, not a simulated roster or chat delivery claim.
+        ::_snprintf_s(response.payload,sizeof(response.payload),_TRUNCATE,"%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%u,%u,%u,%llu,%llu,%u",a.opens,a.closes,a.coreClaims,a.modRestores,a.focusLosses,a.chatRequests,a.rosterSnapshots,a.created,unsigned(available),snapshot.total,snapshot.count,static_cast<unsigned long long>(snapshot.downloaded),static_cast<unsigned long long>(snapshot.downloadTotal),unsigned(snapshot.transferring));
         response.bytes=static_cast<unsigned short>(std::strlen(response.payload));break;
     }
     case Op::Settings: {

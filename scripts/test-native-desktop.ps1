@@ -11,6 +11,9 @@ public static class XmpDesktopTest {
  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h,out Rect r);
  [DllImport("user32.dll")] public static extern int MapWindowPoints(IntPtr from,IntPtr to,ref Rect r,uint count);
  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int w,int height,uint flags);
+ [DllImport("user32.dll",EntryPoint="SendMessageTimeoutW",CharSet=CharSet.Unicode)] private static extern IntPtr ReadText(IntPtr h,uint m,IntPtr w,System.Text.StringBuilder b,uint flags,uint timeout,out IntPtr result);
+ public static string Text(IntPtr h){var b=new System.Text.StringBuilder(2048);IntPtr result;if(ReadText(h,13,(IntPtr)2048,b,2,4000,out result)==IntPtr.Zero)throw new Exception("Text read timed out");return b.ToString();}
+ [DllImport("user32.dll")] public static extern IntPtr GetFocus();
  [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h,int id);
  [DllImport("user32.dll",EntryPoint="SendMessageTimeoutW",CharSet=CharSet.Unicode,SetLastError=true)] private static extern IntPtr SendText(IntPtr h,uint m,IntPtr w,string text,uint flags,uint timeout,out IntPtr result);
  public static bool SetWindowText(IntPtr h,string text){IntPtr result;if(SendText(h,0xC,IntPtr.Zero,text,2,4000,out result)==IntPtr.Zero)throw new Exception("Desktop text message timed out");return result!=IntPtr.Zero;}
@@ -53,23 +56,34 @@ try{
  $null=[XmpDesktopTest]::SendMessage($h,0x111,[IntPtr]112,[IntPtr]::Zero)
  $null=[XmpDesktopTest]::SetWindowText([XmpDesktopTest]::GetDlgItem($h,101),'not-matching')
  if([XmpDesktopTest]::SendMessage($list,0x18B,[IntPtr]::Zero,[IntPtr]::Zero).ToInt32() -ne 0){throw 'Actual saved-address search did not filter'}
+ Write-Host 'Desktop smoke: Persian switch / actual mirrored address position'
+ $beforeRect=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect([XmpDesktopTest]::GetDlgItem($h,104),[ref]$beforeRect)
+ $null=[XmpDesktopTest]::SendMessage($h,0x111,[IntPtr]115,[IntPtr]::Zero)
+ if([XmpDesktopTest]::Text([XmpDesktopTest]::GetDlgItem($h,1)) -notmatch '[\u0600-\u06ff]'){throw 'Persian caption absent'}
+ $afterRect=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect([XmpDesktopTest]::GetDlgItem($h,104),[ref]$afterRect)
+ if($afterRect.L -le $beforeRect.L){throw 'RTL did not mirror the edit position'}
+ # Exercise Windows dialog keyboard traversal; not physical-key certification.
+ foreach($id in @(101,102,103,104,105,1,113,114,115)){$target=[XmpDesktopTest]::GetDlgItem($h,$id);$null=[XmpDesktopTest]::SendMessage($h,0x28,$target,[IntPtr]1)}
  Write-Host 'Desktop smoke: resize'
  $null=[XmpDesktopTest]::SetWindowPos($h,[IntPtr]::Zero,0,0,640,480,6)
  $bounds=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetClientRect($h,[ref]$bounds)
- foreach($id in @(1,2,3,4,5,6,7,101,102,103,104,105,110,111,112,113)){$control=[XmpDesktopTest]::GetDlgItem($h,$id);$r=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect($control,[ref]$r);$null=[XmpDesktopTest]::MapWindowPoints([IntPtr]::Zero,$h,[ref]$r,2);if(!$control -or $r.L -lt 0 -or $r.T -lt 0 -or $r.R -gt $bounds.R -or $r.B -gt $bounds.B){throw "Native control clipped after actual 640x480 resize: $id"}}
+ foreach($id in @(1,2,3,4,5,6,7,101,102,103,104,105,110,111,112,113,114,115)){$control=[XmpDesktopTest]::GetDlgItem($h,$id);$r=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect($control,[ref]$r);$null=[XmpDesktopTest]::MapWindowPoints([IntPtr]::Zero,$h,[ref]$r,2);if(!$control -or $r.L -lt 0 -or $r.T -lt 0 -or $r.R -gt $bounds.R -or $r.B -gt $bounds.B){throw "Native control clipped after actual 640x480 resize: $id"}}
  $buttonRects=@()
- foreach($id in @(1,2,3,4,5,6,7,113)){$r=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect([XmpDesktopTest]::GetDlgItem($h,$id),[ref]$r);foreach($b in $buttonRects){if($r.L -lt $b.R -and $r.R -gt $b.L -and $r.T -lt $b.B -and $r.B -gt $b.T){throw "Native action buttons overlap: $id"}};$buttonRects+=,$r}
+ foreach($id in @(1,2,3,4,5,6,7,113,114,115)){$r=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect([XmpDesktopTest]::GetDlgItem($h,$id),[ref]$r);foreach($b in $buttonRects){if($r.L -lt $b.R -and $r.R -gt $b.L -and $r.T -lt $b.B -and $r.B -gt $b.T){throw "Native action buttons overlap: $id"}};$buttonRects+=,$r}
  Write-Host 'Desktop smoke: normal close'
  CloseOwner $h
  $ini=Join-Path $local 'XMP/NativeProfile/desktop.ini'
  if(!(Test-Path $ini)){throw 'Per-user profile was not written'}
  $text=Get-Content $ini -Raw
  if($text -notmatch '127.0.0.1:22003\|1\|0' -or $text -notmatch 'XmpOwner'){throw 'Real profile/favorite persistence mismatch or fabricated recent flag'}
- $h=Launch;$list=[XmpDesktopTest]::GetDlgItem($h,103)
+ $h=Launch;if([XmpDesktopTest]::Text([XmpDesktopTest]::GetDlgItem($h,1)) -notmatch '[\u0600-\u06ff]'){throw 'Language was not restored'}
+ $null=[XmpDesktopTest]::SendMessage($h,0x111,[IntPtr]115,[IntPtr]::Zero)
+ if([XmpDesktopTest]::Text([XmpDesktopTest]::GetDlgItem($h,1)) -ne 'Start / focus game'){throw 'English switch failed'}
+ $list=[XmpDesktopTest]::GetDlgItem($h,103)
  if([XmpDesktopTest]::SendMessage($list,0x18B,[IntPtr]::Zero,[IntPtr]::Zero).ToInt32() -ne 1){throw 'Favorite not restored across actual process restart'}
  Write-Host 'Desktop smoke: normal close'
  CloseOwner $h
- $record=@{classification='PASS';scope='Actual Win32 XMP favorite/search/profile persistence and normal close/restart';gta='BLOCKED';liveServerQueried=$false;connectClicked=$false;desktopResize='PASS actual controls remain inside 640x480 window';ownerStartupMs=@($startupSamples);idleSampleWallMs=$idle.Elapsed.TotalMilliseconds;idleCpuMs=$cpuMs;workingSetBytes=$workingSet}
+ $record=@{classification='PASS';scope='Actual Win32 XMP favorite/search/profile persistence and normal close/restart';gta='BLOCKED';liveServerQueried=$false;connectClicked=$false;language='PASS actual fa/en captions, RTL mirroring, persistence and dialog traversal';desktopResize='PASS actual controls remain inside 640x480 window';ownerStartupMs=@($startupSamples);idleSampleWallMs=$idle.Elapsed.TotalMilliseconds;idleCpuMs=$cpuMs;workingSetBytes=$workingSet}
  $record | ConvertTo-Json | Set-Content (Join-Path $Output 'native-desktop.json')
  Write-Host ('::notice title=native-desktop::'+($record | ConvertTo-Json -Compress))
 }finally{if($process -and !$process.HasExited){$process.Kill();$process.WaitForExit()};$env:LOCALAPPDATA=$old}

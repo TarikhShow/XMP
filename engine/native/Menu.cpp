@@ -124,7 +124,7 @@ public:
 bool SubWindow(){auto* main=CCore::GetSingleton().GetLocalGUI()->GetMainMenu();return main&&(main->GetServerBrowser()->IsVisible()||main->GetSettingsWindow()->IsVisible());}
 }
 const MenuAudit& MenuDiagnostics(){return audit;}
-void CreateMenu(){if(!menu.window)menu.create();}
+void CreateMenu(){if(!menu.window){menu.create();if(menu.window)++audit.created;}}
 void DestroyMenu(){
     if(menu.window){menu.hide();auto* window=menu.window;menu=Menu{};CCore::GetSingleton().GetGUI()->DestroyElementRecursive(window);}
 }
