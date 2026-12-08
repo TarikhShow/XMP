@@ -20,7 +20,10 @@ public static class XmpDesktopTest {
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h,System.Text.StringBuilder name,int count);
  [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h,uint cmd);
  public static string ClippedCaptions(IntPtr parent){var failures="";for(var h=GetWindow(parent,5);h!=IntPtr.Zero;h=GetWindow(h,2)){var cls=new System.Text.StringBuilder(32);GetClassName(h,cls,32);if(cls.ToString()!="STATIC"&&cls.ToString()!="BUTTON")continue;var text=Text(h);if(text.Length==0)continue;Rect client;GetClientRect(h,out client);var rect=client;bool button=cls.ToString()=="BUTTON";rect.R-=button?8:0;rect.B=0;var dc=GetDC(h);var old=SelectObject(dc,SendMessage(h,0x31,IntPtr.Zero,IntPtr.Zero));DrawText(dc,text,text.Length,ref rect,0x400|0x10|0x800);SelectObject(dc,old);ReleaseDC(h,dc);if(rect.B>client.B-(button?4:0))failures+=text+" [height "+rect.B+">"+client.B+"]; ";}return failures;}
- [DllImport("user32.dll")] public static extern IntPtr GetFocus();
+ [StructLayout(LayoutKind.Sequential)] struct GuiInfo{public int Size,Flags;public IntPtr Active,Focus,Capture,MenuOwner,MoveSize,Caret;public Rect CaretRect;}
+ [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint id,ref GuiInfo info);
+ public static IntPtr ThreadFocus(IntPtr h){uint pid;var thread=GetWindowThreadProcessId(h,out pid);var info=new GuiInfo();info.Size=Marshal.SizeOf(info);if(!GetGUIThreadInfo(thread,ref info))throw new Exception("Cannot query actual UI thread focus");return info.Focus;}
+
  [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h,int id);
  [DllImport("user32.dll",EntryPoint="SendMessageTimeoutW",CharSet=CharSet.Unicode,SetLastError=true)] private static extern IntPtr SendText(IntPtr h,uint m,IntPtr w,string text,uint flags,uint timeout,out IntPtr result);
  public static bool SetWindowText(IntPtr h,string text){IntPtr result;if(SendText(h,0xC,IntPtr.Zero,text,2,4000,out result)==IntPtr.Zero)throw new Exception("Desktop text message timed out");return result!=IntPtr.Zero;}
@@ -70,7 +73,8 @@ try{
  $afterRect=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect([XmpDesktopTest]::GetDlgItem($h,104),[ref]$afterRect)
  if($afterRect.L -le $beforeRect.L){throw 'RTL did not mirror the edit position'}
  # Exercise Windows dialog keyboard traversal; not physical-key certification.
- foreach($id in @(101,102,103,104,105,1,113,114,115)){$target=[XmpDesktopTest]::GetDlgItem($h,$id);$null=[XmpDesktopTest]::SendMessage($h,0x28,$target,[IntPtr]1)}
+ $prior=[IntPtr]::Zero
+ foreach($step in 1..3){$null=[XmpDesktopTest]::PostMessage($h,0x100,[IntPtr]9,[IntPtr]::Zero);Start-Sleep -Milliseconds 100;$focus=[XmpDesktopTest]::ThreadFocus($h);if($focus -eq [IntPtr]::Zero -or $focus -eq $prior){throw 'Actual dialog TAB message did not move focus'};$prior=$focus}
  Write-Host 'Desktop smoke: resize'
  $null=[XmpDesktopTest]::SetWindowPos($h,[IntPtr]::Zero,0,0,640,480,6)
  $bounds=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetClientRect($h,[ref]$bounds)
