@@ -4,6 +4,10 @@ name: Build XMP Desktop
 on:
   workflow_dispatch:
     inputs:
+      release_setup:
+        description: "Upload the exact validated Phase15 Setup to its existing draft prerelease (explicit owner authorization only)"
+        type: boolean
+        default: false
       installer_evidence:
         description: "Inspect private installer artifact selected by evidence_run (no install/build/release)"
         type: boolean
@@ -45,11 +49,12 @@ jobs:
   collect-private-installer:
     if: ${{ inputs.installer_evidence && inputs.evidence_run != '' && !inputs.installer_run && !inputs.publish_existing_beta }}
     permissions:
-      contents: read
+      contents: write
       actions: read
     uses: ./.github/workflows/collect-private-installer.yml
     with:
       source_run: ${{ inputs.evidence_run }}
+      promote_setup: ${{ inputs.release_setup }}
   native-installer:
     if: ${{ inputs.installer_run != '' && !inputs.publish_existing_beta }}
     permissions:

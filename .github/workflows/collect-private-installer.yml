@@ -2,6 +2,10 @@ name: Collect private installer evidence
 on:
   workflow_call:
     inputs:
+      promote_setup:
+        required: false
+        type: boolean
+        default: false
       source_run:
         required: true
         type: string
@@ -12,7 +16,7 @@ on:
         required: true
         type: string
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
   inspect:
@@ -23,6 +27,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          PROMOTE_SETUP: ${{ inputs.promote_setup }}
           SOURCE_RUN: ${{ inputs.source_run }}
           REPOSITORY: ${{ github.repository }}
           BRANCH: ${{ github.ref_name }}
@@ -47,4 +52,17 @@ jobs:
           foreach($entry in @(@('installer-summary',$summary),@('installed-checks',$d.checks),@('installed-prerequisites',$d.prerequisites),@('installed-modules',$d.runtimeModules),@('installed-selection',$d.gtaSelection),@('installed-lifecycle',$test))){
             $text=$entry[1]|ConvertTo-Json -Depth 8 -Compress
             Write-Output "::notice title=$($entry[0])::$text"
+          }
+          if($env:PROMOTE_SETUP -eq 'true'){
+            # Owner explicitly authorized publication. Promote only the accepted bytes;
+            # never rebuild, upload a replacement, or silently publish a stable release.
+            if($env:SOURCE_RUN -ne '48278047735' -or $run.headSha -ne 'eacd5d1fe7ccfb7dd3bea7921ab83eba225271dd' -or $result.sha256 -ne 'a657934db38410c0b3c062f9d2673e57951ac430db43b2ba7837dc078256f292' -or $result.bytes -ne 164376079){throw 'Not the owner-authorized validated Setup'}
+            $tag='v0.15.0-beta.1'
+            $release=gh release view $tag --repo $env:REPOSITORY --json isDraft,isPrerelease,targetCommitish | ConvertFrom-Json
+            if($LASTEXITCODE -or !$release.isDraft -or !$release.isPrerelease -or $release.targetCommitish -ne $run.headSha){throw 'Expected exact-source draft prerelease; refusing mutation'}
+            $checksum=Join-Path $env:RUNNER_TEMP 'INSTALLER-SHA256.txt'
+            ($result.sha256+'  '+$result.file)|Set-Content -LiteralPath $checksum -Encoding ascii
+            gh release upload $tag $setup $checksum (EvidenceFile 'installer-result.json') (EvidenceFile 'installer-test.json') --repo $env:REPOSITORY
+            if($LASTEXITCODE){throw 'Draft release asset upload failed; no clobber attempted'}
+            Write-Output "::notice title=draft-setup-upload::PASS exact validated unsigned Setup and hashes uploaded to draft $tag; publication requires separate owner-authorized action"
           }
