@@ -37,7 +37,11 @@ jobs:
           if($env:SOURCE_RUN -notmatch '^\d+$'){throw 'Invalid run'}
           $run=gh run view $env:SOURCE_RUN --repo $env:REPOSITORY --json headSha,headBranch,status,conclusion|ConvertFrom-Json
           if($LASTEXITCODE -or $run.headBranch -ne $env:BRANCH -or $run.status -ne 'completed' -or $run.conclusion -ne 'success'){throw 'Not a successful same-branch run'}
-          gh run download $env:SOURCE_RUN --repo $env:REPOSITORY --pattern 'XMP-Native-Installer-*-GAMEPLAY-UNVERIFIED' --dir evidence
+          $inventory=gh api ("repos/"+$env:REPOSITORY+"/actions/runs/"+$env:SOURCE_RUN+"/artifacts")|ConvertFrom-Json
+          if($LASTEXITCODE){throw 'Artifact inventory unavailable'}
+          $artifacts=@($inventory.artifacts|Where-Object {!$_.expired -and ($_.name -like 'XMP-Native-Installer-*-GAMEPLAY-UNVERIFIED' -or $_.name -eq ('XMP-COMPLETE-Native-Runtime-'+$env:SOURCE_RUN+'-GAMEPLAY-UNVERIFIED'))})
+          if($artifacts.Count -ne 1){throw 'Expected one accepted native installer artifact'}
+          gh run download $env:SOURCE_RUN --repo $env:REPOSITORY --name $artifacts[0].name --dir evidence
           if($LASTEXITCODE){throw 'Artifact unavailable'}
           function EvidenceFile([string]$Name){$found=@(Get-ChildItem evidence -File -Recurse -Filter $Name);if($found.Count -ne 1){throw "Expected one $Name, found $($found.Count)"};$found[0].FullName}
           $result=Get-Content (EvidenceFile 'installer-result.json') -Raw|ConvertFrom-Json
@@ -48,7 +52,7 @@ jobs:
           $d=Get-Content (EvidenceFile 'installer-diagnostic-test.json') -Raw|ConvertFrom-Json
           $test=Get-Content (EvidenceFile 'installer-test.json') -Raw|ConvertFrom-Json
           if($m.sourceCommit -ne $run.headSha -or $test.sourceCommit -ne $run.headSha -or $d.sourceCommit -ne $run.headSha -or $test.gameplay -ne 'BLOCKED'){throw 'Evidence source/boundary mismatch'}
-          $summary=[ordered]@{sourceRun=$env:SOURCE_RUN;sourceCommit=$run.headSha;engineSourceCommit=$m.engineSourceCommit;file=$result.file;sha256=$result.sha256;bytes=$result.bytes;payloadFiles=@($m.files).Count;moduleFiles=@($m.files|Where-Object architecture -ne 'data').Count;gameIncluded=$m.gameIncluded;gameplay='BLOCKED';signed=$result.signed;collection='PASS independent private artifact SHA, size, source and report correlation; nothing executed'}
+          $summary=[ordered]@{sourceRun=$env:SOURCE_RUN;sourceCommit=$run.headSha;engineSourceCommit=$(if($m.engineSourceCommit){$m.engineSourceCommit}else{$m.sourceCommit});file=$result.file;sha256=$result.sha256;bytes=$result.bytes;payloadFiles=@($m.files).Count;moduleFiles=@($m.files|Where-Object architecture -ne 'data').Count;gameIncluded=$m.gameIncluded;gameplay='BLOCKED';signed=$result.signed;collection='PASS independent private artifact SHA, size, source and report correlation; nothing executed'}
           foreach($entry in @(@('installer-summary',$summary),@('installed-checks',$d.checks),@('installed-prerequisites',$d.prerequisites),@('installed-modules',$d.runtimeModules),@('installed-selection',$d.gtaSelection),@('installed-lifecycle',$test))){
             $text=$entry[1]|ConvertTo-Json -Depth 8 -Compress
             Write-Output "::notice title=$($entry[0])::$text"
