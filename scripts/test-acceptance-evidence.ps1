@@ -1,5 +1,6 @@
 param([string]$Output)
 $ErrorActionPreference='Stop'
+New-Item -ItemType Directory -Force $Output | Out-Null
 foreach($file in @('Invoke-XmpGameDiagnostic.ps1','Read-XmpAcceptanceEvidence.ps1','Show-XmpAcceptanceReport.ps1')){$tokens=$null;$parseErrors=$null;$null=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot $file),[ref]$tokens,[ref]$parseErrors);if($parseErrors.Count){throw ($parseErrors|Out-String)}}
 . "$PSScriptRoot/Read-XmpAcceptanceEvidence.ps1"
 . "$PSScriptRoot/Show-XmpAcceptanceReport.ps1"
