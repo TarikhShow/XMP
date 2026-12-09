@@ -4,6 +4,10 @@ name: Build XMP Desktop
 on:
   workflow_dispatch:
     inputs:
+      installer_evidence:
+        description: "Inspect private installer artifact selected by evidence_run (no install/build/release)"
+        type: boolean
+        default: false
       installer_run:
         description: "Build/test native installer against an exact existing same-branch native runtime (no release)"
         type: string
@@ -38,6 +42,14 @@ env:
   UPSTREAM_SHA: 1872235d9331ad74ba7f57de49e8346a55580be6
 
 jobs:
+  collect-private-installer:
+    if: ${{ inputs.installer_evidence && inputs.evidence_run != '' && !inputs.installer_run && !inputs.publish_existing_beta }}
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/collect-private-installer.yml
+    with:
+      source_run: ${{ inputs.evidence_run }}
   native-installer:
     if: ${{ inputs.installer_run != '' && !inputs.publish_existing_beta }}
     permissions:
@@ -47,7 +59,7 @@ jobs:
     with:
       source_run: ${{ inputs.installer_run }}
   collect-native-evidence:
-    if: ${{ inputs.evidence_run != '' && !inputs.installer_run }}
+    if: ${{ inputs.evidence_run != '' && !inputs.installer_run && !inputs.installer_evidence }}
     runs-on: windows-2025-vs2026
     timeout-minutes: 15
     permissions:
