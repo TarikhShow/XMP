@@ -43,6 +43,7 @@ try {
     if($LASTEXITCODE -ne 0){$errors=(Get-Content "$out/desktop-compile.log"|Select-String 'error ' |Select-Object -First 12) -join ' ';Write-Output ('::error::'+$errors);throw 'Native desktop compilation failed'}
     & ./scripts/test-native-desktop.ps1 -Executable "$out/XMP.exe" -Output $out
     $summary.desktop='PASS (actual native pages/controls, no game)'
+    & ./scripts/test-native-updates.ps1 -Output $out
     $live=Start-Process -FilePath "$out/XMP.exe" -ArgumentList '--discovery-test' -PassThru -Wait
     if(Test-Path "$out/discovery-live.json"){$text=Get-Content "$out/discovery-live.json" -Raw;Write-Output ('::notice title=actual-discovery::'+$text.Replace("`n",'%0A'))}
     if($live.ExitCode -notin @(0,20)){throw 'Discovery probe crashed'}

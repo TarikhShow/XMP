@@ -203,6 +203,7 @@ LRESULT CALLBACK Procedure(HWND h,UINT msg,WPARAM wp,LPARAM lp){
  if(msg==WM_MEASUREITEM){auto* m=reinterpret_cast<MEASUREITEMSTRUCT*>(lp);m->itemHeight=52;return TRUE;}
  if(msg==WM_CTLCOLORSTATIC||msg==WM_CTLCOLOREDIT||msg==WM_CTLCOLORLISTBOX)return reinterpret_cast<LRESULT>(Desktop::Color(reinterpret_cast<HDC>(wp),reinterpret_cast<HWND>(lp)));
  if(msg==WM_ACTIVATE&&LOWORD(wp)!=WA_INACTIVE&&Desktop::nickname)Desktop::ReconcileProfile();
+ if(msg==WM_TIMER&&wp==42){Desktop::UpdateProgress();return 0;}
  if(msg==WM_APP+8){Desktop::DiscoveryComplete();return 0;}
  if(msg==WM_NEXTDLGCTL){HWND next=lp?reinterpret_cast<HWND>(wp):GetNextDlgTabItem(h,GetFocus(),wp!=0);if(next){SetFocus(next);wchar_t cls[16]{};GetClassNameW(next,cls,16);if(wcscmp(cls,L"EDIT")==0)SendMessageW(next,EM_SETSEL,0,-1);}return 0;}
  if(msg==WM_SIZE){Desktop::Resize(LOWORD(lp),HIWORD(lp));return 0;}
@@ -213,6 +214,9 @@ LRESULT CALLBACK Procedure(HWND h,UINT msg,WPARAM wp,LPARAM lp){
   if(op==205){Desktop::Navigate(1);Desktop::StartDiscovery();return 0;}
   if(op==206){Desktop::Navigate(1);SendMessageW(Desktop::filter,CB_SETCURSEL,2,0);Desktop::Refresh();return 0;}
   if(op==120){Desktop::StartDiscovery();EnableWindow(GetDlgItem(h,120),FALSE);return 0;}
+  if(op==126||op==127){if(!XmpUpdates::Start(h,directory,op==127))Show(L"Update request could not start. Retry from Library.");Desktop::UpdateProgress();return 0;}
+  if(op==128){XmpUpdates::Cancel();return 0;}
+  if(op==129){if(gameActive.load()){Dialog(h,L"Stop game and wait for its exit before starting Real Game Acceptance.",L"XMP",MB_OK);return 0;}if(Dialog(h,L"Install the downloaded XMP Beta? Its SHA-256 will be checked again. Setup is unsigned; keep your existing settings and installation directory.",L"XMP",MB_OKCANCEL|MB_ICONINFORMATION)==IDOK&&!XmpUpdates::Install(h))Show(L"The downloaded Setup could not be verified or started. Download again from Library.");return 0;}
   if(op>=122&&op<=125){
    if(op==124){ShellExecuteW(h,L"open",L"https://github.com/TarikhShow/XMP/releases",nullptr,nullptr,SW_SHOWNORMAL);return 0;}
    if(op==125){auto folder=Desktop::settings.substr(0,Desktop::settings.find_last_of(L"\\"));ShellExecuteW(h,L"open",folder.c_str(),nullptr,nullptr,SW_SHOWNORMAL);return 0;}
