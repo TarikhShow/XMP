@@ -56,6 +56,7 @@ Section "Native client"
  ${EndIf}
  SetOutPath "$INSTDIR"
  WriteUninstaller "$INSTDIR\Uninstall-${BUILD}.exe"
+ SetOutPath "$INSTDIR\versions\${BUILD}"
  CreateDirectory "$SMPROGRAMS\XMP Native"
  CreateShortcut "$SMPROGRAMS\XMP Native\XMP.lnk" "$INSTDIR\versions\${BUILD}\XMP.exe" "" "$INSTDIR\versions\${BUILD}\XMP.exe"
  CreateShortcut "$SMPROGRAMS\XMP Native\Real-game diagnostics.lnk" "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" '-NoProfile -STA -ExecutionPolicy Bypass -File "$INSTDIR\versions\${BUILD}\Invoke-XmpGameDiagnostic.ps1" -RuntimeRoot "$INSTDIR\versions\${BUILD}"' "$INSTDIR\versions\${BUILD}\XMP.exe"
