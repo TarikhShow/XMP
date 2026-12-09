@@ -213,6 +213,7 @@ LRESULT CALLBACK Procedure(HWND h,UINT msg,WPARAM wp,LPARAM lp){
   if(op>=200&&op<=204){Desktop::Navigate(op-200);return 0;}
   if(op==205){Desktop::Navigate(1);Desktop::StartDiscovery();return 0;}
   if(op==206){Desktop::Navigate(1);SendMessageW(Desktop::filter,CB_SETCURSEL,2,0);Desktop::Refresh();return 0;}
+  if(op==130){Desktop::QuerySelected();return 0;}
   if(op==120){Desktop::StartDiscovery();EnableWindow(GetDlgItem(h,120),FALSE);return 0;}
   if(op==126||op==127){if(!XmpUpdates::Start(h,directory,op==127))Show(L"Update request could not start. Retry from Library.");Desktop::UpdateProgress();return 0;}
   if(op==128){XmpUpdates::Cancel();return 0;}

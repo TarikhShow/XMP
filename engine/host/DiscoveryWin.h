@@ -34,6 +34,18 @@ public:
  bool Busy()const{return active.load();}
  void Stop(){cancel=true;if(thread.joinable())thread.join();}
  void Read(std::vector<Server>& rows,std::string& message){std::lock_guard<std::mutex> lock(mutex);rows=result;message=detail;}
+ void Inspect(HWND window,std::vector<Server> rows,unsigned index){
+  if(index>=rows.size()||active.exchange(true))return;if(thread.joinable())thread.join();cancel=false;target=window;
+  thread=std::thread([this,rows=std::move(rows),index]()mutable{
+   WSADATA wsa{};if(WSAStartup(MAKEWORD(2,2),&wsa)!=0){active=false;return;}
+   SOCKET s=socket(AF_INET,SOCK_DGRAM,IPPROTO_UDP);bool replied=false;
+   if(s!=INVALID_SOCKET){DWORD timeout=2000;setsockopt(s,SOL_SOCKET,SO_RCVTIMEO,reinterpret_cast<const char*>(&timeout),sizeof(timeout));addrinfo hints{},*resolved=nullptr;hints.ai_family=AF_INET;hints.ai_socktype=SOCK_DGRAM;
+    auto& row=rows[index];if(row.endpoint.port<=65412&&getaddrinfo(row.endpoint.host.c_str(),nullptr,&hints,&resolved)==0){auto destination=*reinterpret_cast<sockaddr_in*>(resolved->ai_addr);destination.sin_port=htons(static_cast<unsigned short>(row.endpoint.port+123));freeaddrinfo(resolved);auto start=GetTickCount64();
+     if(sendto(s,"r",1,0,reinterpret_cast<sockaddr*>(&destination),sizeof(destination))==1){unsigned char bytes[4096];sockaddr_in peer{};int length=sizeof(peer);auto n=recvfrom(s,reinterpret_cast<char*>(bytes),sizeof(bytes),0,reinterpret_cast<sockaddr*>(&peer),&length);if(n>0&&peer.sin_addr.s_addr==destination.sin_addr.s_addr&&peer.sin_port==destination.sin_port){try{row=Eye(std::vector<unsigned char>(bytes,bytes+n),row.endpoint,int(GetTickCount64()-start));replied=true;}catch(...){}}}
+    }closesocket(s);
+   }WSACleanup();Publish(rows,replied?"Selected server replied; values measured from ASE":"Selected server did not reply; previous values unchanged");active=false;PostMessageW(target,WM_APP+8,0,0);
+  });
+ }
  void Refresh(HWND window){if(active.exchange(true))return;if(thread.joinable())thread.join();cancel=false;target=window;
   thread=std::thread([this]{std::vector<Server> rows;try{
    rows=Master(DownloadMaster());Publish(rows,"Master list received; querying server details");
