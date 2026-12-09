@@ -31,6 +31,11 @@ try {
             $summary.windowsIPC='PASS'
         }else{$summary.control='PASS'}
     }
+    $batch=Join-Path $out 'menu.cmd'
+    @('@echo off',"call `"$vcvars`" x86 -vcvars_ver=14.5",'if errorlevel 1 exit /b 1',"cl /nologo /EHsc /std:c++20 /UNDEBUG /Iengine\test\fixtures engine\test\native-menu-fixture.cpp /Fe:`"$out/menu.exe`" /Fo:`"$out/menu.obj`"",'exit /b %errorlevel%') | Set-Content $batch -Encoding ascii
+    & cmd.exe /d /c $batch 2>&1 | Tee-Object "$out/menu-compile.log"
+    if($LASTEXITCODE){throw 'Production menu fixture Windows compilation failed'}
+    & "$out/menu.exe";if($LASTEXITCODE){throw 'Production menu fixture failed'}
     $summary.acceptanceFailurePath='FAIL'
     & "$env:WINDIR/System32/WindowsPowerShell/v1.0/powershell.exe" -NoProfile -ExecutionPolicy Bypass -File ./scripts/test-acceptance-evidence.ps1 -Output $out 2>&1 | Tee-Object "$out/acceptance-run.log"
     if($LASTEXITCODE -ne 0){throw "Windows PowerShell 5.1 acceptance tests failed"}
