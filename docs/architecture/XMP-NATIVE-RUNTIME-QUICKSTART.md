@@ -116,3 +116,30 @@ GPL and upstream/third-party notices are under licenses/. System/API-set imports
 are listed as prerequisites, not silently bundled proprietary Windows files.
 Static import closure, source/PE/hash validation and a full compose tree are build
 checks; they are not dynamic loader or gameplay acceptance.
+
+## Native private Beta 0.15 maintenance
+
+Keep this installer private. Setup retains an exact copy under the chosen installation
+root as `Setup-<build>.exe`. Start menu **Verify XMP** checks package hashes and
+legacy DirectX architecture without launching GTA. **Repair XMP** opens the retained
+Setup; select the same directory. Identical-version reinstall repairs missing/corrupt
+binaries and keeps backups of replaced binaries. Modified packaged text/configuration
+is deliberately refused: keep the original directory and your changes, then install
+into a new empty directory if you need a clean recovery. Never delete user data to
+make repair pass. No prerequisite is silently downloaded or installed.
+
+In XMP, **Real Game Acceptance** is the single guided launch/report action. Confirm
+your exact legitimate GTA folder (registered copies are listed; Browse supports
+unregistered installations). No registered copy is silently selected. Check-only
+runs without an explicit path report GTA selection as BLOCKED, not as a failed game.
+Classic x86 US/EU 1.0 signatures are checked before launch; unsupported editions are
+not converted. The chosen path is passed to the existing authenticated bootstrap.
+The local bilingual report separates machine evidence from owner observations and
+never records private chat contents. Missing GTA/server means ALL unobserved
+rendering/input/network/gameplay items remain BLOCKED.
+
+Version 0.15 repackages the exact Phase14 Windows-validated engine binaries with
+new maintenance/acceptance scripts. `runtime-manifest.json` records the engine
+source separately from the packaging source. This is not a new engine compilation
+or a claim of in-game validation. Uninstall removes only unchanged owned payload;
+settings, unrelated files, modified files and repair backups survive.

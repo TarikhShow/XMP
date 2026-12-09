@@ -18,6 +18,15 @@ if($PreviousSetup){
 & (Join-Path $Directory 'runtime/Manage-XmpRuntime.ps1') -Action Verify -Destination (Join-Path $Directory 'runtime')
 RunSetup
 $version=Join-Path $root "versions\$build"
+if((Get-FileHash (Join-Path $root "Setup-$build.exe")).Hash -ne (Get-FileHash $setup).Hash){throw 'Retained offline repair installer mismatch'}
+$shell=New-Object -ComObject WScript.Shell
+$programs=Join-Path ([Environment]::GetFolderPath('Programs')) 'XMP Native'
+foreach($name in @('XMP','Verify XMP','Repair XMP','Real-game diagnostics')){if(!(Test-Path (Join-Path $programs "$name.lnk"))){throw "Missing installed shortcut: $name"}}
+$shortcut=$shell.CreateShortcut((Join-Path $programs 'XMP.lnk'));if($shortcut.TargetPath -ne (Join-Path $version 'XMP.exe')){throw 'Shortcut is not native owner'}
+$registration=Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\XMPNative-$build"
+if($registration.DisplayVersion -ne "0.15.0-beta+$build" -or $registration.InstallLocation -ne $version -or !$registration.ModifyPath){throw 'Version/repair/uninstall metadata mismatch'}
+& (Join-Path $version 'Verify-XmpInstallation.ps1') -RuntimeRoot $version -NoUI -Output (Join-Path $Directory 'installed-verify.json') | Out-Null
+if((Get-Content (Join-Path $Directory 'installed-verify.json') -Raw|ConvertFrom-Json).integrity -ne 'PASS'){throw 'Installed maintenance action failed'}
 & (Join-Path $version 'Manage-XmpRuntime.ps1') -Action Verify -Destination $version
 if($PreviousSetup){
  if((Get-Content (Join-Path $version 'mta/config/coreconfig.xml') -Raw) -ne (Get-Content $oldSettings -Raw)){throw 'Upgrade did not preserve settings'}
@@ -79,5 +88,7 @@ $p=Start-Process -FilePath $uninstaller -ArgumentList @('/S',"_?=$root") -PassTh
 if($p.ExitCode -ne 0){throw 'Actual NSIS uninstall failed'}
 if(!(Test-Path $extra) -or !(Test-Path $settings)){throw 'Uninstall lost user files'}
 if(Test-Path (Join-Path $version 'mta/core.dll')){throw 'Owned core not removed'}
+if(Test-Path (Join-Path $programs 'XMP.lnk')){throw 'Owned native shortcut retained'}
+if(Test-Path (Join-Path $root "Setup-$build.exe")){throw 'Unmodified owned Setup cache retained'}
 [ordered]@{classification='PASS actual Windows NSIS install, binary repair, verify and safe uninstall';sourceCommit=$result.sourceCommit;upgrade=$upgrade;retainedVersionRecovery=$recovery;reinstall='PASS';interruptedInstallRecovery='PASS';changedPackagedConfig='PASS explicit refusal, preserved';ownerStartupShutdown='PASS actual Win32 before/after repair; no GTA';preservedUnrelated=$true;preservedSettings=$true;installedDiagnostic='PASS Windows PowerShell integrity/architecture; no game launched';gameplay='BLOCKED'} | ConvertTo-Json | Set-Content (Join-Path $Directory 'installer-test.json')
 # Deliberately retain repair backup/user files in this ephemeral test directory.

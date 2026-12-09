@@ -1,4 +1,4 @@
-; Independent native XMP candidate. Per-user, no Electron, GTA or MTA registry edits.
+﻿; Independent native XMP candidate. Per-user, no Electron, GTA or MTA registry edits.
 Unicode True
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
@@ -6,9 +6,21 @@ SetCompressor /SOLID lzma
 !include "LogicLib.nsh"
 !include "x64.nsh"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\XMP-Native-${BUILD}"
-Name "XMP Native Beta candidate ${BUILD} (gameplay unverified)"
+VIProductVersion "0.15.0.0"
+VIAddVersionKey /LANG=1033 "ProductName" "XMP Native Beta"
+VIAddVersionKey /LANG=1033 "FileDescription" "XMP Native Beta 0.15 Setup (gameplay unverified)"
+VIAddVersionKey /LANG=1033 "FileVersion" "0.15.0"
+VIAddVersionKey /LANG=1033 "LegalCopyright" "XMP contributors; modified Multi Theft Auto, GPL-3.0"
+Name "XMP Native Beta 0.15 (${BUILD})"
 OutFile "${OUTFILE}"
 InstallDir "$LOCALAPPDATA\XMP Native"
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_BITMAP "..\branding\assets\installer-header.bmp"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "..\branding\assets\installer-welcome.bmp"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\versions\${BUILD}\XMP.exe"
+!define MUI_FINISHPAGE_RUN_TEXT "Open XMP Native Beta"
+!define MUI_FINISHPAGE_RUN_NOTCHECKED
+!define MUI_FINISHPAGE_TEXT "XMP Native Beta is installed. Use Real Game Acceptance in XMP to verify files, dependencies and your selected legitimate GTA installation.$\r$\n$\r$\nStart menu: XMP, Verify XMP, Repair XMP. Repair re-runs this retained Setup offline. Modified configuration is preserved; see Details if repair is refused.$\r$\n$\r$\nGTA is not included. Gameplay remains UNVERIFIED until a real owner/server session."
 !define MUI_ABORTWARNING
 !define MUI_ICON "..\branding\assets\xmp.ico"
 !define MUI_WELCOMEPAGE_TEXT "Install the independent native XMP client. Electron is not required.$\r$\n$\r$\nRequires Windows 10/11 x64, legacy DirectX runtime, and your own legitimate supported GTA: San Andreas installation. GTA is NOT included. The normal engine checks remain in force.$\r$\n$\r$\nRe-run this installer to repair this build. Updates install side-by-side and migrate native settings without deleting older user data.$\r$\n$\r$\nThis is an unsigned private Beta candidate: gameplay acceptance is not yet certified."
@@ -33,7 +45,7 @@ Section "Native client"
  SetOutPath "$PLUGINSDIR\tools"
  File "..\scripts\Deploy-XmpCandidate.ps1"
  File "..\scripts\Manage-XmpRuntime.ps1"
- nsExec::ExecToLog '"$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\tools\Deploy-XmpCandidate.ps1" -Action Install -Root "$INSTDIR" -Build "${BUILD}" -Payload "$PLUGINSDIR\runtime" -LogPath "$TEMP\XMP-install-${BUILD}.log"'
+ nsExec::ExecToLog '"$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\tools\Deploy-XmpCandidate.ps1" -Action Install -Root "$INSTDIR" -Build "${BUILD}" -SetupPath "$EXEPATH" -Payload "$PLUGINSDIR\runtime" -LogPath "$TEMP\XMP-install-${BUILD}.log"'
  Pop $0
  ${If} $0 == 20
   MessageBox MB_ICONEXCLAMATION "XMP files installed and verified, but legacy DirectX prerequisites are missing or invalid. This is NOT an XMP install failure. See $INSTDIR\prerequisites.json for exact DLL names and official Microsoft links. Run Real-game diagnostics after installing Microsoft DirectX June 2010. Game launch is blocked until recheck passes." /SD IDOK
@@ -48,12 +60,15 @@ Section "Native client"
  CreateShortcut "$SMPROGRAMS\XMP Native\XMP.lnk" "$INSTDIR\versions\${BUILD}\XMP.exe" "" "$INSTDIR\versions\${BUILD}\XMP.exe"
  CreateShortcut "$SMPROGRAMS\XMP Native\Real-game diagnostics.lnk" "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" '-NoProfile -STA -ExecutionPolicy Bypass -File "$INSTDIR\versions\${BUILD}\Invoke-XmpGameDiagnostic.ps1" -RuntimeRoot "$INSTDIR\versions\${BUILD}"' "$INSTDIR\versions\${BUILD}\XMP.exe"
  WriteRegStr HKCU "${KEY}" "DisplayName" "XMP Native candidate ${BUILD}"
- WriteRegStr HKCU "${KEY}" "DisplayVersion" "${BUILD}"
+ WriteRegStr HKCU "${KEY}" "DisplayVersion" "0.15.0-beta+${BUILD}"
  WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR\versions\${BUILD}"
  WriteRegStr HKCU "${KEY}" "UninstallString" '$\"$INSTDIR\Uninstall-${BUILD}.exe$\"'
  WriteRegStr HKCU "${KEY}" "Publisher" "XMP community (modified Multi Theft Auto)"
- WriteRegDWORD HKCU "${KEY}" "NoModify" 1
- WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
+ WriteRegStr HKCU "${KEY}" "ModifyPath" '$\"$INSTDIR\Setup-${BUILD}.exe$\" /D=$INSTDIR'
+ WriteRegStr HKCU "${KEY}" "QuietUninstallString" '$\"$INSTDIR\Uninstall-${BUILD}.exe$\" /S'
+ WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\versions\${BUILD}\XMP.exe"
+ CreateShortcut "$SMPROGRAMS\XMP Native\Verify XMP.lnk" "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" '-NoProfile -STA -ExecutionPolicy Bypass -File "$INSTDIR\versions\${BUILD}\Verify-XmpInstallation.ps1" -RuntimeRoot "$INSTDIR\versions\${BUILD}"' "$INSTDIR\versions\${BUILD}\XMP.exe"
+ CreateShortcut "$SMPROGRAMS\XMP Native\Repair XMP.lnk" "$INSTDIR\Setup-${BUILD}.exe" "/D=$INSTDIR" "$INSTDIR\versions\${BUILD}\XMP.exe"
 SectionEnd
 Section "Uninstall"
  InitPluginsDir
@@ -71,14 +86,11 @@ Section "Uninstall"
   SetErrorLevel 1
   Abort
  ${EndIf}
- ; Pointer includes a line ending; compare its fixed-length source prefix.
- StrCpy $2 $2 12
- ${If} $2 == "${BUILD}"
-  Delete "$SMPROGRAMS\XMP Native\XMP.lnk"
-  Delete "$SMPROGRAMS\XMP Native\Real-game diagnostics.lnk"
-  RMDir "$SMPROGRAMS\XMP Native"
+ ; Registration can have been replaced by a same-build install at another root.
+ ReadRegStr $3 HKCU "${KEY}" "InstallLocation"
+ ${If} $3 == "$INSTDIR\versions\${BUILD}"
+  DeleteRegKey HKCU "${KEY}"
  ${EndIf}
- DeleteRegKey HKCU "${KEY}"
  Delete "$INSTDIR\Uninstall-${BUILD}.exe"
  RMDir "$INSTDIR\versions"
  ; Keep root ownership receipt and any preserved user data; never recursive delete.

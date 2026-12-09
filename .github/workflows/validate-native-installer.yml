@@ -27,8 +27,8 @@ jobs:
         run: |
           trap { Write-Output "::error::$($_.Exception.Message.Replace("`n",'%0A'))"; throw }
           if ($env:SOURCE_RUN -notmatch '^[0-9]+$') { throw 'Invalid run' }
-          $run=(& gh run view $env:SOURCE_RUN --json headSha,headBranch,status | ConvertFrom-Json)
-          if ($run.headBranch -ne 'arena/9b9dce2f-xmp' -or $run.status -ne 'completed') { throw 'Wrong branch or unfinished source' }
+          $run=(& gh run view $env:SOURCE_RUN --json headSha,headBranch,status,conclusion | ConvertFrom-Json)
+          if ($run.headBranch -ne 'arena/9b9dce2f-xmp' -or $run.status -ne 'completed' -or $run.conclusion -ne 'success') { throw 'Wrong branch or unfinished source' }
           gh run download $env:SOURCE_RUN --pattern "XMP-COMPLETE-Native-Runtime-*-GAMEPLAY-UNVERIFIED" --dir dist/native-runtime
           if ($LASTEXITCODE) { throw 'Download failed' }
           $resultFile=Get-ChildItem dist/native-runtime -Filter package-result.json -Recurse | Select-Object -First 1
@@ -36,9 +36,21 @@ jobs:
           $result=Get-Content $resultFile.FullName -Raw | ConvertFrom-Json
           $zip=Join-Path $resultFile.DirectoryName $result.archive
           if ((Get-FileHash $zip).Hash -ne $result.sha256) { throw 'Archive hash mismatch' }
-          Expand-Archive $zip dist/native-runtime/runtime -Force
-          $manifest=Get-Content dist/native-runtime/runtime/runtime-manifest.json -Raw | ConvertFrom-Json
+          if ($run.headSha -ne '86ce88a3e793b1b53768bbf6b56fc773e25d4782' -or $result.sha256 -ne 'bc2682376cf26e254ee83a7bef4dc606f935f77e0ff7dc1c86afa574b94dcf65') { throw 'Phase15 requires the exact Phase14 validated complete runtime' }
+          Expand-Archive $zip dist/native-runtime/phase14-base -Force
+          $manifest=Get-Content dist/native-runtime/phase14-base/runtime-manifest.json -Raw | ConvertFrom-Json
           if ($manifest.sourceCommit -ne $run.headSha) { throw 'Source mismatch' }
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Bind latest acceptance/maintenance scripts to unchanged validated engine
+        shell: pwsh
+        run: |
+          python scripts/prepare-native-beta.py --source dist/native-runtime/phase14-base --output dist/native-runtime/runtime
+          if ($LASTEXITCODE) { throw 'Provenance-bound Beta composition failed' }
+          ./scripts/test-gta-detection.ps1 -Output dist/native-runtime/gta-detection-test.json
+          ./scripts/test-acceptance-evidence.ps1 -Output dist/native-runtime/acceptance-tests
+          ./scripts/test-runtime-install.ps1 -Runtime dist/native-runtime/runtime -Output dist/native-runtime/runtime-install-test.json
       - name: Compile and exercise actual NSIS installation
         env:
           GH_TOKEN: ${{ github.token }}
@@ -63,6 +75,9 @@ jobs:
             dist/native-runtime/*Setup*.exe
             dist/native-runtime/installer-result.json
             dist/native-runtime/installer-test.json
+            dist/native-runtime/gta-detection-test.json
+            dist/native-runtime/runtime-install-test.json
+            dist/native-runtime/runtime/runtime-manifest.json
             dist/native-runtime/installer-diagnostic-test.json
             dist/native-runtime/installed-owner-ui/
             dist/native-runtime/blocked-start-ui/
@@ -72,7 +87,7 @@ jobs:
         shell: pwsh
         run: |
           trap { Write-Output "::error::$($_.Exception.Message.Replace("`n",'%0A'))"; throw }
-          foreach ($name in @('installer-result.json','installer-test.json','installer-diagnostic-test.json')) {
+          foreach ($name in @('installer-result.json','installer-test.json','installer-diagnostic-test.json','gta-detection-test.json','runtime-install-test.json')) {
             $path=Join-Path 'dist/native-runtime' $name
             if (Test-Path $path) { $text=Get-Content $path -Raw; Write-Output "::notice title=${name}::$($text.Replace("`r",'').Replace("`n",'%0A'))" }
           }

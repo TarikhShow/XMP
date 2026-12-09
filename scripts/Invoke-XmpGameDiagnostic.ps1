@@ -3,6 +3,7 @@
 param([string]$RuntimeRoot=$PSScriptRoot,[string]$GtaRoot,[switch]$CheckOnly,[string]$OutputRoot,[switch]$OpenReport,[ValidateSet('en','fa')][string]$Language)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'Read-XmpAcceptanceEvidence.ps1')
+. (Join-Path $PSScriptRoot 'Find-XmpGta.ps1')
 . (Join-Path $PSScriptRoot 'Show-XmpAcceptanceReport.ps1')
 if(!$Language){$profile=Join-Path $env:LOCALAPPDATA 'XMP/NativeProfile/desktop.ini';$Language=if((Test-Path $profile) -and (Get-Content $profile -Raw) -match '(?m)^language=fa\s*$'){'fa'}else{'en'}}
 $events=@()
@@ -12,7 +13,7 @@ if(!$OutputRoot){$OutputRoot=Join-Path $env:LOCALAPPDATA ('XMP\Diagnostics\'+[Gu
 if(Test-Path -LiteralPath $OutputRoot){throw 'Diagnostic output must be a new directory'}
 New-Item -ItemType Directory -Path $OutputRoot -Force | Out-Null
 $checks=[ordered]@{package='BLOCKED';architecture='BLOCKED';gtaFiles='BLOCKED';gameVersion='BLOCKED';directX='BLOCKED';gameProcess='BLOCKED';engineIPC='BLOCKED';engineReady='BLOCKED';connection='BLOCKED';resources='BLOCKED';gameplayState='BLOCKED';menuVisibilityEvents='BLOCKED';inputOwnershipEvents='BLOCKED';physicalInput='BLOCKED';rendering='BLOCKED';chatSendReceive='BLOCKED';serverScoreboard='BLOCKED';disconnect='BLOCKED';shutdown='BLOCKED';eventCoverage='BLOCKED'}
-$report=[ordered]@{schema=3;classification='GAMEPLAY-UNVERIFIED';issues=@();sourceCommit=$null;checks=$checks;scope='Actual observations only. Menu visibility is not rendered pixels; gameplay state is not completed gameplay acceptance.';failure=$null;ownerExitCode=$null}
+$report=[ordered]@{schema=4;startedUtc=[DateTime]::UtcNow.ToString('o');classification='GAMEPLAY-UNVERIFIED';issues=@();sourceCommit=$null;checks=$checks;scope='Actual observations only. Menu visibility is not rendered pixels; gameplay state is not completed gameplay acceptance.';failure=$null;ownerExitCode=$null}
 function Xmp-GameVersion([string]$Path){
  # Read the pinned engine's version signature through PE sections, not an assumed raw offset.
  $b=[IO.File]::ReadAllBytes($Path);$pe=[BitConverter]::ToInt32($b,60);$optional=$pe+24
@@ -33,6 +34,7 @@ try {
  $manifest=Get-Content -LiteralPath (Join-Path $runtime 'runtime-manifest.json') -Raw | ConvertFrom-Json
  if($manifest.schema -ne 1 -or $manifest.upstreamCommit -ne '1872235d9331ad74ba7f57de49e8346a55580be6' -or $manifest.engineArchitecture -ne 'x86' -or $manifest.gameIncluded -ne $false -or !$manifest.fullComposeOutput -or $manifest.sourceCommit -notmatch '^[0-9a-f]{40}$'){throw 'Runtime version or composition does not match the supported pinned XMP engine'}
  $report.runtimeVersion=@{sourceCommit=$manifest.sourceCommit;upstreamCommit=$manifest.upstreamCommit;engineArchitecture=$manifest.engineArchitecture;controlProtocol=2;windowsVersion=[Environment]::OSVersion.VersionString}
+ $report.engineSourceCommit=if($manifest.engineSourceCommit){$manifest.engineSourceCommit}else{$manifest.sourceCommit}
  $report.sourceCommit=$manifest.sourceCommit;$checks.package='PASS'
  $component='runtime-architecture';$recovery='Use the complete x86 native runtime, not mixed binaries.'
  $checks.architecture='FAIL'
@@ -43,17 +45,9 @@ try {
  $checks.directX=$prereq.status
  $report.prerequisites=$prereq
  $component='gta-detection';$recovery='Select your legitimate classic GTA San Andreas US/EU 1.0 folder in the normal folder picker. No download or license bypass is supplied.'
- if(!$GtaRoot){
-  # Only locally registered game locations; never enumerate credentials or send paths.
-  foreach($key in @('HKCU:\Software\Multi Theft Auto: San Andreas All\Common','HKLM:\SOFTWARE\WOW6432Node\Multi Theft Auto: San Andreas All\Common','HKLM:\SOFTWARE\Multi Theft Auto: San Andreas All\Common','HKCU:\Software\Multi Theft Auto: San Andreas All\1.7','HKCU:\Software\Multi Theft Auto: San Andreas All\1.6','HKLM:\SOFTWARE\WOW6432Node\Rockstar Games\GTA San Andreas\Installation','HKLM:\SOFTWARE\Rockstar Games\GTA San Andreas\Installation')){
-   $entry=Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue
-   foreach($property in @('GTA:SA Path','ExePath','InstalledPath')){if($entry -and $entry.$property){$candidate=[string]$entry.$property;if(Test-Path -LiteralPath $candidate -PathType Leaf){$candidate=Split-Path $candidate};if(Test-Path (Join-Path $candidate 'models/gta3.img')){$GtaRoot=$candidate;break}}};if($GtaRoot){break}
-  }
- }
- if(!$GtaRoot -and !$CheckOnly){
-  Add-Type -AssemblyName System.Windows.Forms
-  $picker=New-Object Windows.Forms.FolderBrowserDialog;$picker.Description=if($Language -eq 'fa'){'پوشهٔ نصب قانونی و پشتیبانی‌شدهٔ GTA را انتخاب کنید (نه پوشهٔ XMP).'}else{'Select your legitimate supported GTA: San Andreas installation (not the XMP folder).'};if($picker.ShowDialog() -eq 'OK'){$GtaRoot=$picker.SelectedPath};$picker.Dispose()
- }
+ $selection=Select-XmpGta -ExplicitRoot $GtaRoot -NonInteractive:$CheckOnly -Language $Language
+ $GtaRoot=$selection.path
+ $report.gtaSelection=@{method=$selection.method;registeredCandidates=$selection.candidateCount}
  if(!$GtaRoot){$report.failure='No authorized GTA folder selected; no game was launched.';return}
  $component='gta-files'
  $gta=[IO.Path]::GetFullPath($GtaRoot).TrimEnd([char[]]'\/')
@@ -101,6 +95,7 @@ try {
  if($checks.package -eq 'BLOCKED'){$checks.package='FAIL'}
  $report.issues+=@{component=$component;status='FAIL';reason=$report.failure;recovery=$recovery}
 } finally {
+ $report.finishedUtc=[DateTime]::UtcNow.ToString('o')
  if($report.failure -and !$report.issues.Count){$report.issues+=@{component=$component;status='BLOCKED';reason=$report.failure;recovery=$recovery}}
  foreach($key in $checks.Keys){if($checks[$key] -eq 'BLOCKED'){$report.issues+=@{component=$key;status='BLOCKED';reason='Not independently established for this launch. Counters and engine states do not certify rendered pixels, physical input, chat delivery or scoreboard behavior.';recovery='Use the named action during a legitimate real server session. Rendering/chat delivery/scoreboard require owner observation; an unavailable or cached transfer is not a failure.'}}}
  $report | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $OutputRoot 'report.json') -Encoding UTF8

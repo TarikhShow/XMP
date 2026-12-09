@@ -1,5 +1,5 @@
 # Per-user, side-by-side native candidate lifecycle. Never edits GTA/MTA registration.
-param([ValidateSet('Install','Uninstall')][string]$Action,[Parameter(Mandatory=$true)][string]$Root,[Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{12}$')][string]$Build,[string]$Payload,[string]$LogPath)
+param([ValidateSet('Install','Uninstall')][string]$Action,[Parameter(Mandatory=$true)][string]$Root,[Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{12}$')][string]$Build,[string]$Payload,[string]$LogPath,[string]$SetupPath)
 $ErrorActionPreference='Stop'
 trap { if($LogPath){($_ | Out-String) | Set-Content -LiteralPath $LogPath}; throw }
 # PowerShell 7 callers can export an incompatible PSModulePath to Windows PowerShell.
@@ -33,7 +33,16 @@ if($Action -eq 'Install'){
   }
  }
  Set-Content -LiteralPath $receipt -Value 'XMP native candidate' -Encoding ASCII
- $next=$pointer+'.new'
+ # Retain the exact running Setup for offline Repair; preserve a modified cache
+ # as a uniquely named backup before replacing it with this trusted installer.
+ if($SetupPath){
+  $cached=Join-Path $rootPath "Setup-$Build.exe";NoLink $cached
+  if((Test-Path -LiteralPath $cached) -and (Get-FileHash -LiteralPath $cached).Hash -ne (Get-FileHash -LiteralPath $SetupPath).Hash){Move-Item -LiteralPath $cached -Destination ($cached+'.owner-backup-'+[Guid]::NewGuid().ToString('N'))}
+  if(!(Test-Path -LiteralPath $cached)){Copy-Item -LiteralPath $SetupPath -Destination $cached}
+  if((Get-FileHash -LiteralPath $cached).Hash -ne (Get-FileHash -LiteralPath $SetupPath).Hash){throw 'Retained Setup integrity mismatch'}
+  (Get-FileHash -LiteralPath $cached).Hash|Set-Content -LiteralPath (Join-Path $rootPath "Setup-$Build.sha256") -Encoding ascii
+ }
+ $next=$pointer+'.new' 
  Set-Content -LiteralPath $next -Value $Build -Encoding ASCII
  if(Test-Path $pointer){[IO.File]::Replace($next,$pointer,($pointer+'.previous-'+[Guid]::NewGuid().ToString('N')))}else{[IO.File]::Move($next,$pointer)}
  $after=& (Join-Path $dest 'Test-XmpPrerequisites.ps1') -RuntimeRoot $dest -Output (Join-Path $rootPath 'prerequisites.json')
@@ -43,6 +52,20 @@ if($Action -eq 'Install'){
  if(!(Test-Path $receipt)){throw 'No owned candidate root'}
  $manage=Join-Path $PSScriptRoot 'Manage-XmpRuntime.ps1'
  & $manage -Action Uninstall -Destination $dest
+ # Shared Start-menu entries may now belong to another root/version. Remove
+ # only exact targets AND arguments created for this owned installation.
+ $shell=New-Object -ComObject WScript.Shell
+ $programs=Join-Path ([Environment]::GetFolderPath('Programs')) 'XMP Native'
+ $links=@{
+  'XMP.lnk'=@((Join-Path $dest 'XMP.exe'),'');
+  'Repair XMP.lnk'=@((Join-Path $rootPath "Setup-$Build.exe"),("/D=$rootPath"));
+  'Verify XMP.lnk'=@((Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'),('-NoProfile -STA -ExecutionPolicy Bypass -File "'+$dest+'\Verify-XmpInstallation.ps1" -RuntimeRoot "'+$dest+'"'));
+  'Real-game diagnostics.lnk'=@((Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'),('-NoProfile -STA -ExecutionPolicy Bypass -File "'+$dest+'\Invoke-XmpGameDiagnostic.ps1" -RuntimeRoot "'+$dest+'"'))
+ }
+ foreach($name in $links.Keys){$path=Join-Path $programs $name;NoLink $path;if(Test-Path -LiteralPath $path){$link=$shell.CreateShortcut($path);if($link.TargetPath -eq $links[$name][0] -and $link.Arguments -eq $links[$name][1]){Remove-Item -LiteralPath $path}}}
  if((Test-Path $pointer) -and (Get-Content $pointer -Raw).Trim() -eq $Build){Remove-Item -LiteralPath $pointer}
+ $cached=Join-Path $rootPath "Setup-$Build.exe";$cacheReceipt=Join-Path $rootPath "Setup-$Build.sha256"
+ NoLink $cached;NoLink $cacheReceipt
+ if((Test-Path -LiteralPath $cached) -and (Test-Path -LiteralPath $cacheReceipt) -and (Get-FileHash -LiteralPath $cached).Hash -eq (Get-Content -LiteralPath $cacheReceipt -Raw).Trim()){Remove-Item -LiteralPath $cached;Remove-Item -LiteralPath $cacheReceipt}
  # Retain directory skeleton rather than traverse unknown user-added junctions.
 }
