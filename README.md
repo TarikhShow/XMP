@@ -145,5 +145,6 @@ XMP یک بیلد تغییر‌یافته از [Multi Theft Auto: San Andreas](h
 
 [Phase15 installer / Windows acceptance report](docs/architecture/XMP-PHASE15-PRIVATE-BETA.md):
 private unsigned Setup verified on Windows; **real gameplay remains BLOCKED**.
-No public installer release. See the report for exact source, private artifact, SHA256,
+The owner-authorized [public Beta Setup](https://github.com/TarikhShow/XMP/releases/tag/v0.15.0-beta.1) is now available (Pre-release, not stable).
+See the report for exact source, artifact provenance, SHA256,
 offline Verify/Repair, prerequisite guidance and the installed owner workflow.

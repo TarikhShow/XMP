@@ -1,0 +1,34 @@
+{
+  "assets": [
+    {
+      "browser_download_url": "https://github.com/TarikhShow/XMP/releases/download/v0.15.0-beta.1/installer-result.json",
+      "digest": "sha256:08ba9233160189bb2a2e867f5976068da593725bd321b2cbb995923b4265e2e0",
+      "name": "installer-result.json",
+      "size": 358
+    },
+    {
+      "browser_download_url": "https://github.com/TarikhShow/XMP/releases/download/v0.15.0-beta.1/INSTALLER-SHA256.txt",
+      "digest": "sha256:38d2a757769cfe2591ac370cb7b4f16840286c9f80ff450516c2cd1931313309",
+      "name": "INSTALLER-SHA256.txt",
+      "size": 121
+    },
+    {
+      "browser_download_url": "https://github.com/TarikhShow/XMP/releases/download/v0.15.0-beta.1/installer-test.json",
+      "digest": "sha256:1e248a29b9c2a540d8184e058e3a3806e6054939f9d92a47ac6dd7a50b0db710",
+      "name": "installer-test.json",
+      "size": 1054
+    },
+    {
+      "browser_download_url": "https://github.com/TarikhShow/XMP/releases/download/v0.15.0-beta.1/XMP-Native-eacd5d1fe7cc-Setup-GAMEPLAY-UNVERIFIED.exe",
+      "digest": "sha256:a657934db38410c0b3c062f9d2673e57951ac430db43b2ba7837dc078256f292",
+      "name": "XMP-Native-eacd5d1fe7cc-Setup-GAMEPLAY-UNVERIFIED.exe",
+      "size": 164376079
+    }
+  ],
+  "draft": false,
+  "html_url": "https://github.com/TarikhShow/XMP/releases/tag/v0.15.0-beta.1",
+  "prerelease": true,
+  "target_commitish": "eacd5d1fe7ccfb7dd3bea7921ab83eba225271dd",
+  "promotionRun": 48288016419,
+  "authorization": "Owner explicitly requested Setup release after private Beta acceptance."
+}

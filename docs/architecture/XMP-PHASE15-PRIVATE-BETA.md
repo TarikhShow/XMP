@@ -1,5 +1,17 @@
 # Phase15 — installable private native Beta 0.15
 
+## Publication update — explicitly requested by owner
+
+The owner subsequently authorized releasing the Setup. The exact accepted installer
+is now public as [v0.15.0-beta.1](https://github.com/TarikhShow/XMP/releases/tag/v0.15.0-beta.1),
+**Pre-release**, not stable and not marked Latest. No binary was rebuilt or changed.
+Promotion run `48288016419` verified the original artifact/source/hash before upload;
+GitHub's published asset digest independently matches the SHA256 below. The release
+also contains checksum, installer-result and installer-test files. See
+`evidence/phase15/public-beta-release.json`. All gameplay blockers still apply.
+The private-only statements below describe the original Phase15 handoff, before
+this subsequent explicit publication authorization.
+
 ## Decision
 
 **Private installer functional acceptance: PASS on Windows. Real-game acceptance: BLOCKED.**
