@@ -2,11 +2,13 @@
 param([Parameter(Mandatory=$true)][string]$Executable,[Parameter(Mandatory=$true)][string]$Output)
 $ErrorActionPreference='Stop'
 New-Item -ItemType Directory -Path $Output -Force | Out-Null
+Add-Type -AssemblyName System.Drawing
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
 public static class XmpDesktopTest {
  [StructLayout(LayoutKind.Sequential)] public struct Rect{public int L,T,R,B;}
+ [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h,IntPtr dc,uint flags);
  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
  [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h,out Rect r);
  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h,out Rect r);
@@ -55,9 +57,20 @@ function CloseOwner([IntPtr]$h){
  if(!$process.HasExited -or $process.ExitCode -ne 0){throw 'Native desktop normal close failed'}
  $process.Dispose();$script:process=$null
 }
+function CaptureHub([IntPtr]$h){
+ $r=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect($h,[ref]$r)
+ $bitmap=New-Object Drawing.Bitmap ($r.R-$r.L),($r.B-$r.T);$graphics=[Drawing.Graphics]::FromImage($bitmap);$dc=$graphics.GetHdc()
+ try{if(![XmpDesktopTest]::PrintWindow($h,$dc,0)){throw 'Native hub capture failed'}}finally{$graphics.ReleaseHdc($dc);$graphics.Dispose()}
+ try{
+  $bitmap.Save((Join-Path ([IO.Path]::GetFullPath($Output)) 'native-hub-home.png'),[Drawing.Imaging.ImageFormat]::Png)
+  $small=New-Object Drawing.Bitmap $bitmap,([Drawing.Size]::new(660,480));$stream=New-Object IO.MemoryStream
+  try{$small.Save($stream,[Drawing.Imaging.ImageFormat]::Jpeg);$base64=[Convert]::ToBase64String($stream.ToArray());$count=[int][Math]::Ceiling($base64.Length/3500.0);if($count -le 30){for($i=0;$i -lt $count;$i++){$part=$base64.Substring($i*3500,[Math]::Min(3500,$base64.Length-$i*3500));Write-Host "::notice title=hub-preview-$($i+1)-of-${count}::$part"}}}finally{$small.Dispose();$stream.Dispose()}
+ }finally{$bitmap.Dispose()}
+}
 try{
- Write-Host 'Desktop smoke: launch'
+ Write-Host 'Desktop smoke: launch' 
  $h=Launch
+ CaptureHub $h
  $before=$process.TotalProcessorTime;$idle=[Diagnostics.Stopwatch]::StartNew();Start-Sleep -Milliseconds 1000;$process.Refresh();$idle.Stop();$cpuMs=($process.TotalProcessorTime-$before).TotalMilliseconds;$workingSet=$process.WorkingSet64
  $null=[XmpDesktopTest]::SetWindowText([XmpDesktopTest]::GetDlgItem($h,104),'mtasa://127.0.0.1:22003')
  $null=[XmpDesktopTest]::SendMessage($h,0x111,[IntPtr]201,[IntPtr]::Zero)

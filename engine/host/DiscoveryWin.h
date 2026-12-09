@@ -18,9 +18,9 @@ inline std::vector<unsigned char> DownloadMaster(){
  WinHttpSetTimeouts(session,5000,5000,5000,5000);
  HttpHandle connection(WinHttpConnect(session,L"master.multitheftauto.com",INTERNET_DEFAULT_HTTPS_PORT,0));if(!connection.h)throw std::runtime_error("Master connection unavailable");
  HttpHandle request(WinHttpOpenRequest(connection,L"GET",L"/ase/mta/",nullptr,WINHTTP_NO_REFERER,WINHTTP_DEFAULT_ACCEPT_TYPES,WINHTTP_FLAG_SECURE));if(!request.h)throw std::runtime_error("Master request unavailable");
- DWORD redirects=WINHTTP_OPTION_REDIRECT_POLICY_NEVER;WinHttpSetOption(request,WINHTTP_OPTION_REDIRECT_POLICY,&redirects,sizeof(redirects));
+ DWORD redirects=WINHTTP_OPTION_REDIRECT_POLICY_DISALLOW_HTTPS_TO_HTTP;WinHttpSetOption(request,WINHTTP_OPTION_REDIRECT_POLICY,&redirects,sizeof(redirects));
  if(!WinHttpSendRequest(request,WINHTTP_NO_ADDITIONAL_HEADERS,0,WINHTTP_NO_REQUEST_DATA,0,0,0)||!WinHttpReceiveResponse(request,nullptr))throw std::runtime_error("Master unreachable; check network or proxy and retry");
- DWORD status=0,size=sizeof(status);WinHttpQueryHeaders(request,WINHTTP_QUERY_STATUS_CODE|WINHTTP_QUERY_FLAG_NUMBER,WINHTTP_HEADER_NAME_BY_INDEX,&status,&size,WINHTTP_NO_HEADER_INDEX);if(status!=200)throw std::runtime_error("Master returned an HTTP error");
+ DWORD status=0,size=sizeof(status);WinHttpQueryHeaders(request,WINHTTP_QUERY_STATUS_CODE|WINHTTP_QUERY_FLAG_NUMBER,WINHTTP_HEADER_NAME_BY_INDEX,&status,&size,WINHTTP_NO_HEADER_INDEX);if(status!=200)throw std::runtime_error("Master HTTP status "+std::to_string(status));
  std::vector<unsigned char> data;unsigned char buffer[32768];DWORD read=0;auto start=GetTickCount64();
  do{if(!WinHttpReadData(request,buffer,sizeof(buffer),&read))throw std::runtime_error("Master transfer interrupted");if(data.size()+read>8*1024*1024||GetTickCount64()-start>15000)throw std::runtime_error("Master response exceeded safety limit");data.insert(data.end(),buffer,buffer+read);}while(read);
  return data;
