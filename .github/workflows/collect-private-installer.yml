@@ -1,0 +1,44 @@
+name: Collect private installer evidence
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Successful private native installer run
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 5
+    steps:
+      - name: Read private artifact without executing installer or runtime
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          $ErrorActionPreference='Stop'
+          trap { Write-Output "::error::$($_.Exception.Message.Replace("`n",'%0A'))"; throw }
+          if($env:SOURCE_RUN -notmatch '^\d+$'){throw 'Invalid run'}
+          $run=gh run view $env:SOURCE_RUN --repo $env:REPOSITORY --json headSha,headBranch,status,conclusion|ConvertFrom-Json
+          if($LASTEXITCODE -or $run.headBranch -ne $env:BRANCH -or $run.status -ne 'completed' -or $run.conclusion -ne 'success'){throw 'Not a successful same-branch run'}
+          gh run download $env:SOURCE_RUN --repo $env:REPOSITORY --pattern 'XMP-Native-Installer-*-GAMEPLAY-UNVERIFIED' --dir evidence
+          if($LASTEXITCODE){throw 'Artifact unavailable'}
+          $result=Get-Content evidence/installer-result.json -Raw|ConvertFrom-Json
+          if($result.installerSourceCommit -ne $run.headSha -or $result.sourceCommit -ne $run.headSha -or $result.file -notmatch '^XMP-Native-[a-f0-9]{12}-Setup-GAMEPLAY-UNVERIFIED[.]exe$'){throw 'Installer source mismatch'}
+          $setup=Join-Path evidence $result.file
+          if((Get-FileHash -LiteralPath $setup).Hash -ne $result.sha256 -or (Get-Item -LiteralPath $setup).Length -ne $result.bytes){throw 'Installer hash/size mismatch'}
+          $m=Get-Content evidence/runtime/runtime-manifest.json -Raw|ConvertFrom-Json
+          $d=Get-Content evidence/installer-diagnostic-test.json -Raw|ConvertFrom-Json
+          $test=Get-Content evidence/installer-test.json -Raw|ConvertFrom-Json
+          if($m.sourceCommit -ne $run.headSha -or $test.sourceCommit -ne $run.headSha -or $d.sourceCommit -ne $run.headSha -or $test.gameplay -ne 'BLOCKED'){throw 'Evidence source/boundary mismatch'}
+          $summary=[ordered]@{sourceRun=$env:SOURCE_RUN;sourceCommit=$run.headSha;engineSourceCommit=$m.engineSourceCommit;file=$result.file;sha256=$result.sha256;bytes=$result.bytes;payloadFiles=@($m.files).Count;moduleFiles=@($m.files|Where-Object architecture -ne 'data').Count;gameIncluded=$m.gameIncluded;gameplay='BLOCKED';signed=$result.signed;collection='PASS independent private artifact SHA, size, source and report correlation; nothing executed'}
+          foreach($entry in @(@('installer-summary',$summary),@('installed-checks',$d.checks),@('installed-prerequisites',$d.prerequisites),@('installed-modules',$d.runtimeModules),@('installed-selection',$d.gtaSelection),@('installed-lifecycle',$test))){
+            $text=$entry[1]|ConvertTo-Json -Depth 8 -Compress
+            Write-Output "::notice title=$($entry[0])::$text"
+          }
