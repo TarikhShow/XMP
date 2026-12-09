@@ -36,7 +36,7 @@ $programs=Join-Path ([Environment]::GetFolderPath('Programs')) 'XMP Native'
 foreach($name in @('XMP','Verify XMP','Repair XMP','Real-game diagnostics')){if(!(Test-Path (Join-Path $programs "$name.lnk"))){throw "Missing installed shortcut: $name"}}
 $shortcut=$shell.CreateShortcut((Join-Path $programs 'XMP.lnk'));if($shortcut.TargetPath -ne (Join-Path $version 'XMP.exe')){throw ('Shortcut is not native owner: '+$shortcut.TargetPath+' expected '+(Join-Path $version 'XMP.exe'))}
 if($shortcut.WorkingDirectory -ne $version){throw ('Invalid native shortcut working directory: '+$shortcut.WorkingDirectory)}
-$registration=Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\XMPNative-$build"
+$registration=Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\XMP-Native-$build"
 if($registration.DisplayVersion -ne "0.15.0-beta+$build" -or $registration.InstallLocation -ne $version -or !$registration.ModifyPath){throw 'Version/repair/uninstall metadata mismatch'}
 & (Join-Path $version 'Verify-XmpInstallation.ps1') -RuntimeRoot $version -NoUI -Output (Join-Path $Directory 'installed-verify.json') | Out-Null
 if((Get-Content (Join-Path $Directory 'installed-verify.json') -Raw|ConvertFrom-Json).integrity -ne 'PASS'){throw 'Installed maintenance action failed'}
