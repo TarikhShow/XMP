@@ -2,6 +2,7 @@
 #define NOMINMAX
 #include <winsock2.h>
 #include <windows.h>
+#include <commctrl.h>
 #include <tlhelp32.h>
 #include <bcrypt.h>
 #include <atomic>

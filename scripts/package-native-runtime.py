@@ -91,7 +91,7 @@ def package(upstream, evidence, output):
     shutil.copy2(ROOT/'scripts/Find-XmpGta.ps1',stage/'Find-XmpGta.ps1')
     shutil.copy2(ROOT/'scripts/Verify-XmpInstallation.ps1',stage/'Verify-XmpInstallation.ps1')
     shutil.copy2(ROOT/'scripts/Update-XmpClient.ps1',stage/'Update-XmpClient.ps1')
-    shutil.copy2(ROOT/'docs/architecture/XMP-NATIVE-RUNTIME-QUICKSTART.md',stage/'README-XMP.md')
+    shutil.copy2(ROOT/'docs/XMP-USER-GUIDE.md',stage/'README-XMP.md')
     paths={p.relative_to(stage).as_posix().lower():p for p in stage.rglob('*') if p.is_file()}
     for name in REQUIRED:
         if name.lower() not in paths: raise ValueError(f'Missing runtime dependency: {name}')

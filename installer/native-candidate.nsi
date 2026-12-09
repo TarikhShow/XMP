@@ -20,10 +20,10 @@ InstallDir "$LOCALAPPDATA\XMP Native"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\versions\${BUILD}\XMP.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Open XMP Native Beta"
 !define MUI_FINISHPAGE_RUN_NOTCHECKED
-!define MUI_FINISHPAGE_TEXT "XMP Native Beta is installed. Use Real Game Acceptance in XMP to verify files, dependencies and your selected legitimate GTA installation.$\r$\n$\r$\nStart menu: XMP, Verify XMP, Repair XMP. Repair re-runs this retained Setup offline. Modified configuration is preserved; see Details if repair is refused.$\r$\n$\r$\nGTA is not included. Gameplay remains UNVERIFIED until a real owner/server session."
+!define MUI_FINISHPAGE_TEXT "XMP is ready. Open the multiplayer hub to discover real MTA servers, manage your profile and connect using your legitimate GTA installation.$\r$\n$\r$\nUse Library inside XMP for updates, Verify and offline Repair. Your settings and modified files are preserved. A repair refusal is explained in Details.$\r$\n$\r$\nGTA is not included. Gameplay remains UNVERIFIED until a real owner/server session."
 !define MUI_ABORTWARNING
 !define MUI_ICON "..\branding\assets\xmp.ico"
-!define MUI_WELCOMEPAGE_TEXT "Install the independent native XMP client. Electron is not required.$\r$\n$\r$\nRequires Windows 10/11 x64, legacy DirectX runtime, and your own legitimate supported GTA: San Andreas installation. GTA is NOT included. The normal engine checks remain in force.$\r$\n$\r$\nRe-run this installer to repair this build. Updates install side-by-side and migrate native settings without deleting older user data.$\r$\n$\r$\nThis is an unsigned private Beta candidate: gameplay acceptance is not yet certified."
+!define MUI_WELCOMEPAGE_TEXT "Install the independent native XMP client. Electron is not required.$\r$\n$\r$\nRequires Windows 10/11 x64, legacy DirectX runtime, and your own legitimate supported GTA: San Andreas installation. GTA is NOT included. The normal engine checks remain in force.$\r$\n$\r$\nRe-run this installer to repair this build. Updates install side-by-side and migrate native settings without deleting older user data.$\r$\n$\r$\nThis is an unsigned Beta. Actual GTA gameplay and real server compatibility have not been certified."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "..\LICENSE"
 !insertmacro MUI_PAGE_DIRECTORY
