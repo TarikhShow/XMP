@@ -40,9 +40,12 @@ try {
     $batch=Join-Path $out 'desktop.cmd'
     @('@echo off',"call `"$vcvars`" x86 -vcvars_ver=14.5",'if errorlevel 1 exit /b 1',"cl /nologo /EHsc /std:c++20 engine\host\main.cpp /Fe:`"$out/XMP.exe`" /Fo:`"$out/desktop.obj`" /link /subsystem:windows advapi32.lib bcrypt.lib user32.lib gdi32.lib",'exit /b %errorlevel%') | Set-Content $batch -Encoding ascii
     & cmd.exe /d /c $batch 2>&1 | Tee-Object "$out/desktop-compile.log"
-    if($LASTEXITCODE -ne 0){throw 'Native desktop compilation failed'}
+    if($LASTEXITCODE -ne 0){$errors=(Get-Content "$out/desktop-compile.log"|Select-String 'error ' |Select-Object -First 12) -join ' ';Write-Output ('::error::'+$errors);throw 'Native desktop compilation failed'}
     & ./scripts/test-native-desktop.ps1 -Executable "$out/XMP.exe" -Output $out
-    $summary.desktop='PASS (actual Win32 controls, no game)'
+    $summary.desktop='PASS (actual native pages/controls, no game)'
+    $live=Start-Process -FilePath "$out/XMP.exe" -ArgumentList '--discovery-test' -PassThru -Wait
+    if(Test-Path "$out/discovery-live.json"){$text=Get-Content "$out/discovery-live.json" -Raw;Write-Output ('::notice title=actual-discovery::'+$text.Replace("`n",'%0A'))}
+    if($live.ExitCode -notin @(0,20)){throw 'Discovery probe crashed'}
 
 } catch { $summary.failure=$_.Exception.Message; throw }
 finally { $summary | ConvertTo-Json -Depth 6 | Set-Content "$out/validation.json" }

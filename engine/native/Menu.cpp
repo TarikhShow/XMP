@@ -5,6 +5,7 @@
 #include "GameSnapshot.h"
 #include "MenuText.h"
 #include "SafeText.h"
+#include "Profile.h"
 #include <algorithm>
 #include <string>
 namespace XmpNative {
@@ -42,7 +43,7 @@ public:
     bool settings(CGUIElement*){beginHandoff();if(!OpenSettings())handoff=false;return true;}
     bool servers(CGUIElement*){beginHandoff();if(!OpenBrowser())handoff=false;return true;}
     bool language(CGUIElement*){
-        hubLanguage=rtl?0:1;refresh();return true;
+        hubLanguage=rtl?0:1;XmpProfile::Language(hubLanguage!=0);refresh();return true;
     }
     bool chat(CGUIElement*) {
         if(Lifecycle().state()!=State::InGame||!CCore::GetSingleton().IsModClientRunning())return true;
@@ -190,6 +191,7 @@ bool CanOpenMenu(){
 bool OpenMenu(){
     if(MenuVisible())return true;
     if(!CanOpenMenu())return false;
+    const int sharedLanguage=XmpProfile::Language();if(sharedLanguage>=0)hubLanguage=sharedLanguage;
     auto& core=CCore::GetSingleton();menu.mainAtOpen=core.GetLocalGUI()->IsMainMenuVisible();
     core.GetGUI()->SelectInputHandlers(INPUT_CORE);++audit.coreClaims;core.GetGUI()->SetCursorAlpha(1.0f);
     if(auto* multiplayer=core.GetMultiplayer())multiplayer->DisablePadHandler(true);

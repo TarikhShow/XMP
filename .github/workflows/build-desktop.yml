@@ -4,6 +4,10 @@ name: Build XMP Desktop
 on:
   workflow_dispatch:
     inputs:
+      hub_check:
+        description: "Fast actual native desktop build, controls, discovery and Windows IPC checks"
+        type: boolean
+        default: false
       release_setup:
         description: "Upload the exact validated Phase15 Setup to its existing draft prerelease (explicit owner authorization only)"
         type: boolean
@@ -46,6 +50,25 @@ env:
   UPSTREAM_SHA: 1872235d9331ad74ba7f57de49e8346a55580be6
 
 jobs:
+  native-hub:
+    if: ${{ inputs.hub_check }}
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: ./scripts/windows-ipc-validation.ps1
+      - if: always()
+        shell: pwsh
+        run: ./scripts/publish-windows-evidence.ps1 -Directory dist/windows-ipc
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: XMP-native-hub-${{ github.run_id }}
+          path: dist/windows-ipc/
+          retention-days: 7
   collect-private-installer:
     if: ${{ inputs.installer_evidence && inputs.evidence_run != '' && !inputs.installer_run && !inputs.publish_existing_beta }}
     permissions:
@@ -98,7 +121,7 @@ jobs:
       product_only: ${{ inputs.product_only }}
       gui_only: ${{ inputs.gui_only }}
   build-windows:
-    if: ${{ !inputs.publish_existing_beta && !inputs.native_validation && !inputs.evidence_run && !inputs.installer_run }}
+    if: ${{ !inputs.hub_check && !inputs.publish_existing_beta && !inputs.native_validation && !inputs.evidence_run && !inputs.installer_run }}
     name: XMP Desktop + bundled engine
     runs-on: windows-2025-vs2026
     timeout-minutes: 180

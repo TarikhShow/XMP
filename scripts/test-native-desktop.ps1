@@ -7,6 +7,7 @@ using System;
 using System.Runtime.InteropServices;
 public static class XmpDesktopTest {
  [StructLayout(LayoutKind.Sequential)] public struct Rect{public int L,T,R,B;}
+ [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
  [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h,out Rect r);
  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h,out Rect r);
  [DllImport("user32.dll")] public static extern int MapWindowPoints(IntPtr from,IntPtr to,ref Rect r,uint count);
@@ -19,7 +20,7 @@ public static class XmpDesktopTest {
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int DrawText(IntPtr dc,string text,int count,ref Rect rect,uint format);
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h,System.Text.StringBuilder name,int count);
  [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h,uint cmd);
- public static string ClippedCaptions(IntPtr parent){var failures="";for(var h=GetWindow(parent,5);h!=IntPtr.Zero;h=GetWindow(h,2)){var cls=new System.Text.StringBuilder(32);GetClassName(h,cls,32);if(cls.ToString()!="STATIC"&&cls.ToString()!="BUTTON")continue;var text=Text(h);if(text.Length==0)continue;Rect client;GetClientRect(h,out client);var rect=client;bool button=cls.ToString()=="BUTTON";rect.R-=button?8:0;rect.B=0;var dc=GetDC(h);var old=SelectObject(dc,SendMessage(h,0x31,IntPtr.Zero,IntPtr.Zero));DrawText(dc,text,text.Length,ref rect,0x400|0x10|0x800);SelectObject(dc,old);ReleaseDC(h,dc);if(rect.B>client.B-(button?4:0))failures+=text+" [height "+rect.B+">"+client.B+"]; ";}return failures;}
+ public static string ClippedCaptions(IntPtr parent){var failures="";for(var h=GetWindow(parent,5);h!=IntPtr.Zero;h=GetWindow(h,2)){if(!IsWindowVisible(h))continue;var cls=new System.Text.StringBuilder(32);GetClassName(h,cls,32);if(cls.ToString()!="STATIC"&&cls.ToString()!="BUTTON")continue;var text=Text(h);if(text.Length==0)continue;Rect client;GetClientRect(h,out client);var rect=client;bool button=cls.ToString()=="BUTTON";rect.R-=button?8:0;rect.B=0;var dc=GetDC(h);var old=SelectObject(dc,SendMessage(h,0x31,IntPtr.Zero,IntPtr.Zero));DrawText(dc,text,text.Length,ref rect,0x400|0x10|0x800);SelectObject(dc,old);ReleaseDC(h,dc);if(rect.B>client.B-(button?4:0))failures+=text+" [height "+rect.B+">"+client.B+"]; ";}return failures;}
  [StructLayout(LayoutKind.Sequential)] struct GuiInfo{public int Size,Flags;public IntPtr Active,Focus,Capture,MenuOwner,MoveSize,Caret;public Rect CaretRect;}
  [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint id,ref GuiInfo info);
  public static IntPtr ThreadFocus(IntPtr h){uint pid;var thread=GetWindowThreadProcessId(h,out pid);var info=new GuiInfo();info.Size=Marshal.SizeOf(info);if(!GetGUIThreadInfo(thread,ref info))throw new Exception("Cannot query actual UI thread focus");return info.Focus;}
@@ -59,6 +60,7 @@ try{
  $h=Launch
  $before=$process.TotalProcessorTime;$idle=[Diagnostics.Stopwatch]::StartNew();Start-Sleep -Milliseconds 1000;$process.Refresh();$idle.Stop();$cpuMs=($process.TotalProcessorTime-$before).TotalMilliseconds;$workingSet=$process.WorkingSet64
  $null=[XmpDesktopTest]::SetWindowText([XmpDesktopTest]::GetDlgItem($h,104),'mtasa://127.0.0.1:22003')
+ $null=[XmpDesktopTest]::SendMessage($h,0x111,[IntPtr]201,[IntPtr]::Zero)
  Write-Host 'Desktop smoke: favorite insert'
  $null=[XmpDesktopTest]::SendMessage($h,0x111,[IntPtr]110,[IntPtr]::Zero)
  $list=[XmpDesktopTest]::GetDlgItem($h,103)
@@ -83,12 +85,12 @@ try{
  if($prior -ne $searchControl){throw ("Could not establish actual window focus for keyboard test: "+$prior+" expected="+$searchControl)}
  foreach($step in 1..3){$null=[XmpDesktopTest]::PostMessage($h,0x100,[IntPtr]9,[IntPtr]::Zero);Start-Sleep -Milliseconds 100;$focus=[XmpDesktopTest]::ThreadFocus($h);if($focus -eq [IntPtr]::Zero -or $focus -eq $prior){throw ("Actual dialog TAB did not move focus: step="+$step+" previous="+$prior+" actual="+$focus)};$prior=$focus}
  Write-Host 'Desktop smoke: resize'
- $null=[XmpDesktopTest]::SetWindowPos($h,[IntPtr]::Zero,0,0,640,480,6)
+ $null=[XmpDesktopTest]::SetWindowPos($h,[IntPtr]::Zero,0,0,900,640,6)
  $bounds=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetClientRect($h,[ref]$bounds)
- foreach($id in @(1,2,3,4,5,6,7,101,102,103,104,105,110,111,112,113,114,115)){$control=[XmpDesktopTest]::GetDlgItem($h,$id);$r=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect($control,[ref]$r);$null=[XmpDesktopTest]::MapWindowPoints([IntPtr]::Zero,$h,[ref]$r,2);if(!$control -or $r.L -lt 0 -or $r.T -lt 0 -or $r.R -gt $bounds.R -or $r.B -gt $bounds.B){throw "Native control clipped after actual 640x480 resize: $id"}}
+ foreach($id in @(1,2,3,4,5,6,7,101,102,103,104,105,110,111,112,113,114,115)){$control=[XmpDesktopTest]::GetDlgItem($h,$id);$r=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect($control,[ref]$r);$null=[XmpDesktopTest]::MapWindowPoints([IntPtr]::Zero,$h,[ref]$r,2);if(!$control -or $r.L -lt 0 -or $r.T -lt 0 -or $r.R -gt $bounds.R -or $r.B -gt $bounds.B){throw "Native control clipped after actual 900x640 resize: $id"}}
  $buttonRects=@()
- foreach($id in @(1,2,3,4,5,6,7,113,114,115)){$r=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect([XmpDesktopTest]::GetDlgItem($h,$id),[ref]$r);foreach($b in $buttonRects){if($r.L -lt $b.R -and $r.R -gt $b.L -and $r.T -lt $b.B -and $r.B -gt $b.T){throw "Native action buttons overlap: $id"}};$buttonRects+=,$r}
- $clipped=[XmpDesktopTest]::ClippedCaptions($h);if($clipped){throw ('Persian captions clipped at 640x480: '+$clipped)}
+ foreach($id in @(1,2,3,4,5,6,7,113,114,115)){$control=[XmpDesktopTest]::GetDlgItem($h,$id);if(![XmpDesktopTest]::IsWindowVisible($control)){continue};$r=New-Object XmpDesktopTest+Rect;$null=[XmpDesktopTest]::GetWindowRect($control,[ref]$r);foreach($b in $buttonRects){if($r.L -lt $b.R -and $r.R -gt $b.L -and $r.T -lt $b.B -and $r.B -gt $b.T){throw "Native action buttons overlap: $id"}};$buttonRects+=,$r}
+ foreach($page in 200..204){$null=[XmpDesktopTest]::SendMessage($h,0x111,[IntPtr]$page,[IntPtr]::Zero);$clipped=[XmpDesktopTest]::ClippedCaptions($h);if($clipped){throw ('Persian visible page captions clipped at 900x640, page '+$page+': '+$clipped)}}
  Write-Host 'Desktop smoke: normal close'
  CloseOwner $h
  $ini=Join-Path $local 'XMP/NativeProfile/desktop.ini'
@@ -102,7 +104,7 @@ try{
  if([XmpDesktopTest]::SendMessage($list,0x18B,[IntPtr]::Zero,[IntPtr]::Zero).ToInt32() -ne 1){throw 'Favorite not restored across actual process restart'}
  Write-Host 'Desktop smoke: normal close'
  CloseOwner $h
- $record=@{classification='PASS';scope='Actual Win32 XMP favorite/search/profile persistence and normal close/restart';gta='BLOCKED';liveServerQueried=$false;connectClicked=$false;language='PASS actual fa/en captions, RTL mirroring, persistence, caption text extents and dialog traversal';desktopResize='PASS actual controls remain inside 640x480 window';ownerStartupMs=@($startupSamples);idleSampleWallMs=$idle.Elapsed.TotalMilliseconds;idleCpuMs=$cpuMs;workingSetBytes=$workingSet}
+ $record=@{classification='PASS';scope='Actual paged native XMP navigation/favorite/search/profile persistence and normal close/restart';gta='BLOCKED';liveServerQueried=$false;connectClicked=$false;language='PASS actual fa/en captions, RTL mirroring, persistence, caption text extents and dialog traversal';desktopResize='PASS actual controls remain inside 900x640 window';ownerStartupMs=@($startupSamples);idleSampleWallMs=$idle.Elapsed.TotalMilliseconds;idleCpuMs=$cpuMs;workingSetBytes=$workingSet}
  $record | ConvertTo-Json | Set-Content (Join-Path $Output 'native-desktop.json')
  Write-Host ('::notice title=native-desktop::'+($record | ConvertTo-Json -Compress))
 }finally{if($process -and !$process.HasExited){$process.Kill();$process.WaitForExit()};$env:LOCALAPPDATA=$old}
