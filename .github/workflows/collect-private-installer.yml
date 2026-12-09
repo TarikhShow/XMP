@@ -60,8 +60,8 @@ jobs:
           if($env:PROMOTE_SETUP -eq 'true'){
             # Owner explicitly authorized publication. Promote only the accepted bytes;
             # never rebuild, upload a replacement, or silently publish a stable release.
-            if($env:SOURCE_RUN -ne '48278047735' -or $run.headSha -ne 'eacd5d1fe7ccfb7dd3bea7921ab83eba225271dd' -or $result.sha256 -ne 'a657934db38410c0b3c062f9d2673e57951ac430db43b2ba7837dc078256f292' -or $result.bytes -ne 164376079){throw 'Not the owner-authorized validated Setup'}
-            $tag='v0.15.0-beta.1'
+            if($env:SOURCE_RUN -ne '48308980134' -or $run.headSha -ne 'c660648477c9645f51038c90b84719f52dd9c1e3' -or $result.sha256 -ne 'c36f9a3f42c6ba0ac847dcd2124d6b59bcc0a95bcba5b9133a4f747d8f6c0a0c' -or $result.bytes -ne 164376912){throw 'Not the owner-authorized validated Setup'}
+            $tag='v0.16.0-beta.1'
             $release=gh release view $tag --repo $env:REPOSITORY --json isDraft,isPrerelease,targetCommitish | ConvertFrom-Json
             if($LASTEXITCODE -or !$release.isDraft -or !$release.isPrerelease -or $release.targetCommitish -ne $run.headSha){throw 'Expected exact-source draft prerelease; refusing mutation'}
             $checksum=Join-Path $env:RUNNER_TEMP 'INSTALLER-SHA256.txt'
