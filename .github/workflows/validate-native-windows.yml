@@ -62,13 +62,27 @@ jobs:
         shell: pwsh
         run: ./scripts/test-runtime-install.ps1 -Runtime dist/native-runtime/runtime -Output dist/native-validation/patched/runtime-install-test.json
       - name: Compile proper per-user native candidate installer
+        env:
+          GH_TOKEN: ${{ github.token }}
         if: matrix.mode == 'patched' && !inputs.product_only
         shell: pwsh
         run: |
           choco install nsis --yes --no-progress
           if ($LASTEXITCODE -ne 0) { throw 'NSIS provisioning failed' }
           ./scripts/build-native-installer.ps1
-          ./scripts/test-native-installer.ps1
+          gh release download v0.15.0-beta.1 --repo ${{ github.repository }} --pattern 'XMP-Native-eacd5d1fe7cc-Setup-GAMEPLAY-UNVERIFIED.exe' --dir dist/previous-beta
+          if ($LASTEXITCODE) { throw 'Previous accepted native Beta retrieval failed' }
+          $previous=(Get-ChildItem dist/previous-beta -Filter '*.exe').FullName
+          if((Get-FileHash $previous).Hash -ne 'a657934db38410c0b3c062f9d2673e57951ac430db43b2ba7837dc078256f292'){throw 'Previous accepted Beta SHA mismatch'}
+          ./scripts/test-native-installer.ps1 -PreviousSetup $previous
+      - name: Expose exact installer acceptance and identity
+        if: always() && matrix.mode == 'patched'
+        shell: pwsh
+        run: |
+          foreach($name in @('installer-result.json','installer-test.json')){
+            $file=Join-Path 'dist/native-runtime' $name
+            if(Test-Path $file){$text=Get-Content $file -Raw;Write-Output ("::notice title=${name}::"+$text.Replace("`n",'%0A').Replace("`r",''))}
+          }
       - name: Preserve COMPLETE composed native runtime and manifests
         if: always() && matrix.mode == 'patched'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

@@ -37,7 +37,7 @@ foreach($name in @('XMP','Verify XMP','Repair XMP','Real-game diagnostics')){if(
 $shortcut=$shell.CreateShortcut((Join-Path $programs 'XMP.lnk'));if($shortcut.TargetPath -ne (Join-Path $version 'XMP.exe')){throw ('Shortcut is not native owner: '+$shortcut.TargetPath+' expected '+(Join-Path $version 'XMP.exe'))}
 if($shortcut.WorkingDirectory -ne $version){throw ('Invalid native shortcut working directory: '+$shortcut.WorkingDirectory)}
 $registration=Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\XMP-Native-$build"
-if($registration.DisplayVersion -ne "0.15.0-beta+$build" -or $registration.InstallLocation -ne $version -or !$registration.ModifyPath){throw 'Version/repair/uninstall metadata mismatch'}
+if($registration.DisplayVersion -ne "0.16.0-beta+$build" -or $registration.InstallLocation -ne $version -or !$registration.ModifyPath){throw 'Version/repair/uninstall metadata mismatch'}
 & (Join-Path $version 'Verify-XmpInstallation.ps1') -RuntimeRoot $version -NoUI -Output (Join-Path $Directory 'installed-verify.json') | Out-Null
 if((Get-Content (Join-Path $Directory 'installed-verify.json') -Raw|ConvertFrom-Json).integrity -ne 'PASS'){throw 'Installed maintenance action failed'}
 & (Join-Path $version 'Manage-XmpRuntime.ps1') -Action Verify -Destination $version
@@ -45,7 +45,7 @@ if($PreviousSetup){
  if((Get-Content (Join-Path $version 'mta/config/coreconfig.xml') -Raw) -ne (Get-Content $oldSettings -Raw)){throw 'Upgrade did not preserve settings'}
  if((Get-Content (Join-Path $version 'mta/config/servercache.xml') -Raw) -ne (Get-Content $oldCache -Raw)){throw 'Cached server settings not preserved'}
  if(!(Test-Path (Join-Path $oldVersion 'owner-upgrade.txt'))){throw 'Upgrade lost unrelated old file'}
- $upgrade='PASS actual previous Phase9 installer to current version; settings migrated and old version retained'
+ $upgrade='PASS actual previous native Beta installer to current version; settings migrated and old version retained'
 }
 # Actual installed owner startup/normal confirmed shutdown, never Start game.
 & "$PSScriptRoot/test-native-owner-ui.ps1" -Executable (Join-Path $version 'XMP.exe') -Output (Join-Path $Directory 'installed-owner-ui')
@@ -94,7 +94,7 @@ if($PreviousSetup){
  if($p.ExitCode -ne 0 -or (Get-Content (Join-Path $root 'current-version.txt') -Raw).Trim() -ne $oldBuild){throw 'Retained-version recovery failed'}
  & (Join-Path $version 'Manage-XmpRuntime.ps1') -Action Verify -Destination $version
  RunSetup
- $recovery='PASS actual reselection of retained Phase9 build followed by current reinstall; no files downgraded in place'
+ $recovery='PASS actual reselection of retained native Beta build followed by current reinstall; no files downgraded in place'
 }
 $modifiedShortcut=$shell.CreateShortcut((Join-Path $programs 'Verify XMP.lnk'));$modifiedShortcut.TargetPath="$env:WINDIR\System32\notepad.exe";$modifiedShortcut.Arguments='';$modifiedShortcut.Save()
 Add-Content -LiteralPath $config '<!-- owner change retained at uninstall -->'
