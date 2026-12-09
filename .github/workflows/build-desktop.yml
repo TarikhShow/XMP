@@ -64,6 +64,9 @@ jobs:
         shell: pwsh
         run: ./scripts/publish-windows-evidence.ps1 -Directory dist/windows-ipc
       - if: always()
+        shell: pwsh
+        run: ./scripts/publish-native-preview.ps1 -Image dist/windows-ipc/native-hub-home.png
+      - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: XMP-native-hub-${{ github.run_id }}

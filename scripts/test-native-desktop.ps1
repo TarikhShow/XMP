@@ -63,8 +63,7 @@ function CaptureHub([IntPtr]$h){
  try{if(![XmpDesktopTest]::PrintWindow($h,$dc,0)){throw 'Native hub capture failed'}}finally{$graphics.ReleaseHdc($dc);$graphics.Dispose()}
  try{
   $bitmap.Save((Join-Path ([IO.Path]::GetFullPath($Output)) 'native-hub-home.png'),[Drawing.Imaging.ImageFormat]::Png)
-  $small=New-Object Drawing.Bitmap $bitmap,([Drawing.Size]::new(660,480));$stream=New-Object IO.MemoryStream
-  try{$small.Save($stream,[Drawing.Imaging.ImageFormat]::Jpeg);$base64=[Convert]::ToBase64String($stream.ToArray());$count=[int][Math]::Ceiling($base64.Length/3500.0);if($count -le 30){for($i=0;$i -lt $count;$i++){$part=$base64.Substring($i*3500,[Math]::Min(3500,$base64.Length-$i*3500));Write-Host "::notice title=hub-preview-$($i+1)-of-${count}::$part"}}}finally{$small.Dispose();$stream.Dispose()}
+
  }finally{$bitmap.Dispose()}
 }
 try{
