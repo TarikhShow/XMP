@@ -18,6 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          fetch-depth: 0
+        with:
           persist-credentials: false
       - name: Retrieve and validate exact built runtime provenance
         shell: pwsh
@@ -46,8 +48,9 @@ jobs:
       - name: Bind latest acceptance/maintenance scripts to unchanged validated engine
         shell: pwsh
         run: |
-          python scripts/prepare-native-beta.py --source dist/native-runtime/phase14-base --output dist/native-runtime/runtime
-          if ($LASTEXITCODE) { throw 'Provenance-bound Beta composition failed' }
+          trap { Write-Output "::error::$($_.Exception.Message.Replace("`n",'%0A'))"; throw }
+          python scripts/prepare-native-beta.py --source dist/native-runtime/phase14-base --output dist/native-runtime/runtime 2>&1 | Tee-Object -Variable compositionLog
+          if ($LASTEXITCODE) { Write-Output ('::error::'+($compositionLog -join ' ')); throw 'Provenance-bound Beta composition failed' }
           ./scripts/test-gta-detection.ps1 -Output dist/native-runtime/gta-detection-test.json
           ./scripts/test-acceptance-evidence.ps1 -Output dist/native-runtime/acceptance-tests
           ./scripts/test-runtime-install.ps1 -Runtime dist/native-runtime/runtime -Output dist/native-runtime/runtime-install-test.json
