@@ -38,7 +38,8 @@ try {
  $report.sourceCommit=$manifest.sourceCommit;$checks.package='PASS'
  $component='runtime-architecture';$recovery='Use the complete x86 native runtime, not mixed binaries.'
  $checks.architecture='FAIL'
- foreach($name in @('XMP.exe','Multi Theft Auto.exe','mta/core.dll','mods/deathmatch/client.dll')){if((Xmp-PeMachine (Join-Path $runtime $name)) -ne 332){throw 'Expected x86 owner/bootstrap/engine'} }
+ $report.runtimeModules=@()
+ foreach($name in @('XMP.exe','Multi Theft Auto.exe','mta/core.dll','mods/deathmatch/client.dll')){if((Xmp-PeMachine (Join-Path $runtime $name)) -ne 332){throw 'Expected x86 owner/bootstrap/engine'};$file=Join-Path $runtime $name;$report.runtimeModules+=@{module=$name;machine='x86';fileVersion=[Diagnostics.FileVersionInfo]::GetVersionInfo($file).FileVersion;sha256=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash} }
  $checks.architecture='PASS'
  $component='prerequisites';$recovery='Install the official Microsoft DirectX June 2010 prerequisites listed below and rerun this same acceptance action.'
  $prereq=& (Join-Path $runtime 'Test-XmpPrerequisites.ps1') -RuntimeRoot $runtime -Output (Join-Path $OutputRoot 'prerequisites.json')
@@ -57,6 +58,7 @@ try {
  if((Xmp-PeMachine (Join-Path $gta $game)) -ne 332){$checks.gtaFiles='FAIL';throw 'GTA executable is not x86'}
  $checks.gtaFiles='PASS'
  $component='gta-version'
+ $report.gtaExecutable=@{sha256=(Get-FileHash -LiteralPath (Join-Path $gta $game) -Algorithm SHA256).Hash;machine='x86';fileVersion=[Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $gta $game)).FileVersion}
  $report.gameVersion=Xmp-GameVersion (Join-Path $gta $game)
  if($report.gameVersion -in @('US-1.0','EU-1.0')){$checks.gameVersion='PASS'}else{$checks.gameVersion='BLOCKED';$report.failure='Game version is not recognized as classic US/EU 1.0 by the pinned engine signature. Use the normal engine compatibility checks; no executable conversion or bypass is provided.';return}
  if($checks.directX -ne 'PASS'){$report.failure='Prerequisites missing or invalid. See prerequisites.json for exact DLLs and official Microsoft installation links. Re-run diagnostics after installation.';return}

@@ -3,7 +3,10 @@ $ErrorActionPreference='Stop'
 $result=Get-Content (Join-Path $Directory 'installer-result.json') -Raw | ConvertFrom-Json
 $setup=(Resolve-Path (Join-Path $Directory $result.file)).Path
 $build=$result.sourceCommit.Substring(0,12)
-$root=Join-Path $env:TEMP ('XMP-setup-'+[Guid]::NewGuid().ToString('N'))
+# Runner TEMP may use RUNNER~1 while ShellLink/NSIS expands runneradmin.
+Add-Type -TypeDefinition 'using System; using System.Text; using System.Runtime.InteropServices; public static class XmpLongPath { [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] public static extern uint GetLongPathName(string p,StringBuilder b,uint n); }'
+function LongPath([string]$Path){$b=New-Object Text.StringBuilder 32768;if(![XmpLongPath]::GetLongPathName($Path,$b,32768)){throw "Cannot canonicalize test path: $Path"};$b.ToString()}
+$root=Join-Path (LongPath $env:TEMP) ('XMP-setup-'+[Guid]::NewGuid().ToString('N'))
 function RunSetup { $p=Start-Process -FilePath $setup -ArgumentList @('/S',"/D=$root") -PassThru -Wait;if($p.ExitCode -ne 0){$log=Join-Path $env:TEMP "XMP-install-$build.log";if(Test-Path $log){Get-Content $log | Write-Host};throw 'Actual NSIS setup failed'} }
 $upgrade='BLOCKED (previous candidate not supplied)'
 if($PreviousSetup){
@@ -22,7 +25,7 @@ if((Get-FileHash (Join-Path $root "Setup-$build.exe")).Hash -ne (Get-FileHash $s
 $shell=New-Object -ComObject WScript.Shell
 $programs=Join-Path ([Environment]::GetFolderPath('Programs')) 'XMP Native'
 foreach($name in @('XMP','Verify XMP','Repair XMP','Real-game diagnostics')){if(!(Test-Path (Join-Path $programs "$name.lnk"))){throw "Missing installed shortcut: $name"}}
-$shortcut=$shell.CreateShortcut((Join-Path $programs 'XMP.lnk'));if($shortcut.TargetPath -ne (Join-Path $version 'XMP.exe')){throw 'Shortcut is not native owner'}
+$shortcut=$shell.CreateShortcut((Join-Path $programs 'XMP.lnk'));if($shortcut.TargetPath -ne (Join-Path $version 'XMP.exe')){throw ('Shortcut is not native owner: '+$shortcut.TargetPath+' expected '+(Join-Path $version 'XMP.exe'))}
 $registration=Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\XMPNative-$build"
 if($registration.DisplayVersion -ne "0.15.0-beta+$build" -or $registration.InstallLocation -ne $version -or !$registration.ModifyPath){throw 'Version/repair/uninstall metadata mismatch'}
 & (Join-Path $version 'Verify-XmpInstallation.ps1') -RuntimeRoot $version -NoUI -Output (Join-Path $Directory 'installed-verify.json') | Out-Null
@@ -82,12 +85,15 @@ if($PreviousSetup){
  RunSetup
  $recovery='PASS actual reselection of retained Phase9 build followed by current reinstall; no files downgraded in place'
 }
+$modifiedShortcut=$shell.CreateShortcut((Join-Path $programs 'Verify XMP.lnk'));$modifiedShortcut.TargetPath="$env:WINDIR\System32\notepad.exe";$modifiedShortcut.Arguments='';$modifiedShortcut.Save()
+Add-Content -LiteralPath $config '<!-- owner change retained at uninstall -->'
 $uninstaller=Join-Path $root "Uninstall-$build.exe"
 # _?= disables NSIS uninstaller copy/relaunch, allowing a synchronous wait.
 $p=Start-Process -FilePath $uninstaller -ArgumentList @('/S',"_?=$root") -PassThru -Wait
 if($p.ExitCode -ne 0){throw 'Actual NSIS uninstall failed'}
 if(!(Test-Path $extra) -or !(Test-Path $settings)){throw 'Uninstall lost user files'}
 if(Test-Path (Join-Path $version 'mta/core.dll')){throw 'Owned core not removed'}
+if(!(Test-Path (Join-Path $programs 'Verify XMP.lnk')) -or !(Get-Content -LiteralPath $config -Raw).Contains('owner change retained at uninstall')){throw 'Uninstall removed modified owner shortcut/config'}
 if(Test-Path (Join-Path $programs 'XMP.lnk')){throw 'Owned native shortcut retained'}
 if(Test-Path (Join-Path $root "Setup-$build.exe")){throw 'Unmodified owned Setup cache retained'}
 [ordered]@{classification='PASS actual Windows NSIS install, binary repair, verify and safe uninstall';sourceCommit=$result.sourceCommit;upgrade=$upgrade;retainedVersionRecovery=$recovery;reinstall='PASS';interruptedInstallRecovery='PASS';changedPackagedConfig='PASS explicit refusal, preserved';ownerStartupShutdown='PASS actual Win32 before/after repair; no GTA';preservedUnrelated=$true;preservedSettings=$true;installedDiagnostic='PASS Windows PowerShell integrity/architecture; no game launched';gameplay='BLOCKED'} | ConvertTo-Json | Set-Content (Join-Path $Directory 'installer-test.json')
