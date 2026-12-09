@@ -9,9 +9,12 @@ if($rootPath -eq [IO.Path]::GetPathRoot($rootPath).TrimEnd('\')){throw 'Refusing
 function NoLink([string]$Path){$p=[IO.Path]::GetFullPath($Path);while($p){if((Test-Path -LiteralPath $p) -and ((Get-Item -LiteralPath $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Reparse installation/config path refused'};$p=[IO.Path]::GetDirectoryName($p)}}
 NoLink $rootPath
 $receipt=Join-Path $rootPath '.xmp-candidate-root'
-if((Test-Path $rootPath) -and @(Get-ChildItem -LiteralPath $rootPath -Force).Count -and (!(Test-Path $receipt) -or (Get-Content $receipt -Raw).Trim() -ne 'XMP native candidate')){throw 'Choose an empty directory or an existing owned XMP native candidate root'}
 $dest=Join-Path $rootPath "versions\$Build"
 $pointer=Join-Path $rootPath 'current-version.txt'
+# Generated metadata is writable user data too: refuse junction/symlink redirection
+# before any receipt, pointer, cache checksum or prerequisite write.
+foreach($path in @($receipt,$dest,$pointer,($pointer+'.new'),(Join-Path $rootPath 'prerequisites.json'),(Join-Path $rootPath "Setup-$Build.sha256"))){NoLink $path}
+if((Test-Path $rootPath) -and @(Get-ChildItem -LiteralPath $rootPath -Force).Count -and (!(Test-Path $receipt) -or (Get-Content $receipt -Raw).Trim() -ne 'XMP native candidate')){throw 'Choose an empty directory or an existing owned XMP native candidate root'}
 if($Action -eq 'Install'){
  if(!$Payload){throw 'Missing verified payload'}
  $preflight=Join-Path $Payload 'Test-XmpPrerequisites.ps1'
