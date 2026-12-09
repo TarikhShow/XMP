@@ -1,5 +1,5 @@
 # Real native application controls + per-user persistence on Windows. No game/network connection.
-param([Parameter(Mandatory=$true)][string]$Executable,[Parameter(Mandatory=$true)][string]$Output)
+param([Parameter(Mandatory=$true)][string]$Executable,[Parameter(Mandatory=$true)][string]$Output,[switch]$LiveDiscovery)
 $ErrorActionPreference='Stop'
 New-Item -ItemType Directory -Path $Output -Force | Out-Null
 Add-Type -AssemblyName System.Drawing
@@ -114,9 +114,20 @@ try{
  if([XmpDesktopTest]::Text([XmpDesktopTest]::GetDlgItem($h,1)) -ne 'Start / focus game'){throw 'English switch failed'}
  $list=[XmpDesktopTest]::GetDlgItem($h,103)
  if([XmpDesktopTest]::SendMessage($list,0x18B,[IntPtr]::Zero,[IntPtr]::Zero).ToInt32() -ne 1){throw 'Favorite not restored across actual process restart'}
+ $liveRows=0
+ if($LiveDiscovery){
+  $null=[XmpDesktopTest]::SendMessage($h,0x111,[IntPtr]201,[IntPtr]::Zero)
+  $null=[XmpDesktopTest]::SendMessage($h,0x111,[IntPtr]120,[IntPtr]::Zero)
+  $deadline=[DateTime]::UtcNow.AddSeconds(30)
+  do{Start-Sleep -Milliseconds 250;$liveRows=[XmpDesktopTest]::SendMessage($list,0x18B,[IntPtr]::Zero,[IntPtr]::Zero).ToInt32()}while($liveRows -le 1 -and [DateTime]::UtcNow -lt $deadline)
+  if($liveRows -le 1){throw 'Actual desktop browser did not import a live master list; saved address fixture is not live data'}
+  CaptureHub $h
+  Write-Output ("::notice title=actual-desktop-live-browser::PASS native UI Refresh received $liveRows rows from live MTA discovery (includes one isolated saved-address fixture); no game or connection")
+ }
+
  Write-Host 'Desktop smoke: normal close'
  CloseOwner $h
- $record=@{classification='PASS';scope='Actual paged native XMP navigation/favorite/search/profile persistence and normal close/restart';gta='BLOCKED';liveServerQueried=$false;connectClicked=$false;language='PASS actual fa/en captions, RTL mirroring, persistence, caption text extents and dialog traversal';desktopResize='PASS actual controls remain inside 900x640 window';ownerStartupMs=@($startupSamples);idleSampleWallMs=$idle.Elapsed.TotalMilliseconds;idleCpuMs=$cpuMs;workingSetBytes=$workingSet}
+ $record=@{classification='PASS';scope='Actual paged native XMP navigation/favorite/search/profile persistence and normal close/restart';gta='BLOCKED';liveServerQueried=[bool]$LiveDiscovery;liveRowsInActualList=$liveRows;connectClicked=$false;language='PASS actual fa/en captions, RTL mirroring, persistence, caption text extents and dialog traversal';desktopResize='PASS actual controls remain inside 900x640 window';ownerStartupMs=@($startupSamples);idleSampleWallMs=$idle.Elapsed.TotalMilliseconds;idleCpuMs=$cpuMs;workingSetBytes=$workingSet}
  $record | ConvertTo-Json | Set-Content (Join-Path $Output 'native-desktop.json')
  Write-Host ('::notice title=native-desktop::'+($record | ConvertTo-Json -Compress))
 }finally{if($process -and !$process.HasExited){$process.Kill();$process.WaitForExit()};$env:LOCALAPPDATA=$old}

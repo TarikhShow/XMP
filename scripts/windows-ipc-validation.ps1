@@ -41,7 +41,7 @@ try {
     @('@echo off',"call `"$vcvars`" x86 -vcvars_ver=14.5",'if errorlevel 1 exit /b 1',"cl /nologo /EHsc /std:c++20 engine\host\main.cpp /Fe:`"$out/XMP.exe`" /Fo:`"$out/desktop.obj`" /link /subsystem:windows advapi32.lib bcrypt.lib user32.lib gdi32.lib",'exit /b %errorlevel%') | Set-Content $batch -Encoding ascii
     & cmd.exe /d /c $batch 2>&1 | Tee-Object "$out/desktop-compile.log"
     if($LASTEXITCODE -ne 0){$errors=(Get-Content "$out/desktop-compile.log"|Select-String 'error ' |Select-Object -First 12) -join ' ';Write-Output ('::error::'+$errors);throw 'Native desktop compilation failed'}
-    & ./scripts/test-native-desktop.ps1 -Executable "$out/XMP.exe" -Output $out
+    & ./scripts/test-native-desktop.ps1 -Executable "$out/XMP.exe" -Output $out -LiveDiscovery
     $summary.desktop='PASS (actual native pages/controls, no game)'
     & ./scripts/test-native-updates.ps1 -Output $out
     $live=Start-Process -FilePath "$out/XMP.exe" -ArgumentList '--discovery-test' -PassThru -Wait
