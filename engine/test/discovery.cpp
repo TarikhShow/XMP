@@ -11,7 +11,7 @@ int main(){
  // The pinned CBufferReadStream uses network byte order for the master.
  std::vector<unsigned char> v2={0,0,0,2,0,0,0,0x2c,0,0,0,1,0,0,0,1,0,14,4,3,2,1,0x55,0xf3,0,7,0,32,1,'A',0x12,0x34,0x56,0x79};
  auto extended=Master(v2);assert(extended.size()==1&&extended[0].endpoint.text()=="1.2.3.4:22003"&&extended[0].name=="A"&&extended[0].players==7);
- XmpDesktop::Book saved;saved.save(server.endpoint,true,true);rows.push_back(server);assert(Filter(rows,"race",1,1,saved).size()==1);assert(Filter(rows,"missing",0,1,saved).empty());assert(Filter(rows,"",5,1,saved).size()==1);
+ XmpDesktop::Book saved;saved.save(server.endpoint,true,true);rows.push_back(server);assert(Filter(rows,"race",1,1,saved).size()==1);assert(Filter(rows,"missing",0,1,saved).empty());assert(Filter(rows,"",5,1,saved).empty());rows[0].passwordKnown=true;assert(Filter(rows,"",5,1,saved).size()==1);
  auto bad=eye;bad[4]=255;rejected=false;try{Eye(bad,server.endpoint,5);}catch(...){rejected=true;}assert(rejected);
  std::cout<<"PASS synthetic ASE bounds, values, colors, filters; NOT live/game evidence\n";
 }
