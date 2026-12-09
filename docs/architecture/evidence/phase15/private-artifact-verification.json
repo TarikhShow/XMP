@@ -1,0 +1,105 @@
+{
+  "runId": 48281546151,
+  "jobId": 148225168573,
+  "collectorSourceCommit": "11fc787",
+  "conclusion": "success",
+  "observations": {
+    "installed-lifecycle": {
+      "classification": "PASS actual Windows NSIS install, binary repair, verify and safe uninstall",
+      "sourceCommit": "eacd5d1fe7ccfb7dd3bea7921ab83eba225271dd",
+      "cleanInstall": "PASS exact final Setup on empty root, Verify and uninstall",
+      "shortcutOwnership": "PASS modified link retained, owned native link removed",
+      "offlineRepairCache": "PASS exact Setup SHA, removed only when unchanged",
+      "upgrade": "PASS actual previous Phase9 installer to current version; settings migrated and old version retained",
+      "retainedVersionRecovery": "PASS actual reselection of retained Phase9 build followed by current reinstall; no files downgraded in place",
+      "reinstall": "PASS",
+      "interruptedInstallRecovery": "PASS",
+      "changedPackagedConfig": "PASS explicit refusal, preserved",
+      "ownerStartupShutdown": "PASS actual Win32 before/after repair; no GTA",
+      "preservedUnrelated": true,
+      "preservedSettings": true,
+      "installedDiagnostic": "PASS Windows PowerShell integrity/architecture; no game launched",
+      "gameplay": "BLOCKED"
+    },
+    "installed-selection": {
+      "method": "selection-required",
+      "registeredCandidates": 0
+    },
+    "installed-modules": [
+      {
+        "module": "XMP.exe",
+        "fileVersion": null,
+        "sha256": "AFC61756BDF53CD95914C7C81C1F871A904FEF2F7B8C4E48F98E36505A66B16D",
+        "machine": "x86"
+      },
+      {
+        "module": "Multi Theft Auto.exe",
+        "fileVersion": "1.7.0.0",
+        "sha256": "F9485E753C03EA96FA22D2F6AC6A25592922AD7ECC3F42128F83B0B7D7A08D30",
+        "machine": "x86"
+      },
+      {
+        "module": "mta/core.dll",
+        "fileVersion": null,
+        "sha256": "9C49CC588B82E90E57D473E32FA818D02442F9B487FBB55469E4ECAE86B68CE2",
+        "machine": "x86"
+      },
+      {
+        "module": "mods/deathmatch/client.dll",
+        "fileVersion": null,
+        "sha256": "201A85B97A77736C58C74EF6D964728BC2C41B6C92401DBD1AEF26EFCEB5FB3C",
+        "machine": "x86"
+      }
+    ],
+    "installed-prerequisites": {
+      "schema": 1,
+      "category": "prerequisite",
+      "status": "FAIL",
+      "missing": [
+        "d3dx9_43.dll",
+        "xinput1_3.dll"
+      ],
+      "invalidArchitecture": [],
+      "windowsX64": true,
+      "instructions": "Install Microsoft DirectX End-User Runtimes (June 2010), then re-run this check. DirectX 12 does not include these optional x86 libraries. No loose DLL downloads. No prerequisites are downloaded or executed automatically.",
+      "microsoftOffline": "https://www.microsoft.com/en-us/download/details.aspx?id=8109",
+      "microsoftWeb": "https://www.microsoft.com/en-us/download/details.aspx?id=35"
+    },
+    "installed-checks": {
+      "package": "PASS",
+      "architecture": "PASS",
+      "gtaFiles": "BLOCKED",
+      "gameVersion": "BLOCKED",
+      "directX": "FAIL",
+      "gameProcess": "BLOCKED",
+      "engineIPC": "BLOCKED",
+      "engineReady": "BLOCKED",
+      "connection": "BLOCKED",
+      "resources": "BLOCKED",
+      "gameplayState": "BLOCKED",
+      "menuVisibilityEvents": "BLOCKED",
+      "inputOwnershipEvents": "BLOCKED",
+      "physicalInput": "BLOCKED",
+      "rendering": "BLOCKED",
+      "chatSendReceive": "BLOCKED",
+      "serverScoreboard": "BLOCKED",
+      "disconnect": "BLOCKED",
+      "shutdown": "BLOCKED",
+      "eventCoverage": "BLOCKED"
+    },
+    "installer-summary": {
+      "sourceRun": "48278047735",
+      "sourceCommit": "eacd5d1fe7ccfb7dd3bea7921ab83eba225271dd",
+      "engineSourceCommit": "86ce88a3e793b1b53768bbf6b56fc773e25d4782",
+      "file": "XMP-Native-eacd5d1fe7cc-Setup-GAMEPLAY-UNVERIFIED.exe",
+      "sha256": "a657934db38410c0b3c062f9d2673e57951ac430db43b2ba7837dc078256f292",
+      "bytes": 164376079,
+      "payloadFiles": 958,
+      "moduleFiles": 66,
+      "gameIncluded": false,
+      "gameplay": "BLOCKED",
+      "signed": false,
+      "collection": "PASS independent private artifact SHA, size, source and report correlation; nothing executed"
+    }
+  }
+}

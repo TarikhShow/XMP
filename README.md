@@ -140,3 +140,10 @@ XMP یک بیلد تغییر‌یافته از [Multi Theft Auto: San Andreas](h
 ---
 
 <div align="center"><i>XMP — premium, smooth, yours.</i></div>
+
+## Private native Beta 0.15
+
+[Phase15 installer / Windows acceptance report](docs/architecture/XMP-PHASE15-PRIVATE-BETA.md):
+private unsigned Setup verified on Windows; **real gameplay remains BLOCKED**.
+No public installer release. See the report for exact source, private artifact, SHA256,
+offline Verify/Repair, prerequisite guidance and the installed owner workflow.

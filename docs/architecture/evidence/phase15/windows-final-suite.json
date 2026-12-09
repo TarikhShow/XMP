@@ -1,0 +1,98 @@
+{
+  "runId": 48278047735,
+  "jobId": 148212904571,
+  "conclusion": "success",
+  "sourceCommit": "eacd5d1fe7ccfb7dd3bea7921ab83eba225271dd",
+  "scope": "Exact final installer full Windows suite; no GTA/server",
+  "observations": [
+    {
+      "title": "runtime-install-test.json",
+      "evidence": {
+        "scope": "Real Windows full runtime install/integrity/corruption/repair/uninstall with unrelated and modified-file preservation; no game launch",
+        "classification": "PASS",
+        "gameplay": "BLOCKED"
+      }
+    },
+    {
+      "title": "gta-detection-test.json",
+      "evidence": {
+        "status": "PASS",
+        "scope": "Windows PowerShell parser and SYNTHETIC directory/selection fixtures; no real GTA",
+        "deduplication": "PASS",
+        "multipleRequireSelection": "PASS",
+        "explicitPath": "PASS",
+        "gameplay": "BLOCKED"
+      }
+    },
+    {
+      "title": "installer-test.json",
+      "evidence": {
+        "classification": "PASS actual Windows NSIS install, binary repair, verify and safe uninstall",
+        "sourceCommit": "eacd5d1fe7ccfb7dd3bea7921ab83eba225271dd",
+        "cleanInstall": "PASS exact final Setup on empty root, Verify and uninstall",
+        "shortcutOwnership": "PASS modified link retained, owned native link removed",
+        "offlineRepairCache": "PASS exact Setup SHA, removed only when unchanged",
+        "upgrade": "PASS actual previous Phase9 installer to current version; settings migrated and old version retained",
+        "retainedVersionRecovery": "PASS actual reselection of retained Phase9 build followed by current reinstall; no files downgraded in place",
+        "reinstall": "PASS",
+        "interruptedInstallRecovery": "PASS",
+        "changedPackagedConfig": "PASS explicit refusal, preserved",
+        "ownerStartupShutdown": "PASS actual Win32 before/after repair; no GTA",
+        "preservedUnrelated": true,
+        "preservedSettings": true,
+        "installedDiagnostic": "PASS Windows PowerShell integrity/architecture; no game launched",
+        "gameplay": "BLOCKED"
+      }
+    },
+    {
+      "title": "installer-result.json",
+      "evidence": {
+        "installerSourceCommit": "eacd5d1fe7ccfb7dd3bea7921ab83eba225271dd",
+        "sourceCommit": "eacd5d1fe7ccfb7dd3bea7921ab83eba225271dd",
+        "file": "XMP-Native-eacd5d1fe7cc-Setup-GAMEPLAY-UNVERIFIED.exe",
+        "sha256": "a657934db38410c0b3c062f9d2673e57951ac430db43b2ba7837dc078256f292",
+        "bytes": 164376079,
+        "gameplay": "BLOCKED",
+        "signed": false
+      }
+    },
+    {
+      "title": "native-owner-window",
+      "evidence": {
+        "gameplay": "BLOCKED",
+        "gtaLaunched": false,
+        "scope": "Actual native Win32 owner window startup/capture/confirmed close; optional Start blocked by genuine missing prerequisites, never game acceptance",
+        "prerequisiteStartBlockTest": false,
+        "classification": "PASS"
+      }
+    },
+    {
+      "title": "native-owner-window",
+      "evidence": {
+        "gameplay": "BLOCKED",
+        "gtaLaunched": false,
+        "scope": "Actual native Win32 owner window startup/capture/confirmed close; optional Start blocked by genuine missing prerequisites, never game acceptance",
+        "prerequisiteStartBlockTest": true,
+        "classification": "PASS"
+      }
+    },
+    {
+      "title": "native-owner-window",
+      "evidence": {
+        "gameplay": "BLOCKED",
+        "gtaLaunched": false,
+        "scope": "Actual native Win32 owner window startup/capture/confirmed close; optional Start blocked by genuine missing prerequisites, never game acceptance",
+        "prerequisiteStartBlockTest": false,
+        "classification": "PASS"
+      }
+    },
+    {
+      "title": "runtime-installer-test",
+      "evidence": {
+        "scope": "Real Windows full runtime install/integrity/corruption/repair/uninstall with unrelated and modified-file preservation; no game launch",
+        "classification": "PASS",
+        "gameplay": "BLOCKED"
+      }
+    }
+  ]
+}
