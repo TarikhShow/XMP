@@ -6,6 +6,7 @@
 #include "EventInbox.h"
 #include "GameSnapshot.h"
 #include "SafeText.h"
+#include "Profile.h"
 #include "MenuText.h"
 #include <game/CSettings.h>
 #include <cstdio>
@@ -41,6 +42,7 @@ static Response Dispatch(const Request& request) {
     switch(request.op) {
     case Op::Status: {
         SString nick;core.GetCVars()->Get("nick",nick);
+        static std::string savedNickname;if(savedNickname!=nick.c_str()){savedNickname=nick.c_str();XmpProfile::Nickname(savedNickname.c_str());}
         std::string identity=SafeText(nick.c_str());
         const auto state=coordinator.state();
         if(state==State::Connected||state==State::LoadingResources||state==State::InGame){

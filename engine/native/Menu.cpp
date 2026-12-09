@@ -43,7 +43,9 @@ public:
     bool settings(CGUIElement*){beginHandoff();if(!OpenSettings())handoff=false;return true;}
     bool servers(CGUIElement*){beginHandoff();if(!OpenBrowser())handoff=false;return true;}
     bool language(CGUIElement*){
-        hubLanguage=rtl?0:1;XmpProfile::Language(hubLanguage!=0);refresh();return true;
+        hubLanguage=rtl?0:1;XmpProfile::Language(hubLanguage!=0);
+        if(Lifecycle().state()==State::Ready||Lifecycle().state()==State::Error)CCore::GetSingleton().GetLocalGUI()->RequestLocaleChange(hubLanguage?"fa_IR":"en_US");
+        refresh();return true;
     }
     bool chat(CGUIElement*) {
         if(Lifecycle().state()!=State::InGame||!CCore::GetSingleton().IsModClientRunning())return true;
@@ -191,7 +193,10 @@ bool CanOpenMenu(){
 bool OpenMenu(){
     if(MenuVisible())return true;
     if(!CanOpenMenu())return false;
-    const int sharedLanguage=XmpProfile::Language();if(sharedLanguage>=0)hubLanguage=sharedLanguage;
+    const int sharedLanguage=XmpProfile::Language();if(sharedLanguage>=0){
+        hubLanguage=sharedLanguage;
+        if(Lifecycle().state()==State::Ready||Lifecycle().state()==State::Error){SString locale;CCore::GetSingleton().GetCVars()->Get("locale",locale);const bool fa=locale.substr(0,2)=="fa";if(fa!=(sharedLanguage!=0))CCore::GetSingleton().GetLocalGUI()->RequestLocaleChange(sharedLanguage?"fa_IR":"en_US");}
+    }
     auto& core=CCore::GetSingleton();menu.mainAtOpen=core.GetLocalGUI()->IsMainMenuVisible();
     core.GetGUI()->SelectInputHandlers(INPUT_CORE);++audit.coreClaims;core.GetGUI()->SetCursorAlpha(1.0f);
     if(auto* multiplayer=core.GetMultiplayer())multiplayer->DisablePadHandler(true);

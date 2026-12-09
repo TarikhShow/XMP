@@ -5,9 +5,9 @@ $ErrorActionPreference='Stop'
 function NoLink([string]$Path){$p=[IO.Path]::GetFullPath($Path);while($p){if((Test-Path -LiteralPath $p) -and ((Get-Item -LiteralPath $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Redirected update path refused'};$p=[IO.Path]::GetDirectoryName($p)}}
 $state='Checking';$version='';$file='';$hash='';$received=0L;$total=0L;$partial=$null
 function Emit([string]$State){
- $script:state=$State;NoLink $Output;$temp=$Output+'.new';NoLink $temp
+ $script:state=$State;NoLink $Output;NoLink ($Output+'.previous');$temp=$Output+'.new';NoLink $temp
  @('[update]',"state=$State","version=$version","file=$file","sha256=$hash","received=$received","total=$total")|Set-Content -LiteralPath $temp -Encoding Unicode
- if(Test-Path -LiteralPath $Output){[IO.File]::Replace($temp,$Output,$null)}else{[IO.File]::Move($temp,$Output)}
+ if(Test-Path -LiteralPath $Output){[IO.File]::Replace($temp,$Output,($Output+'.previous'))}else{[IO.File]::Move($temp,$Output)}
 }
 try{
  NoLink $DownloadRoot;NoLink $Output;New-Item -ItemType Directory -Force ([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($Output)))|Out-Null

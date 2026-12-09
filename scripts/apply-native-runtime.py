@@ -74,6 +74,8 @@ PATCHES = {
   ('    m_library = {};', '    m_library = {};\n    XmpNative::Observe(XmpNative::Event::Disconnected);'),
  ],
  'Client/core/CGUI.cpp': [CORE_INCLUDE,
+  ('#include \"XmpNative/Runtime.h\"','#include \"XmpNative/Runtime.h\"\n#include \"XmpNative/Profile.h\"'),
+  ('    m_QueuedLocaleChange = strLocale;','    XmpProfile::Language(strLocale.substr(0,2) == \"fa\");\n    m_QueuedLocaleChange = strLocale;'),
   ('    // Create our news headlines if we\'re already ingame', '    XmpNative::CreateMenu();\n\n    // Create our news headlines if we\'re already ingame'),
   ('void CLocalGUI::DestroyWindows()\n{', 'void CLocalGUI::DestroyWindows()\n{\n    XmpNative::DestroyMenu();'),
   ('    return (IsConsoleVisible() || IsMainMenuVisible()', '    return (XmpNative::MenuVisible() || IsConsoleVisible() || IsMainMenuVisible()'),
